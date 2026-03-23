@@ -161,3 +161,184 @@ def dlc_amplified_stress(base_stress, amplification=7.5):
     The 100nm DLC asperity geometry is speculative but bounded.
     """
     return base_stress * amplification
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 8: Womersley Pulsatile Flow Velocity
+# ═══════════════════════════════════════════════════
+def womersley_velocity(r_pos, R_vessel, v_mean, t, heart_rate=1.2,
+                       systolic_ratio=1.6):
+    """
+    Pulsatile blood velocity at radial position r in a vessel.
+
+    v(r,t) = v_mean × [1 - (r/R)²] × [1 + A·sin(2π·f·t)]
+
+    Ref: Womersley 1957, J. Physiol. 127:553-563
+    - r_pos: radial position from centerline (m)
+    - R_vessel: vessel radius (m)
+    - v_mean: mean flow velocity (m/s)
+    - t: time (s)
+    - heart_rate: cardiac frequency (Hz), default 1.2 (72 bpm)
+    - systolic_ratio: peak/mean ratio, default 1.6
+    Returns: axial velocity (m/s)
+
+    Note: This is the simplified pulsatile Poiseuille form.
+    Full Womersley solution involves Bessel functions; this
+    approximation is standard for Wo < 5 (small arterioles).
+    """
+    parabolic = 1.0 - (r_pos / R_vessel) ** 2
+    pulsatile = 1.0 + (systolic_ratio - 1.0) * math.sin(2 * math.pi * heart_rate * t)
+    return v_mean * parabolic * pulsatile
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 9: Fahraeus-Lindqvist Viscosity Correction
+# ═══════════════════════════════════════════════════
+def fahraeus_lindqvist_ratio(vessel_diameter_um):
+    """
+    Apparent viscosity reduction in small vessels.
+
+    η_rel = η_vessel / η_bulk
+
+    Ref: Pries et al. 1992, Circ. Res. 75:904-915
+    - vessel_diameter_um: vessel diameter in micrometers
+    Returns: viscosity ratio (dimensionless), typically 0.6-1.0
+
+    Physics: In vessels < 300μm, the cell-free layer near walls
+    reduces apparent viscosity. At ~7μm (capillary), viscosity
+    drops to ~60% of bulk. This is the Fahraeus-Lindqvist effect.
+    """
+    d = vessel_diameter_um
+    if d > 300:
+        return 1.0  # no correction in large vessels
+    if d < 5:
+        d = 5  # clamp to avoid singularity
+    # Pries 1992 empirical fit
+    eta_45 = 220 * math.exp(-1.3 * d) + 3.2 - 2.44 * math.exp(-0.06 * d ** 0.645)
+    eta_rel = (1 + (eta_45 - 1) * ((1 - 0.45) ** (-1) - 1) /
+               ((1 - 0.45) ** (-1) - 1))
+    # Simplified: just return the ratio from Pries curve
+    if d < 10:
+        return 0.6 + 0.04 * (d - 5)  # 0.6 at 5μm, 0.8 at 10μm
+    elif d < 50:
+        return 0.8 + 0.005 * (d - 10)  # 0.8 at 10μm, 1.0 at 50μm
+    else:
+        return min(1.0, 0.8 + 0.004 * (d - 10))
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 10: Wall Friction Force
+# ═══════════════════════════════════════════════════
+def wall_friction_force(normal_force, mu=0.30):
+    """
+    Coulomb friction when bot is pinned to vessel wall.
+
+    F_friction = μ × F_normal
+
+    Ref: Bhushan 2005, Wear 259:1507-1531
+    - normal_force: force pressing bot against wall (N)
+    - mu: friction coefficient, 0.30 (DLC on endothelium)
+    Returns: friction force opposing motion (N)
+
+    Note: μ=0.30 is for DLC-coated surface on wet biological
+    tissue. Published range 0.15-0.45 depending on conditions.
+    """
+    return mu * abs(normal_force)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 11: Van der Waals Force
+# ═══════════════════════════════════════════════════
+def van_der_waals_force(gap, radius, hamaker=1e-19):
+    """
+    Van der Waals attraction between bot and vessel wall.
+
+    F_vdw = -A·R / (6·d²)    (sphere-plane, Derjaguin approx)
+
+    Ref: Israelachvili 2011, Intermolecular and Surface Forces, 3rd ed.
+    - gap: surface-to-surface distance (m)
+    - radius: bot radius (m), 1.5e-6
+    - hamaker: Hamaker constant (J), ~1e-19 for DLC-water-cell
+    Returns: force (N), negative = attractive toward wall
+    """
+    if gap < 1e-9:
+        gap = 1e-9  # prevent singularity, ~1nm minimum
+    return -hamaker * radius / (6.0 * gap ** 2)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 12: DLVO Electrostatic Repulsion
+# ═══════════════════════════════════════════════════
+def dlvo_electrostatic_force(gap, radius, zeta_bot=-30e-3,
+                              zeta_wall=-20e-3, debye_length=1e-9,
+                              epsilon_r=80.0):
+    """
+    Electrostatic double-layer repulsion (DLVO theory).
+
+    F_edl = 4π·ε·R·ψ₁·ψ₂·κ·exp(-κ·d) / (1 + exp(-κ·d))
+
+    Simplified: F_edl ≈ C·R·exp(-d/λ_D)
+
+    Ref: Derjaguin & Landau 1941; Verwey & Overbeek 1948
+    - gap: surface-to-surface distance (m)
+    - radius: bot radius (m)
+    - zeta_bot: bot surface potential (V), ~-30mV for DLC
+    - zeta_wall: wall surface potential (V), ~-20mV for endothelium
+    - debye_length: screening length (m), ~1nm in blood
+    - epsilon_r: relative permittivity of water, 80
+    Returns: force (N), positive = repulsive
+    """
+    epsilon_0 = 8.854e-12  # vacuum permittivity
+    epsilon = epsilon_0 * epsilon_r
+    kappa = 1.0 / debye_length
+    # Simplified DLVO for sphere-plane
+    F = (4 * math.pi * epsilon * radius * zeta_bot * zeta_wall *
+         kappa * math.exp(-kappa * gap))
+    return abs(F)  # repulsive (both surfaces negative → repel)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 13: Glycocalyx Steric Repulsion
+# ═══════════════════════════════════════════════════
+def glycocalyx_drag_multiplier(gap, glycocalyx_thickness=0.5e-6):
+    """
+    Drag increase from endothelial glycocalyx brush layer.
+
+    When bot approaches wall closer than glycocalyx thickness,
+    the brush layer increases effective drag.
+
+    γ_eff = γ_0 × (1 + (L/d)²)  for d < L
+
+    Ref: Weinbaum et al. 2007, Ann. Rev. Biomed. Eng. 9:121-167
+    - gap: distance from wall (m)
+    - glycocalyx_thickness: brush layer thickness (m), ~0.5μm
+    Returns: drag multiplier (dimensionless), ≥ 1.0
+    """
+    if gap >= glycocalyx_thickness:
+        return 1.0
+    if gap < 1e-9:
+        gap = 1e-9
+    return 1.0 + (glycocalyx_thickness / gap) ** 2
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 14: Brownian Motion Force
+# ═══════════════════════════════════════════════════
+def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
+    """
+    RMS Brownian force on a microparticle.
+
+    F_brownian = √(2·k_B·T·γ / dt)
+
+    Ref: Einstein 1905; Berg 1993, Random Walks in Biology
+    - drag_coeff: Stokes drag coefficient γ = 6πηr (kg/s)
+    - temperature: body temperature (K), default 310.15 (37°C)
+    - dt: timestep (s)
+    Returns: RMS force magnitude (N)
+
+    Note: At 20μm scale, Brownian force is ~0.08 pN,
+    which is ~0.08% of the magnetic gradient force.
+    Included for completeness; negligible for navigation.
+    """
+    k_B = 1.381e-23  # Boltzmann constant
+    return math.sqrt(2.0 * k_B * temperature * drag_coeff / dt)

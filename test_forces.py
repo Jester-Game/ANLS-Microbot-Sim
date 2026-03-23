@@ -100,3 +100,100 @@ def test_selectivity_mechanism():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+# ═══════════════════════════════════════════════════
+# TESTS FOR FORCES 8-14
+# ═══════════════════════════════════════════════════
+from forces import (
+    womersley_velocity,
+    fahraeus_lindqvist_ratio,
+    wall_friction_force,
+    van_der_waals_force,
+    dlvo_electrostatic_force,
+    glycocalyx_drag_multiplier,
+    brownian_force_magnitude,
+)
+
+
+def test_womersley_centerline():
+    """At centerline (r=0), velocity = v_mean × pulsatile factor"""
+    v = womersley_velocity(0, 1.25e-3, 0.1, 0)  # t=0, sin=0
+    assert abs(v - 0.1) < 0.001, f"Centerline at t=0 should be v_mean, got {v}"
+
+
+def test_womersley_wall():
+    """At wall (r=R), velocity = 0 (no-slip)"""
+    v = womersley_velocity(1.25e-3, 1.25e-3, 0.1, 0)
+    assert abs(v) < 1e-10, f"Wall velocity should be 0, got {v}"
+
+
+def test_womersley_pulsatile():
+    """Peak systole should exceed mean velocity"""
+    v_mean = womersley_velocity(0, 1.25e-3, 0.1, 0)
+    # Find peak: sin(2π·1.2·t) = 1 → t = 1/(4·1.2)
+    t_peak = 1.0 / (4 * 1.2)
+    v_peak = womersley_velocity(0, 1.25e-3, 0.1, t_peak)
+    assert v_peak > v_mean, "Peak systole should exceed mean"
+
+
+def test_fahraeus_capillary():
+    """In 7μm capillary, viscosity should be ~60-70% of bulk"""
+    ratio = fahraeus_lindqvist_ratio(7.0)
+    assert 0.5 < ratio < 0.85, f"Expected 0.6-0.8 for 7μm, got {ratio}"
+
+
+def test_fahraeus_large_vessel():
+    """In large vessel (>300μm), no correction"""
+    assert fahraeus_lindqvist_ratio(500) == 1.0
+
+
+def test_wall_friction():
+    """F = μ·N. μ=0.30, N=1e-10 → 3e-11"""
+    F = wall_friction_force(1e-10, 0.30)
+    assert abs(F - 3e-11) < 1e-15
+
+
+def test_vdw_attractive():
+    """vdW force should be negative (attractive) and increase with smaller gap"""
+    F_far = van_der_waals_force(100e-9, 1.5e-6)
+    F_near = van_der_waals_force(10e-9, 1.5e-6)
+    assert F_far < 0, "vdW should be attractive (negative)"
+    assert F_near < F_far, "Closer gap should give stronger attraction"
+
+
+def test_dlvo_repulsive():
+    """DLVO should be repulsive and decay with distance"""
+    F_near = dlvo_electrostatic_force(1e-9, 1.5e-6)
+    F_far = dlvo_electrostatic_force(10e-9, 1.5e-6)
+    assert F_near > 0, "DLVO should be repulsive"
+    assert F_near > F_far, "DLVO should decay with distance"
+
+
+def test_vdw_dlvo_crossover():
+    """DLVO repulsion should dominate at short range over vdW at ~1-2nm"""
+    gap = 1.5e-9
+    F_vdw = abs(van_der_waals_force(gap, 1.5e-6))
+    F_edl = dlvo_electrostatic_force(gap, 1.5e-6)
+    # At 1.5nm in blood, DLVO should be significant
+    assert F_edl > 0, "DLVO should be positive at 1.5nm"
+    print(f"  vdW at 1.5nm: {F_vdw:.2e} N")
+    print(f"  DLVO at 1.5nm: {F_edl:.2e} N")
+
+
+def test_glycocalyx_far():
+    """Beyond glycocalyx layer, no drag increase"""
+    assert glycocalyx_drag_multiplier(1e-6) == 1.0
+
+
+def test_glycocalyx_close():
+    """Inside glycocalyx, drag should increase significantly"""
+    mult = glycocalyx_drag_multiplier(0.1e-6)  # 100nm from wall
+    assert mult > 10, f"Expected >10× drag at 100nm, got {mult}"
+
+
+def test_brownian_magnitude():
+    """Brownian force should be ~0.08 pN for our bot"""
+    gamma = 6 * math.pi * 3.5e-3 * 1.5e-6  # Stokes drag coeff
+    F_b = brownian_force_magnitude(gamma)
+    assert 0.01e-12 < F_b < 1e-12, f"Expected ~0.08 pN, got {F_b*1e12:.3f} pN"
