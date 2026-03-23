@@ -342,3 +342,242 @@ def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
     """
     k_B = 1.381e-23  # Boltzmann constant
     return math.sqrt(2.0 * k_B * temperature * drag_coeff / dt)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 15: RBC Train Blocking
+# ═══════════════════════════════════════════════════
+def rbc_train_blocking(cap_radius, progress, velocity, dt, rng,
+                       rbc_diameter=8e-6):
+    """
+    Periodic slowdowns from RBC rouleaux in tight capillaries.
+
+    When bot encounters a train of RBCs in a capillary, it must
+    wait or squeeze past. Modeled as stochastic velocity multiplier.
+
+    Ref: Secomb et al. 1987, Microvasc. Res. 34:46-66
+    - cap_radius: capillary radius (m)
+    - progress: distance traveled in capillary (m)
+    - velocity: current bot velocity (m/s)
+    - dt: timestep (s)
+    - rng: random number generator
+    - rbc_diameter: RBC diameter (m), ~8μm
+    Returns: velocity multiplier (0.1 to 1.0)
+
+    Physics: In capillaries where bot diameter approaches vessel
+    diameter, RBCs stack in single file. Bot must push through
+    or wait for gaps. Frequency increases with confinement ratio.
+    """
+    confinement = rbc_diameter / (2 * cap_radius)
+    if confinement < 0.5:
+        return 1.0  # plenty of room
+    # Higher confinement → more frequent blocking
+    block_prob = 0.02 * confinement * dt  # ~2% per second at full confinement
+    if rng.random() < block_prob:
+        return 0.1 + 0.3 * rng.random()  # slow to 10-40%
+    return 1.0
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 16: Blood Cell Collision Force
+# ═══════════════════════════════════════════════════
+def blood_cell_collision_force(velocity, rbc_density=0.45,
+                                cell_radius=4e-6, bot_radius=1.5e-6):
+    """
+    Stochastic kicks from collisions with blood cells.
+
+    F_collision ~ ½·ρ_eff·v²·A_cross × direction
+
+    Ref: Leverett et al. 1972, Biophys. J. 12:257-273
+    - velocity: relative velocity between bot and local flow (m/s)
+    - rbc_density: hematocrit (volume fraction), ~0.45
+    - cell_radius: RBC effective radius (m), ~4μm
+    - bot_radius: bot radius (m), 1.5μm
+    Returns: collision force magnitude (N)
+
+    Note: Returns magnitude only. Direction is random in sim loop.
+    At typical velocities (~100μm/s), this is ~0.01 pN.
+    """
+    # Cross-section area
+    A = math.pi * (bot_radius + cell_radius) ** 2
+    # Effective density of blood cell suspension
+    rho_eff = 1060 * rbc_density  # kg/m³ × volume fraction
+    # Kinetic force estimate
+    return 0.5 * rho_eff * velocity ** 2 * A
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 17: Immune Adhesion Drag
+# ═══════════════════════════════════════════════════
+def immune_adhesion_drag(base_drag, coating_integrity, encounter_rate=1e-5):
+    """
+    Additional drag from immune cell interactions.
+
+    As zwitterionic coating degrades, immune cells adhere
+    more frequently, increasing effective drag.
+
+    F_immune = F_drag × (1 + k × (1 - coating_integrity))
+
+    Ref: Kroemer et al. 2013, Ann. Rev. Immunol. 31:51-72
+         Cabanach et al. 2020, Adv. Mater. 32:2003013
+    - base_drag: current drag force (N)
+    - coating_integrity: 0 to 1 (1 = fresh, 0 = fully degraded)
+    - encounter_rate: immune cell encounter probability
+    Returns: modified drag force (N)
+
+    Physics: Zwitterionic coating prevents protein adsorption
+    and macrophage recognition (~90% evasion when fresh).
+    As coating degrades (half-life ~96hr), drag increases.
+    """
+    degradation = 1.0 - coating_integrity
+    immune_factor = 1.0 + 5.0 * degradation ** 2  # quadratic ramp
+    return base_drag * immune_factor
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 18: Gravity
+# ═══════════════════════════════════════════════════
+def gravitational_force(mass, g=9.81):
+    """
+    Gravitational force on the microbot.
+
+    F_g = m·g
+
+    - mass: bot mass (kg), typical 8.2e-14
+    - g: gravitational acceleration (m/s²)
+    Returns: force (N)
+
+    Note: At bot mass 8.2e-14 kg, F_g ≈ 8e-13 N.
+    This is ~0.8% of the magnetic gradient force (1.05e-10 N).
+    Negligible for navigation but included for completeness.
+    """
+    return mass * g
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 19: Interstitial Fluid Pressure
+# ═══════════════════════════════════════════════════
+def interstitial_fluid_pressure(distance_from_tumor_center,
+                                 tumor_radius, P_center=2000.0):
+    """
+    IFP gradient opposing bot entry into tumor.
+
+    P(r) = P_center × [1 - (r/R_tumor)²]  for r < R_tumor
+    ∇P = -2·P_center·r / R_tumor²
+
+    Ref: Jain 2005, Science 307:58-62
+    - distance_from_tumor_center: distance (m)
+    - tumor_radius: tumor radius (m), ~6e-3 (6mm)
+    - P_center: central IFP (Pa), ~2000 Pa for sarcoma
+    Returns: pressure (Pa) at that location
+
+    Physics: Tumors have elevated interstitial fluid pressure
+    that decreases from center to periphery. This opposes
+    convective transport of drugs AND microbots into the tumor.
+    Our bot overcomes this via magnetic gradient force.
+    """
+    r_ratio = distance_from_tumor_center / tumor_radius
+    if r_ratio >= 1.0:
+        return 0.0  # outside tumor
+    return P_center * (1.0 - r_ratio ** 2)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 20: Viscoelastic Relaxation
+# ═══════════════════════════════════════════════════
+def viscoelastic_stress_decay(initial_stress, time_since_contact,
+                               tau_relax=0.5):
+    """
+    Stress relaxation of cell during sustained contact.
+
+    σ(t) = σ_0 × exp(-t / τ)
+
+    Ref: Verdier 2003, J. Theor. Med. 5:67-91
+    - initial_stress: stress at first contact (Pa)
+    - time_since_contact: duration of contact (s)
+    - tau_relax: relaxation time constant (s), ~0.5s for cells
+    Returns: current stress (Pa)
+
+    Physics: Cells are viscoelastic — they deform under sustained
+    load. This means contact stress decreases over time, reducing
+    lysis probability for slow-moving bots. Fast transit is better.
+    """
+    return initial_stress * math.exp(-time_since_contact / tau_relax)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 21: Cumulative Fatigue Factor
+# ═══════════════════════════════════════════════════
+def cumulative_fatigue(n_contacts, decay_per_contact=0.97):
+    """
+    Bot surface effectiveness decreases with repeated contacts.
+
+    effectiveness = decay^n_contacts
+
+    - n_contacts: number of cell contacts so far
+    - decay_per_contact: multiplicative decay, 0.97 (3% per contact)
+    Returns: effectiveness multiplier (0 to 1)
+
+    Physics: DLC nano-asperities may blunt or accumulate protein
+    fouling with each contact. After ~100 contacts, effectiveness
+    drops to ~5%. This limits per-bot kill count naturally.
+    """
+    return decay_per_contact ** n_contacts
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 22: Lubrication Drag (near-wall)
+# ═══════════════════════════════════════════════════
+def lubrication_drag_multiplier(gap, radius):
+    """
+    Enhanced drag when bot is very close to a wall.
+
+    K(λ) where λ = R_bot / (R_bot + gap)
+
+    For λ < 0.4: K = 1 + 2.105λ + 2.0865λ³
+    For λ 0.4-0.9: K = 1 / (1-λ)²
+    Capped at 50× to prevent singularity.
+
+    Ref: Goldman et al. 1967, Chem. Eng. Sci. 22:637-651
+         Bungay & Brenner 1973, Int. J. Multiphase Flow 1:25-56
+    - gap: distance from wall (m)
+    - radius: bot radius (m)
+    Returns: drag multiplier (dimensionless), ≥ 1.0
+    """
+    if gap <= 0:
+        return 50.0
+    lam = radius / (radius + gap)
+    if lam < 0.4:
+        K = 1.0 + 2.105 * lam + 2.0865 * lam ** 3
+    elif lam < 0.9:
+        gap_frac = max(1.0 - lam, 0.02)
+        K = 1.0 / gap_frac ** 2
+    else:
+        K = 50.0
+    return min(K, 50.0)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 23: Protein Corona Drag
+# ═══════════════════════════════════════════════════
+def protein_corona_drag(base_drag, time_in_blood, half_life=345600):
+    """
+    Increasing drag from protein corona formation on bot surface.
+
+    F_corona = F_drag × (1 + α × (1 - exp(-t/τ)))
+
+    Ref: Yang et al. 2019, Adv. Mater. 31:1805043
+    - base_drag: current Stokes drag (N)
+    - time_in_blood: time since injection (s)
+    - half_life: coating half-life (s), 345600 = 96 hours
+    Returns: modified drag force (N)
+
+    Physics: Blood proteins adsorb onto the bot surface over time,
+    forming a corona that increases hydrodynamic radius by ~10-30%.
+    Zwitterionic coating slows this but doesn't prevent it entirely.
+    At 96hr half-life, drag increase is ~1% at 20 min treatment time.
+    """
+    tau = half_life / math.log(2)
+    corona_fraction = 1.0 - math.exp(-time_in_blood / tau)
+    # Max 30% radius increase → ~30% drag increase
+    return base_drag * (1.0 + 0.3 * corona_fraction)

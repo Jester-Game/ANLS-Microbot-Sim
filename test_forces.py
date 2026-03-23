@@ -197,3 +197,151 @@ def test_brownian_magnitude():
     gamma = 6 * math.pi * 3.5e-3 * 1.5e-6  # Stokes drag coeff
     F_b = brownian_force_magnitude(gamma)
     assert 0.01e-12 < F_b < 1e-12, f"Expected ~0.08 pN, got {F_b*1e12:.3f} pN"
+
+
+# ═══════════════════════════════════════════════════
+# TESTS FOR FORCES 15-23
+# ═══════════════════════════════════════════════════
+from forces import (
+    rbc_train_blocking,
+    blood_cell_collision_force,
+    immune_adhesion_drag,
+    gravitational_force,
+    interstitial_fluid_pressure,
+    viscoelastic_stress_decay,
+    cumulative_fatigue,
+    lubrication_drag_multiplier,
+    protein_corona_drag,
+)
+import random
+
+
+def test_rbc_no_blocking_wide_cap():
+    """Wide capillary (low confinement) → no blocking"""
+    rng = random.Random(42)
+    mult = rbc_train_blocking(10e-6, 0, 100e-6, 0.002, rng)
+    assert mult == 1.0, "Wide capillary should have no blocking"
+
+
+def test_rbc_blocking_tight_cap():
+    """Tight capillary → some blocking events over many calls"""
+    rng = random.Random(42)
+    blocked = 0
+    for _ in range(50000):  # need many steps at dt=2ms to see blocking
+        m = rbc_train_blocking(4e-6, 0, 100e-6, 0.002, rng)
+        if m < 1.0:
+            blocked += 1
+    assert blocked > 0, "Should have some blocking in tight capillary over 50K steps"
+    assert blocked < 5000, f"Too much blocking: {blocked}/50000"
+
+
+def test_blood_collision_magnitude():
+    """Collision force at typical velocity should be sub-pN"""
+    F = blood_cell_collision_force(100e-6)
+    assert F > 0, "Force should be positive"
+    assert F < 1e-12, f"Expected sub-pN, got {F*1e12:.4f} pN"
+
+
+def test_immune_drag_fresh_coating():
+    """Fresh coating (integrity=1) → no extra drag"""
+    F = immune_adhesion_drag(1e-11, 1.0)
+    assert abs(F - 1e-11) < 1e-15, "Fresh coating should not increase drag"
+
+
+def test_immune_drag_degraded():
+    """Fully degraded coating → 6× drag"""
+    F = immune_adhesion_drag(1e-11, 0.0)
+    assert F > 5e-11, f"Degraded coating should give ~6× drag, got {F/1e-11:.1f}×"
+
+
+def test_gravity():
+    """F = mg. m=8.2e-14, g=9.81 → ~8.04e-13 N"""
+    F = gravitational_force(8.2e-14)
+    assert 7.5e-13 < F < 8.5e-13, f"Expected ~8e-13 N, got {F}"
+
+
+def test_gravity_vs_gradient():
+    """Gravity should be <1% of magnetic gradient force"""
+    F_grav = gravitational_force(8.2e-14)
+    F_grad = 1.05e-10  # magnetic gradient force
+    ratio = F_grav / F_grad
+    assert ratio < 0.01, f"Gravity should be <1% of gradient, got {ratio*100:.2f}%"
+
+
+def test_ifp_center():
+    """At tumor center, IFP = P_center"""
+    P = interstitial_fluid_pressure(0, 6e-3, 2000.0)
+    assert abs(P - 2000.0) < 0.01
+
+
+def test_ifp_edge():
+    """At tumor edge, IFP → 0"""
+    P = interstitial_fluid_pressure(6e-3, 6e-3, 2000.0)
+    assert abs(P) < 0.01
+
+
+def test_ifp_outside():
+    """Outside tumor, IFP = 0"""
+    assert interstitial_fluid_pressure(10e-3, 6e-3) == 0.0
+
+
+def test_viscoelastic_initial():
+    """At t=0, stress = initial stress"""
+    sigma = viscoelastic_stress_decay(1000.0, 0)
+    assert abs(sigma - 1000.0) < 0.01
+
+
+def test_viscoelastic_decay():
+    """After 1 time constant, stress drops to ~37%"""
+    sigma = viscoelastic_stress_decay(1000.0, 0.5, tau_relax=0.5)
+    expected = 1000.0 * math.exp(-1)  # ~368 Pa
+    assert abs(sigma - expected) < 1.0
+
+
+def test_fatigue_fresh():
+    """Zero contacts → full effectiveness"""
+    assert cumulative_fatigue(0) == 1.0
+
+
+def test_fatigue_100_contacts():
+    """After 100 contacts at 0.97 decay → ~4.8% effectiveness"""
+    eff = cumulative_fatigue(100, 0.97)
+    assert 0.03 < eff < 0.06, f"Expected ~4.8%, got {eff*100:.1f}%"
+
+
+def test_lubrication_far():
+    """Far from wall → K ≈ 1"""
+    K = lubrication_drag_multiplier(10e-6, 1.5e-6)
+    assert K < 1.5, f"Far from wall K should be ~1, got {K}"
+
+
+def test_lubrication_close():
+    """Very close to wall → high drag multiplier"""
+    K = lubrication_drag_multiplier(0.1e-6, 1.5e-6)
+    assert K > 5, f"Close to wall K should be >5, got {K}"
+
+
+def test_lubrication_cap():
+    """Drag multiplier capped at 50"""
+    K = lubrication_drag_multiplier(0, 1.5e-6)
+    assert K == 50.0
+
+
+def test_protein_corona_fresh():
+    """At t=0, no corona → no drag increase"""
+    F = protein_corona_drag(1e-11, 0)
+    assert abs(F - 1e-11) < 1e-15
+
+
+def test_protein_corona_20min():
+    """At 20 min treatment time, corona drag increase should be tiny"""
+    F = protein_corona_drag(1e-11, 1200)  # 20 minutes
+    ratio = F / 1e-11
+    assert ratio < 1.01, f"At 20 min, drag increase should be <1%, got {(ratio-1)*100:.4f}%"
+
+
+def test_protein_corona_long_term():
+    """After many half-lives, drag increase approaches 30%"""
+    F = protein_corona_drag(1e-11, 345600 * 10)  # 10 half-lives
+    ratio = F / 1e-11
+    assert 1.25 < ratio < 1.31, f"Expected ~1.30× at long time, got {ratio:.3f}×"
