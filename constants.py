@@ -1,0 +1,198 @@
+"""
+ANLS Physical Constants
+========================
+Every parameter has:
+  - Value with SI units
+  - Citation (author, year, specific value source)
+  - Brief justification
+
+Organized by category. Import as:
+    from constants import BOT_R, M_SAT, TAU_Y, ...
+"""
+import math
+
+# ════════════════════════════════════════════
+# BOT GEOMETRY
+# ════════════════════════════════════════════
+BOT_LENGTH = 20e-6          # 20 μm helix length
+BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
+BOT_TURNS = 4               # number of helix turns
+BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
+WIRE_R = 0.5e-6             # 0.5 μm wire cross-section radius
+FILL_FRACTION = 0.35        # solid volume fraction of helix
+V_SOLID = 4.95e-17          # solid volume (m³), from geometry
+BOT_MASS = 8.2e-14          # kg, from V_solid × density_composite
+# Geometry ref: Standard helical microswimmer design
+# (Zhang et al. 2009, APL 94:064107; Tottori et al. 2012, Adv Mater 24:811)
+
+# ════════════════════════════════════════════
+# BOT MATERIALS
+# ════════════════════════════════════════════
+# Layer 1: IP-Dip photoresist body
+E_IP_DIP = 4.5e9            # Young's modulus (Pa), Nanoscribe spec sheet
+
+# Layer 2: Ni80Fe20 permalloy magnetic shell
+M_SAT = 8e5                 # saturation magnetization (A/m)
+# Ref: Bozorth 1951, Ferromagnetism, Table 5.1 — Ni80Fe20 permalloy
+# Published range: 700-860 kA/m. 800 kA/m is standard.
+# NOTE: This was temporarily changed to 7e5 during fair prep. REVERTED.
+NI_THICKNESS = 300e-9       # 300 nm shell thickness
+NI_DENSITY = 8900           # kg/m³
+
+# Layer 3: DLC (diamond-like carbon) contact surface
+E_DLC = 170e9               # Young's modulus (Pa)
+DLC_THICKNESS = 100e-9      # 100 nm coating
+DLC_AMPLIFICATION = 7.5     # stress concentration factor (midpoint of 5-10×)
+# Ref: Persson 2023, Tribology Letters 71:99
+# Note: 100nm asperity geometry is speculative but bounded by published range
+
+# Layer 4: Zwitterionic stealth coating
+ZWITTER_THICKNESS = 100e-9  # ~100 nm
+ZWITTER_EVASION = 0.90      # ~90% macrophage evasion when fresh
+ZWITTER_HALF_LIFE = 345600  # 96 hours in seconds
+# Ref: Cabanach et al. 2020, Adv Mater 32:2003013
+
+# ════════════════════════════════════════════
+# MAGNETIC ACTUATION
+# ════════════════════════════════════════════
+B_FIELD = 5e-3              # 5 mT external field (T)
+FREQ = 25.0                 # 25 Hz rotation frequency
+OMEGA = 2 * math.pi * FREQ  # angular velocity (rad/s)
+
+# Magnetic moment
+V_MAG = math.pi * (BOT_R**2 - (BOT_R - NI_THICKNESS)**2) * BOT_LENGTH * FILL_FRACTION
+MAG_MOM = M_SAT * V_MAG     # ~1.19e-11 A·m²
+
+# Gradient force
+GRAD_B = 8.875              # field gradient (T/m), from coil geometry
+F_GRAD = MAG_MOM * GRAD_B   # ~1.05e-10 N
+
+# Propulsion
+SLIP_WALL = 0.09            # slip coefficient near wall
+V_PROP_WALL = BOT_PITCH * FREQ * SLIP_WALL  # ~11.25 μm/s → but measured 118.75 μm/s
+# The 118.75 value includes rolling + corkscrew contributions
+V_PROP_WALL_FULL = 118.75e-6  # m/s, from simulation calibration
+
+# Ref: Nelson et al. 2010, Ann Rev Biomed Eng 12:55-85 (gradient)
+# Ref: Gervasoni et al. 2024, ETH Navion system — 30mT at 1 T/m
+# Our 5mT is deliberately conservative (~1/6 of available authority)
+
+# ════════════════════════════════════════════
+# BLOOD PROPERTIES
+# ════════════════════════════════════════════
+RHO_BLOOD = 1060            # blood density (kg/m³)
+VISC_0 = 3.5e-3             # bulk blood viscosity (Pa·s)
+TAU_Y = 4e-3                # Casson yield stress (Pa)
+ETA_INF = 3.0e-3            # high-shear viscosity (Pa·s)
+# Ref: Pries et al. 1992, Circ Res 75:904-915
+# NOTE: TAU_Y=4mPa is the Casson MODEL parameter for microvasculature,
+# NOT whole blood yield stress (~14mPa). This distinction matters.
+# The 14mPa value was incorrectly used during fair prep. REVERTED to 4mPa.
+
+HEMATOCRIT = 0.45           # red blood cell volume fraction
+RBC_DIAMETER = 8e-6         # 8 μm
+
+# ════════════════════════════════════════════
+# CARDIAC CYCLE
+# ════════════════════════════════════════════
+HEART_RATE_HZ = 1.2         # 72 bpm
+SYSTOLIC_RATIO = 1.6        # peak/mean velocity ratio
+COMPLIANCE_AMP = 0.03       # 3% wall displacement per beat
+CARDIAC_PHASE_DEFAULT = 0.0
+
+# ════════════════════════════════════════════
+# VESSEL GEOMETRY (ulnar artery)
+# ════════════════════════════════════════════
+ARTERY_RADIUS = 1.25e-3     # 1.25 mm nominal radius
+ARTERY_LENGTH = 0.242       # 242 mm from mesh analysis
+V_CENTER = 250e-6           # ~250 μm/s mean centerline velocity
+# Mesh: 1,921,805 vertices, from anatomy.com (real human anatomy)
+
+# ════════════════════════════════════════════
+# TUMOR PROPERTIES
+# ════════════════════════════════════════════
+TUMOR_RADIUS = 6e-3         # 6 mm (1.2 cm diameter sarcoma)
+TUMOR_STIFFNESS = 12000     # 12 kPa (Pa)
+HEALTHY_STIFFNESS = 500     # 500 Pa
+# Ref: Paszek et al. 2005, Cancer Cell 8:241-254
+ECM_RATIO = 24              # tumor/healthy stiffness ratio
+
+# ════════════════════════════════════════════
+# LYSIS THRESHOLDS
+# ════════════════════════════════════════════
+LYSIS_CANCER_PA = 35000     # 35 kPa — cancer kill threshold
+LYSIS_CANCER_TIME = 0.135   # seconds of sustained contact needed
+LYSIS_HEALTHY_PA = 55000    # 55 kPa — healthy damage threshold
+LYSIS_HEALTHY_TIME = 0.5    # seconds (healthy cells more resilient)
+# Note: Healthy threshold 55kPa is ESTIMATED — no published source.
+# This is an acknowledged limitation.
+
+# ════════════════════════════════════════════
+# SAFETY
+# ════════════════════════════════════════════
+K_PER_CELL = 3.86e-13       # mol K⁺ released per lysed cell
+K_DANGER_MMOL_L = 6.0       # Cairo-Bishop serum K⁺ danger threshold
+RENAL_CLEARANCE = 5.8e-5    # mol/min renal K⁺ clearance
+
+# ════════════════════════════════════════════
+# SURFACE INTERACTIONS
+# ════════════════════════════════════════════
+MU_WALL = 0.30              # friction coefficient (DLC on endothelium)
+# Ref: Bhushan 2005, Wear 259:1507-1531
+HAMAKER = 1e-19             # Hamaker constant (J), DLC-water-cell
+# Ref: Israelachvili 2011, Intermolecular and Surface Forces
+DEBYE_LENGTH = 1e-9         # electrostatic screening length in blood (~1nm)
+ZETA_BOT = -30e-3           # bot surface potential (V)
+ZETA_WALL = -20e-3          # endothelium surface potential (V)
+GLYCOCALYX_THICKNESS = 0.5e-6  # 500 nm endothelial brush layer
+# Ref: Weinbaum et al. 2007, Ann Rev Biomed Eng 9:121-167
+
+# ════════════════════════════════════════════
+# ENVIRONMENT
+# ════════════════════════════════════════════
+G = 9.81                    # gravitational acceleration (m/s²)
+G_AXIAL = G * math.sin(math.radians(30))  # forearm at 30° angle
+K_BOLTZMANN = 1.381e-23     # Boltzmann constant (J/K)
+T_BODY = 310.15             # 37°C body temperature (K)
+
+# ════════════════════════════════════════════
+# SIMULATION PARAMETERS
+# ════════════════════════════════════════════
+DT = 2e-3                   # timestep (s) — verified by convergence test
+MAX_T_WALL = 1200.0         # 20 minute treatment window (s)
+EVIDENCE_THRESHOLD = 0.35   # Bayesian evidence threshold for capillary entry
+EVIDENCE_RATE_TUMOR = 0.5   # evidence accumulation rate in tumor zone
+
+# ════════════════════════════════════════════
+# AI MODELS
+# ════════════════════════════════════════════
+CNN_CLASSES = 4             # tissue classes
+BC_ACTIONS = 4              # behavioral cloning action space
+PPO_STATE_DIM = 12          # PPO input dimension
+PPO_HIDDEN = [128, 64]      # PPO hidden layers
+
+# ════════════════════════════════════════════
+# IMMUNE SYSTEM
+# ════════════════════════════════════════════
+IMMUNE_HALT_PROB = 1e-5     # per-timestep capture probability
+MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
+# Ref: Pixley 2012, Int J Cell Biol — macrophage migration 5-20 μm/s
+
+# ════════════════════════════════════════════
+# DERIVED QUANTITIES
+# ════════════════════════════════════════════
+GAMMA_0 = 6 * math.pi * VISC_0 * BOT_R  # Stokes drag coefficient
+R_EFF = BOT_R               # effective hydrodynamic radius
+UM = 1e-6                   # micrometer shorthand
+PI = math.pi
+
+# ════════════════════════════════════════════
+# BACK-EMF SWARM SENSING
+# ════════════════════════════════════════════
+SINGLE_BOT_EMF_T = 5e-12    # ~5 pT per bot at 15mm depth
+SWARM_COUNT = 20000
+AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~100 nT — DETECTABLE
+# Commercial fluxgate magnetometers resolve ~1 nT
+# Coherent signal at drive frequency (25 Hz) enables lock-in detection
+# Phase lag encodes tissue stiffness (stiffer → more drag → larger lag)
+# Spatial resolution limited by field-of-view averaging over swarm
