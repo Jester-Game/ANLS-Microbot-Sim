@@ -101,7 +101,7 @@ RBC_DIAMETER = 8e-6         # 8 μm
 # ════════════════════════════════════════════
 HEART_RATE_HZ = 1.2         # 72 bpm
 SYSTOLIC_RATIO = 1.6        # peak/mean velocity ratio
-COMPLIANCE_AMP = 0.03       # 3% wall displacement per beat
+COMPLIANCE_AMP = 0.04            # 4% wall displacement (monolith line 211)       # 3% wall displacement per beat
 CARDIAC_PHASE_DEFAULT = 0.0
 
 # ════════════════════════════════════════════
@@ -167,7 +167,7 @@ T_BODY = 310.15             # 37°C body temperature (K)
 DT = 2e-3                   # timestep (s) — verified by convergence test
 MAX_T_WALL = 1200.0         # 20 minute treatment window (s)
 EVIDENCE_THRESHOLD = 0.35   # Bayesian evidence threshold for capillary entry
-EVIDENCE_RATE_TUMOR = 0.5   # evidence accumulation rate in tumor zone
+EVIDENCE_RATE_TUMOR = 0.08    # per second in tumor zone (monolith line 3697)   # evidence accumulation rate in tumor zone
 
 # ════════════════════════════════════════════
 # AI MODELS

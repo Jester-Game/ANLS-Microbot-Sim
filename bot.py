@@ -216,7 +216,7 @@ def update_evidence(bot: BotState, tissue_stiffness: float, dt: float) -> None:
         bot.evidence += EVIDENCE_RATE_TUMOR * dt
     else:
         # Slow decay outside tumor
-        bot.evidence = max(0, bot.evidence - 0.1 * dt)
+        bot.evidence = max(0, bot.evidence - 0.02 * dt)  # 0.02/s decay (monolith line 3698)
 
 
 def try_capillary_entry(bot: BotState, cap_positions: list,

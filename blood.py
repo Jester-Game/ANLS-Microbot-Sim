@@ -152,7 +152,7 @@ def womersley_number(R_vessel: float, viscosity: float = None) -> float:
 # ═══════════════════════════════════════════════════
 # Dean Flow Correction (curved vessel sections)
 # ═══════════════════════════════════════════════════
-DEAN_FACTOR = 0.03
+DEAN_FACTOR = 0.01  # monolith line 212
 
 def dean_secondary_velocity(v_center, curvature, rf, dean_factor=DEAN_FACTOR):
     """

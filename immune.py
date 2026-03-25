@@ -93,18 +93,29 @@ def macrophage_evasion(coating_integrity: float, rng: random.Random) -> bool:
     return rng.random() < evasion_prob
 
 
+IMMUNE_ONSET_S = 300.0    # 5 min delay before immune response (monolith line 196)
+IMMUNE_MAX_DRAG_MONO = 1.15  # monolith max immune drag
+
 def process_macrophage_interaction(immune: ImmuneState, 
                                     bot_velocity: float,
                                     vessel_radius: float,
                                     dt: float,
-                                    rng: random.Random) -> bool:
+                                    rng: random.Random,
+                                    t_elapsed: float = 0.0) -> bool:
     """
     Full macrophage interaction for one timestep.
     
+    No immune encounters before IMMUNE_ONSET_S (300s = 5 min).
+    After onset, encounter probability ramps up over 600s.
+    
     Returns: True if bot was captured (should deactivate)
     """
+    if t_elapsed < IMMUNE_ONSET_S:
+        return False  # immune system hasn't noticed bot yet
+    
+    ramp = min(1.0, (t_elapsed - IMMUNE_ONSET_S) / 600.0)
     rate = macrophage_encounter_rate(vessel_radius, bot_velocity)
-    encounter_prob = rate * dt
+    encounter_prob = rate * dt * ramp
     
     if rng.random() > encounter_prob:
         return False  # no encounter this timestep

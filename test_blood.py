@@ -67,7 +67,7 @@ def test_pulsatile_radius_range():
     R_min = min(pulsatile_radius(R_static, t * 0.001) for t in range(1000))
     assert R_max > R_static
     assert R_min < R_static
-    assert (R_max - R_min) / R_static < 0.07  # within ±3.5%
+    assert (R_max - R_min) / R_static < 0.09  # 4% compliance = ±4% range  # within ±3.5%
 
 
 def test_capillary_flow():
