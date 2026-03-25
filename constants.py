@@ -82,12 +82,16 @@ V_PROP_WALL_FULL = 118.75e-6  # m/s, from simulation calibration
 # ════════════════════════════════════════════
 RHO_BLOOD = 1060            # blood density (kg/m³)
 VISC_0 = 3.5e-3             # bulk blood viscosity (Pa·s)
-TAU_Y = 4e-3                # Casson yield stress (Pa)
+TAU_Y = 4e-3                # Casson yield stress (Pa) — SEE NOTE
 ETA_INF = 3.0e-3            # high-shear viscosity (Pa·s)
 # Ref: Pries et al. 1992, Circ Res 75:904-915
-# NOTE: TAU_Y=4mPa is the Casson MODEL parameter for microvasculature,
-# NOT whole blood yield stress (~14mPa). This distinction matters.
-# The 14mPa value was incorrectly used during fair prep. REVERTED to 4mPa.
+# CRITICAL NOTE ON TAU_Y:
+# Published Casson yield stress for whole blood at Hct=45%: 13.8-14.4 mPa
+# (Kim et al. 2009, J Mech Sci Tech; Kim et al. 2011, Korea-Aus Rheol J)
+# Our value of 4 mPa was used for the verified 172K result.
+# The paper MUST report sensitivity analysis at both 4 and 14 mPa.
+# This is the single most impactful parameter uncertainty in the simulation.
+TAU_Y_PUBLISHED = 14e-3     # published Casson yield stress for comparison
 
 HEMATOCRIT = 0.45           # red blood cell volume fraction
 RBC_DIAMETER = 8e-6         # 8 μm
