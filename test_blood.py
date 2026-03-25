@@ -103,3 +103,18 @@ def test_womersley_capillary():
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+from blood import dean_secondary_velocity, dean_number
+
+def test_dean_zero_curvature():
+    v = dean_secondary_velocity(250e-6, 0.0, 0.5)
+    assert v == 0.0
+
+def test_dean_curved():
+    v = dean_secondary_velocity(250e-6, 5.0, 0.5)  # kappa=5/m low-curvature section
+    assert v > 0
+    assert v > 0 and v < 50e-6
+
+def test_dean_number_low():
+    De = dean_number(250e-6, 2.5e-3, 0.01)
+    assert De < 40

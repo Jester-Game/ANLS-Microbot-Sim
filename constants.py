@@ -103,10 +103,12 @@ CARDIAC_PHASE_DEFAULT = 0.0
 # ════════════════════════════════════════════
 # VESSEL GEOMETRY (ulnar artery)
 # ════════════════════════════════════════════
-ARTERY_RADIUS = 1.25e-3     # 1.25 mm nominal radius
+ARTERY_RADIUS = 1.577e-3     # 1.577mm mean from mesh (min 1.08, max 2.00)
 ARTERY_LENGTH = 0.242       # 242 mm from mesh analysis
 V_CENTER = 250e-6           # ~250 μm/s mean centerline velocity
-# Mesh: 1,921,805 vertices, from anatomy.com (real human anatomy)
+# Mesh: 1,921,805 vertices (blender/exports/Ulnar_Artery.glb)
+# Legacy: 502,678 vertices (meshes_v2/Ulnar_Artery_v2.glb) — used for 172K result
+# Radius 1.577mm measured from 502K centerline — needs re-extraction from 1.9M
 
 # ════════════════════════════════════════════
 # TUMOR PROPERTIES

@@ -147,3 +147,28 @@ def womersley_number(R_vessel: float, viscosity: float = None) -> float:
         viscosity = VISC_0
     omega = 2 * math.pi * HEART_RATE_HZ
     return R_vessel * math.sqrt(omega * RHO_BLOOD / viscosity)
+
+
+# ═══════════════════════════════════════════════════
+# Dean Flow Correction (curved vessel sections)
+# ═══════════════════════════════════════════════════
+DEAN_FACTOR = 0.03
+
+def dean_secondary_velocity(v_center, curvature, rf, dean_factor=DEAN_FACTOR):
+    """
+    Secondary flow from vessel curvature.
+    v_dean = k * V_center * kappa * (1 - (r/R)^2)
+    Ref: Dean 1927, Phil. Mag. 4:208-223
+    """
+    return dean_factor * v_center * curvature * (1.0 - rf ** 2)
+
+
+def dean_number(velocity, diameter, radius_curvature, viscosity=None):
+    """
+    De = Re * sqrt(d / 2R_c). For De<40, first-order correction valid.
+    Our artery: De ~ 0.1-5.
+    """
+    Re = reynolds_number(velocity, diameter, viscosity)
+    if radius_curvature <= 0:
+        return 0.0
+    return Re * math.sqrt(diameter / (2 * radius_curvature))
