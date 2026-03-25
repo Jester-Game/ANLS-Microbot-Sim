@@ -1,0 +1,332 @@
+"""
+ANLS Bot Model
+===============
+Bot state machine, position tracking, and per-timestep update logic.
+
+The bot has 5 states:
+  TRAVEL  — moving along artery wall with blood flow
+  TUMOR   — in tumor zone, accumulating evidence
+  QUEUE   — waiting for capillary entry
+  CAP     — inside a capillary, performing lysis
+  DONE    — exited artery or treatment time expired
+
+State transitions are explicit — no teleportation.
+Position is clamped to physical boundaries every timestep.
+"""
+import math
+import random
+from dataclasses import dataclass, field
+from typing import Optional, Tuple
+import numpy as np
+
+from constants import (
+    BOT_R, BOT_MASS, V_PROP_WALL_FULL, OMEGA, MAG_MOM, B_FIELD,
+    DT, EVIDENCE_THRESHOLD, EVIDENCE_RATE_TUMOR, MAX_T_WALL,
+    GAMMA_0, UM, G_AXIAL, ZWITTER_HALF_LIFE, ZWITTER_EVASION,
+    MU_WALL, HAMAKER, DEBYE_LENGTH, ZETA_BOT, ZETA_WALL,
+    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY,
+)
+
+# Bot states
+STATE_TRAVEL = 0
+STATE_TUMOR = 1
+STATE_QUEUE = 2
+STATE_CAP = 3
+STATE_DONE = 4
+
+STATE_NAMES = {
+    STATE_TRAVEL: "TRAVEL",
+    STATE_TUMOR: "TUMOR",
+    STATE_QUEUE: "QUEUE",
+    STATE_CAP: "CAP",
+    STATE_DONE: "DONE",
+}
+
+
+@dataclass
+class BotState:
+    """Full state of a single hero bot."""
+    # Position in artery coordinates
+    s: float = 0.0           # arc-length along centerline (m)
+    r: float = 0.0           # radial distance from centerline (m)
+    theta: float = 0.0       # angular position (rad)
+    
+    # State machine
+    state: int = STATE_TRAVEL
+    time: float = 0.0        # simulation time (s)
+    
+    # Evidence accumulation (Bayesian tumor detection)
+    evidence: float = 0.0
+    
+    # Capillary tracking
+    in_cap: bool = False
+    cap_idx: Optional[int] = None
+    cap_progress: float = 0.0
+    cap_dwell: float = 0.0
+    cap_entries: int = 0
+    
+    # Lysis tracking
+    cancer_kills: int = 0
+    healthy_kills: int = 0
+    total_k_released: float = 0.0  # mol K+ released
+    
+    # Surface state
+    coating_integrity: float = 1.0  # zwitterionic coating (1=fresh, 0=gone)
+    n_contacts: int = 0             # cumulative cell contacts
+    
+    # Flags
+    pinned: bool = False     # True when magnetically pinned to wall
+    immune_captured: bool = False
+    active: bool = True
+    
+    # 3D position (computed from s, r, theta)
+    pos_3d: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    
+    # Trajectory recording
+    trajectory: list = field(default_factory=list)
+
+
+def update_coating(bot: BotState, dt: float) -> None:
+    """
+    Degrade zwitterionic coating over time.
+    
+    Exponential decay with half-life ~96 hours.
+    At 20-min treatment: coating drops to ~99.97% (negligible).
+    At 96 hours: coating at 50%.
+    
+    Ref: Cabanach et al. 2020, Adv Mater 32:2003013
+    """
+    tau = ZWITTER_HALF_LIFE / math.log(2)
+    bot.coating_integrity *= math.exp(-dt / tau)
+
+
+def check_immune_capture(bot: BotState, rng: random.Random) -> bool:
+    """
+    Stochastic immune capture check.
+    
+    Probability depends on coating integrity and time in blood.
+    Fresh zwitterionic coating: ~90% evasion → 10% capture if encountered.
+    Degraded coating: capture probability increases quadratically.
+    
+    Returns: True if bot was captured this timestep
+    """
+    if bot.immune_captured:
+        return True
+    
+    # Encounter probability (macrophage patrol density × contact time)
+    encounter_prob = 1e-5 * DT  # base encounter rate
+    
+    if rng.random() > encounter_prob:
+        return False  # no encounter this step
+    
+    # If encountered, evasion depends on coating
+    evasion = ZWITTER_EVASION * bot.coating_integrity
+    if rng.random() < evasion:
+        return False  # evaded
+    
+    # Captured
+    bot.immune_captured = True
+    bot.active = False
+    bot.state = STATE_DONE
+    return True
+
+
+def compute_wall_forces(bot: BotState, gap: float, 
+                        gamma_base: float) -> Tuple[float, float]:
+    """
+    Compute net radial force and effective drag when near wall.
+    
+    Returns: (F_radial_net, gamma_effective)
+    
+    Forces included:
+      - Magnetic gradient (toward wall)
+      - Van der Waals (toward wall)
+      - DLVO electrostatic (away from wall)
+      - Brownian (random)
+      - Glycocalyx drag modification
+      - Lubrication drag modification
+    """
+    from forces import (
+        magnetic_gradient_force, van_der_waals_force,
+        dlvo_electrostatic_force, brownian_force_magnitude,
+        glycocalyx_drag_multiplier, lubrication_drag_multiplier,
+    )
+    
+    # Magnetic gradient pins bot to wall
+    F_grad = magnetic_gradient_force(MAG_MOM, 8.875)
+    
+    # Surface forces
+    F_vdw = van_der_waals_force(max(gap, 1e-9), BOT_R, HAMAKER)
+    F_edl = dlvo_electrostatic_force(max(gap, 1e-9), BOT_R,
+                                      ZETA_BOT, ZETA_WALL, DEBYE_LENGTH)
+    
+    # Brownian kick
+    F_brown_mag = brownian_force_magnitude(gamma_base, T_BODY, DT)
+    F_brownian = F_brown_mag * random.gauss(0, 1)
+    
+    # Net radial force (positive = toward wall)
+    F_net = F_grad + F_vdw + F_edl + F_brownian
+    
+    # Drag modifications
+    gamma_eff = gamma_base
+    gamma_eff *= glycocalyx_drag_multiplier(gap, GLYCOCALYX_THICKNESS)
+    gamma_eff *= lubrication_drag_multiplier(gap, BOT_R)
+    
+    return F_net, gamma_eff
+
+
+def compute_axial_velocity(bot: BotState, v_flow: float, 
+                           wall_roughness: float = 1.0) -> float:
+    """
+    Compute bot's axial velocity along artery.
+    
+    Combines: blood flow drag + helical propulsion + gravity assist
+    
+    Returns: axial velocity (m/s)
+    """
+    if bot.in_cap:
+        return 0.0  # axial position frozen in capillary
+    
+    # Flow-driven velocity (reduced by wall friction if pinned)
+    if bot.pinned:
+        v_eff = v_flow * (1.0 - MU_WALL * wall_roughness)
+    else:
+        v_eff = v_flow
+    
+    # Helical propulsion contribution
+    v_prop = V_PROP_WALL_FULL if bot.pinned else V_PROP_WALL_FULL * 0.3
+    
+    # Gravity assist (forearm at 30°, bot moves downstream)
+    v_grav = BOT_MASS * G_AXIAL / GAMMA_0
+    
+    return v_eff + v_prop + v_grav
+
+
+def update_evidence(bot: BotState, tissue_stiffness: float, dt: float) -> None:
+    """
+    Bayesian evidence accumulation for tumor detection.
+    
+    Evidence increases when tissue stiffness is high (tumor zone).
+    Evidence decays when stiffness is low (healthy tissue).
+    Bot enters capillary when evidence exceeds threshold.
+    
+    Evidence threshold: 0.35 (NOT 0.7 or 0.8)
+    """
+    if tissue_stiffness > 3000:  # in tumor zone
+        bot.evidence += EVIDENCE_RATE_TUMOR * dt
+    else:
+        # Slow decay outside tumor
+        bot.evidence = max(0, bot.evidence - 0.1 * dt)
+
+
+def try_capillary_entry(bot: BotState, cap_positions: list,
+                        cap_radii: list, rng: random.Random) -> Optional[int]:
+    """
+    Attempt to enter a capillary if evidence threshold is met.
+    
+    Returns: capillary index if entry successful, None otherwise
+    """
+    if bot.evidence < EVIDENCE_THRESHOLD:
+        return None
+    
+    if not cap_positions:
+        return None
+    
+    # Find nearest capillary
+    distances = [abs(cs - bot.s) for cs in cap_positions]
+    nearest_idx = int(np.argmin(distances))
+    
+    # Check if close enough to entry point (within 50μm)
+    if distances[nearest_idx] > 50e-6:
+        return None
+    
+    # Check if bot fits (confinement ratio)
+    if BOT_R > cap_radii[nearest_idx] * 0.95:
+        return None  # bot too big for this capillary
+    
+    # Entry successful
+    bot.state = STATE_CAP
+    bot.in_cap = True
+    bot.cap_idx = nearest_idx
+    bot.cap_progress = 0.0
+    bot.cap_dwell = 0.0
+    bot.cap_entries += 1
+    
+    return nearest_idx
+
+
+def step(bot: BotState, centerline, flow_velocity: float,
+         tissue_stiffness: float, gap: float, dt: float = DT,
+         rng: random.Random = None) -> None:
+    """
+    Single timestep update for a hero bot.
+    
+    This is the core simulation loop for one bot.
+    Called every dt=2ms for 1200s (600,000 calls per trial).
+    
+    Order of operations:
+      1. Check treatment time limit
+      2. Check immune capture
+      3. Update coating degradation
+      4. Compute forces and velocity
+      5. Update position
+      6. Clamp to boundaries (ANTI-PHASING)
+      7. Update state machine
+      8. Record trajectory
+    """
+    if rng is None:
+        rng = random.Random()
+    
+    if not bot.active:
+        return
+    
+    bot.time += dt
+    
+    # 1. Treatment time limit
+    if bot.time >= MAX_T_WALL:
+        bot.state = STATE_DONE
+        bot.active = False
+        return
+    
+    # 2. Immune capture check
+    if check_immune_capture(bot, rng):
+        return
+    
+    # 3. Coating degradation
+    update_coating(bot, dt)
+    
+    # 4-5. Physics depends on state
+    if bot.state == STATE_TRAVEL or bot.state == STATE_TUMOR:
+        # Compute wall forces
+        F_net, gamma_eff = compute_wall_forces(bot, gap, GAMMA_0)
+        
+        # Radial update
+        dr = F_net / gamma_eff * dt
+        bot.r += dr
+        
+        # Axial update
+        v_ax = compute_axial_velocity(bot, flow_velocity)
+        bot.s += v_ax * dt
+        
+        # 6. Clamp to boundaries
+        from artery import clamp_radial_position
+        bot.r = clamp_radial_position(bot.r, bot.s, centerline, bot.time)
+        
+        # Check pinning
+        bot.pinned = gap < 0.5 * UM
+        
+        # 7. State transitions
+        if bot.state == STATE_TRAVEL and tissue_stiffness > 3000:
+            bot.state = STATE_TUMOR
+        
+        if bot.state == STATE_TUMOR:
+            update_evidence(bot, tissue_stiffness, dt)
+    
+    elif bot.state == STATE_CAP:
+        # Capillary physics handled separately
+        bot.cap_dwell += dt
+        # (capillary speed, lysis logic goes in lysis.py)
+    
+    # 8. Record position
+    from artery import to_3d
+    bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline)
