@@ -253,7 +253,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         # Immune check
         if config.use_immune and bot.state != STATE_CAP:
             captured = process_macrophage_interaction(
-                immune, abs(v_flow), cp.r, config.dt, rng)
+                immune, abs(v_flow), cp.r, config.dt, rng,
+                t_elapsed=t)
             if captured:
                 bot.active = False
                 bot.state = STATE_DONE

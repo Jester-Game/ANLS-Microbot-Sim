@@ -19,7 +19,7 @@ BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
 BOT_TURNS = 4               # number of helix turns
 BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
 WIRE_R = 0.5e-6             # 0.5 μm wire cross-section radius
-FILL_FRACTION = 0.35        # solid volume fraction of helix
+FILL_FRACTION = 0.30        # monolith line 152: V_MAG = V_SOLID*0.30        # solid volume fraction of helix
 V_SOLID = 4.95e-17          # solid volume (m³), from geometry
 BOT_MASS = 8.2e-14          # kg, from V_solid × density_composite
 # Geometry ref: Standard helical microswimmer design
