@@ -83,3 +83,26 @@ Our lysis.py: SINGLE contact check (stress >= threshold AND time >= minimum)
 | Cancer    | 8.5 μm | 5,000  | 12,000 (tumor)| 4,725 Pa·s  |
 | Healthy   | 6 μm   | 2,000  | 500 (healthy) | 27,500 Pa·s |
 | Neo-endo  | 4.8 μm | 1,000  | 12,000 (tumor)| special     |
+
+## PARAMETER DISCREPANCIES FOUND AND FIXED (March 25 audit)
+
+| Parameter | Was | Now | Source |
+|-----------|-----|-----|--------|
+| EVIDENCE_RATE_TUMOR | 0.5 /s | 0.08 /s | Monolith line 3697 |
+| EVIDENCE_DECAY | 0.1 /s | 0.02 /s | Monolith line 3698 |
+| DEAN_FACTOR | 0.03 | 0.01 | Monolith line 212 |
+| COMPLIANCE_AMP | 0.03 | 0.04 | Monolith line 211 |
+| IMMUNE_ONSET | none | 300s delay | Monolith line 196 |
+| Cell stiffness cancer | 500 Pa | 5000 Pa | Monolith line 218 |
+| Cell stiffness healthy | 5000 Pa | 2000 Pa | Monolith line 219 |
+
+## STILL NEEDS IMPLEMENTATION
+
+1. Cumulative fatigue model (FATIGUE_DECAY=0.97) — lysis.py uses single-contact, monolith accumulates
+2. Protein corona drag (CORONA_RATE=3.3e-4/s, CORONA_MAX=1.5x) — we have fibrin model instead
+3. V_MAG uses 0.30 fill fraction in monolith (line 152), we have 0.35 — affects magnetic moment by 17%
+4. Capillary flow hardcoded: feeder=3mm/s, terminal=0.8mm/s — we use Poiseuille calculation
+5. Cell-free layer CFL_THICKNESS=4um not implemented
+6. Womersley phase coefficient 0.35 not implemented
+7. Immune model: monolith uses simple ramp function, we have physics-derived encounter rate — different approach, both valid
+8. Hertz uses individual cell E (E_CANCER=5kPa), NOT tissue stiffness for contact stress — VERIFIED correct
