@@ -34,8 +34,8 @@ class TumorConfig:
     # Cell properties
     cancer_cell_radius: float = 7.5e-6    # ~15μm diameter
     healthy_cell_radius: float = 5.0e-6   # ~10μm diameter
-    cancer_cell_stiffness: float = 500.0  # Pa (soft)
-    healthy_cell_stiffness: float = 5000.0  # Pa (stiffer)
+    cancer_cell_stiffness: float = 5000.0  # Pa (E_CANCER from monolith)
+    healthy_cell_stiffness: float = 2000.0  # Pa (E_HEALTHY from monolith)
 
 
 def tissue_stiffness(s: float, tumor: TumorConfig) -> float:
