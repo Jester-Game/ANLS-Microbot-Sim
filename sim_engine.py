@@ -1,0 +1,447 @@
+"""
+ANLS Simulation Engine
+========================
+Main simulation loop that integrates all physics modules.
+
+Architecture:
+  sim_engine.py (this file) — orchestration
+    ├── forces.py      — 23 force computations
+    ├── constants.py   — all physical parameters
+    ├── artery.py      — vessel geometry and wall clamping
+    ├── bot.py         — bot state machine
+    ├── blood.py       — flow field and viscosity
+    ├── tumor.py       — tumor environment and cell populations
+    ├── lysis.py       — kill detection and K+ tracking
+    ├── immune.py      — immune cell interactions
+    └── ai_models.py   — CNN/BC/PPO/UNet (optional)
+
+Usage:
+    from sim_engine import SimConfig, run_trial, run_swarm
+    
+    config = SimConfig(n_heroes=5, n_swarm=20000, seed=42)
+    results = run_trial(config)
+    print(results.summary())
+"""
+import math
+import time
+import random
+import csv
+import json
+from dataclasses import dataclass, field
+from typing import List, Dict, Optional, Tuple
+from pathlib import Path
+import numpy as np
+
+from constants import (
+    DT, MAX_T_WALL, BOT_R, BOT_MASS, GAMMA_0,
+    V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
+    EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
+    HEART_RATE_HZ, COMPLIANCE_AMP, UM,
+)
+from artery import (
+    CenterlinePoint, load_centerline_from_csv,
+    interpolate_centerline, to_3d, wall_distance,
+    clamp_radial_position,
+)
+from bot import (
+    BotState, STATE_TRAVEL, STATE_TUMOR, STATE_CAP, STATE_DONE,
+    STATE_NAMES, update_coating, check_immune_capture,
+    compute_wall_forces, compute_axial_velocity, update_evidence,
+    try_capillary_entry, step as bot_step,
+)
+from blood import (
+    blood_velocity, local_viscosity, shear_rate_at_wall,
+    pulsatile_radius, dean_secondary_velocity,
+)
+from tumor import (
+    TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position,
+)
+from lysis import (
+    compute_contact_stress, check_lysis, capillary_squeeze_contact,
+    contact_probability, LysisTracker, LysisEvent, KPotassiumTracker,
+)
+from immune import (
+    ImmuneState, process_macrophage_interaction,
+    tam_drag_multiplier, DAMPField, fibrin_drag_multiplier,
+    coating_degradation,
+)
+
+
+# ════════════════════════════════════════
+# CONFIGURATION
+# ════════════════════════════════════════
+
+@dataclass
+class SimConfig:
+    """Simulation run configuration."""
+    # Bot counts
+    n_heroes: int = 1          # full-physics hero bots
+    n_swarm: int = 20000       # vectorized swarm bots
+    
+    # Timing
+    dt: float = DT             # timestep (s)
+    max_time: float = MAX_T_WALL  # treatment duration (s)
+    
+    # Random seed
+    seed: int = 42
+    
+    # Tumor placement (fraction along artery, 0-1)
+    tumor_fraction: float = 0.73  # tumor at 73% of artery length
+    
+    # Data paths
+    centerline_csv: Optional[str] = None
+    project_dir: str = str(Path.home() / "Downloads" / "ANLS_Mechanical_Lysis")
+    
+    # Output control
+    save_trajectory: bool = True
+    trajectory_sample_rate: int = 12  # save every Nth step (12 = ~24MB for 20K bots)
+    output_dir: Optional[str] = None
+    tag: Optional[str] = None
+    
+    # Physics options
+    use_ai: bool = False       # enable CNN/PPO navigation
+    use_immune: bool = True    # enable immune interactions
+    use_dean: bool = True      # enable Dean flow correction
+
+
+# ════════════════════════════════════════
+# RESULTS
+# ════════════════════════════════════════
+
+@dataclass
+class TrialResult:
+    """Results from a single hero bot trial."""
+    bot: BotState
+    lysis: LysisTracker
+    immune: ImmuneState
+    trajectory: List[np.ndarray]
+    duration: float  # wall-clock time (s)
+    n_steps: int
+    
+    def summary(self) -> Dict:
+        return {
+            'cancer_kills': self.lysis.cancer_kills,
+            'healthy_kills': self.lysis.healthy_kills,
+            'selectivity_pct': self.lysis.selectivity(),
+            'k_safe': self.lysis.k_tracker.is_safe(),
+            'final_state': STATE_NAMES.get(self.bot.state, 'UNKNOWN'),
+            'evidence': self.bot.evidence,
+            'cap_entries': self.bot.cap_entries,
+            'immune_encounters': self.immune.encounters,
+            'immune_evasions': self.immune.evasions,
+            'coating_integrity': self.bot.coating_integrity,
+            'n_steps': self.n_steps,
+            'wall_clock_s': self.duration,
+        }
+
+
+@dataclass 
+class SwarmResult:
+    """Results from a full swarm simulation."""
+    hero_results: List[TrialResult]
+    swarm_cancer_kills: int = 0
+    swarm_healthy_kills: int = 0
+    swarm_cap_entries: int = 0
+    config: SimConfig = None
+    duration: float = 0.0
+    
+    def summary(self) -> Dict:
+        total_cancer = self.swarm_cancer_kills + sum(
+            r.lysis.cancer_kills for r in self.hero_results)
+        total_healthy = self.swarm_healthy_kills + sum(
+            r.lysis.healthy_kills for r in self.hero_results)
+        total = total_cancer + total_healthy
+        return {
+            'total_cancer_kills': total_cancer,
+            'total_healthy_kills': total_healthy,
+            'selectivity_pct': total_cancer / max(total, 1) * 100,
+            'n_heroes': len(self.hero_results),
+            'n_swarm': self.config.n_swarm if self.config else 0,
+            'wall_clock_s': self.duration,
+        }
+
+
+# ════════════════════════════════════════
+# CENTERLINE SETUP
+# ════════════════════════════════════════
+
+def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
+    """
+    Load or generate the artery centerline.
+    
+    Tries to load from CSV first (real mesh data).
+    Falls back to generating a simple straight centerline for testing.
+    """
+    if config.centerline_csv:
+        try:
+            return load_centerline_from_csv(config.centerline_csv)
+        except Exception as e:
+            print(f"⚠️  Failed to load centerline CSV: {e}")
+    
+    # Try default location
+    default_csv = Path(config.project_dir) / "chrono_20k_v36" / "centerline.csv"
+    if default_csv.exists():
+        try:
+            return load_centerline_from_csv(str(default_csv))
+        except Exception as e:
+            print(f"⚠️  Failed to load default centerline: {e}")
+    
+    # Fallback: generate synthetic straight centerline
+    print("⚠️  Using synthetic straight centerline (no mesh data)")
+    cl = []
+    n_points = 200
+    length = 0.242  # 242mm
+    for i in range(n_points):
+        s = i * length / (n_points - 1)
+        cl.append(CenterlinePoint(
+            s=s, x=0, y=0, z=s,
+            r=ARTERY_RADIUS,
+            T=np.array([0, 0, 1.0]),
+            curvature=0.0,
+        ))
+    return cl
+
+
+# ════════════════════════════════════════
+# HERO BOT SIMULATION (full physics)
+# ════════════════════════════════════════
+
+def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
+                   tumor: TumorConfig, seed: int) -> TrialResult:
+    """
+    Run a single hero bot with full 23-force physics.
+    
+    This is the most detailed simulation mode.
+    Every force is computed every timestep.
+    Full trajectory is recorded.
+    """
+    rng = random.Random(seed)
+    
+    # Initialize bot at artery entrance
+    s_start = centerline[0].s + 0.001  # 1mm from start
+    bot = BotState(s=s_start, r=ARTERY_RADIUS * 0.9)  # near wall
+    immune = ImmuneState()
+    lysis_tracker = LysisTracker()
+    damp_field = DAMPField()
+    trajectory = []
+    
+    n_steps = int(config.max_time / config.dt)
+    t_start = time.time()
+    
+    for step_i in range(n_steps):
+        if not bot.active:
+            break
+        
+        t = step_i * config.dt
+        bot.time = t
+        
+        # Get local properties
+        cp = interpolate_centerline(centerline, bot.s)
+        stiffness = tissue_stiffness(bot.s, tumor)
+        R_pulse = pulsatile_radius(cp.r, t)
+        gap = max(R_pulse - bot.r - BOT_R, 0)
+        
+        # Flow velocity at bot position
+        rf = bot.r / R_pulse if R_pulse > 0 else 0
+        v_flow = blood_velocity(bot.r, R_pulse, t)
+        
+        # Coating degradation
+        bot.coating_integrity = coating_degradation(
+            bot.coating_integrity, config.dt)
+        immune.coating_integrity = bot.coating_integrity
+        
+        # Immune check
+        if config.use_immune and bot.state != STATE_CAP:
+            captured = process_macrophage_interaction(
+                immune, abs(v_flow), cp.r, config.dt, rng)
+            if captured:
+                bot.active = False
+                bot.state = STATE_DONE
+                bot.immune_captured = True
+                break
+        
+        # State-dependent physics
+        if bot.state in (STATE_TRAVEL, STATE_TUMOR):
+            # Wall forces
+            F_net, gamma_eff = compute_wall_forces(bot, gap, GAMMA_0)
+            
+            # TAM drag in tumor zone
+            if config.use_immune and is_in_tumor(bot.s, tumor):
+                dist_from_center = abs(bot.s - tumor.center_s)
+                tam_mult = tam_drag_multiplier(
+                    True, dist_from_center, tumor.radius)
+                gamma_eff *= tam_mult
+            
+            # Fibrin drag
+            gamma_eff *= fibrin_drag_multiplier(t, bot.coating_integrity)
+            
+            # Radial update
+            dr = F_net / gamma_eff * config.dt
+            bot.r += dr
+            
+            # Axial update
+            v_ax = compute_axial_velocity(bot, v_flow)
+            
+            # Dean flow correction
+            if config.use_dean and cp.curvature > 0:
+                v_dean = dean_secondary_velocity(V_CENTER, cp.curvature, rf)
+                bot.theta += (v_dean / max(bot.r, 1e-9)) * config.dt
+            
+            bot.s += v_ax * config.dt
+            bot.s = max(bot.s, centerline[0].s)
+            
+            # Clamp to boundaries (ANTI-PHASING)
+            bot.r = clamp_radial_position(bot.r, bot.s, centerline, t)
+            
+            # Update gap after clamping
+            cp_new = interpolate_centerline(centerline, bot.s)
+            R_new = pulsatile_radius(cp_new.r, t)
+            gap = max(R_new - bot.r - BOT_R, 0)
+            bot.pinned = gap < 0.5 * UM
+            
+            # State transitions
+            if bot.state == STATE_TRAVEL and stiffness > 3000:
+                bot.state = STATE_TUMOR
+            
+            if bot.state == STATE_TUMOR:
+                update_evidence(bot, stiffness, config.dt)
+            
+            # Check if overshot artery
+            if bot.s >= centerline[-1].s:
+                bot.state = STATE_DONE
+                bot.active = False
+        
+        elif bot.state == STATE_CAP:
+            # Capillary physics (simplified for now)
+            bot.cap_dwell += config.dt
+            
+            # Contact + lysis check
+            if bot.cap_idx is not None:
+                cell_type, cell_stiff, cell_r = cell_at_position(
+                    bot.s, tumor, rng)
+                overlap = capillary_squeeze_contact(BOT_R, 4e-6)
+                if overlap > 0:
+                    stress = compute_contact_stress(cell_stiff, cell_r, overlap)
+                    cp_ratio = BOT_R / 4e-6
+                    if rng.random() < contact_probability(cp_ratio):
+                        if check_lysis(stress, bot.cap_dwell, cell_type):
+                            event = LysisEvent(
+                                time=t, position_s=bot.s,
+                                cell_type=cell_type, stress_pa=stress,
+                                contact_time=bot.cap_dwell)
+                            lysis_tracker.record_kill(event)
+                            if cell_type == 'cancer':
+                                bot.cancer_kills += 1
+                            else:
+                                bot.healthy_kills += 1
+                            bot.n_contacts += 1
+                            damp_field.add_signal(t, bot.s)
+            
+            # Exit capillary after dwell time
+            if bot.cap_dwell > 30.0:  # max 30s in capillary
+                bot.state = STATE_TUMOR
+                bot.in_cap = False
+                bot.cap_idx = None
+                bot.cap_progress = 0
+                bot.cap_dwell = 0
+        
+        # Record trajectory
+        if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
+            bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline)
+            trajectory.append(bot.pos_3d.copy())
+        
+        # Update DAMP field
+        damp_field.update(t)
+        
+        # K+ clearance
+        lysis_tracker.k_tracker.clear(config.dt)
+    
+    duration = time.time() - t_start
+    
+    return TrialResult(
+        bot=bot,
+        lysis=lysis_tracker,
+        immune=immune,
+        trajectory=trajectory,
+        duration=duration,
+        n_steps=step_i + 1,
+    )
+
+
+# ════════════════════════════════════════
+# MULTI-SEED TRIAL RUNNER
+# ════════════════════════════════════════
+
+def run_trial(config: SimConfig) -> List[TrialResult]:
+    """
+    Run multiple hero bot trials with different seeds.
+    
+    Returns: list of TrialResult, one per hero bot
+    """
+    centerline = build_centerline(config)
+    
+    # Setup tumor
+    artery_length = centerline[-1].s
+    tumor = TumorConfig(
+        center_s=artery_length * config.tumor_fraction
+    )
+    
+    print(f"╔══════════════════════════════════════╗")
+    print(f"║  ANLS Simulation Engine              ║")
+    print(f"╠══════════════════════════════════════╣")
+    print(f"║  Heroes: {config.n_heroes:<5}  dt: {config.dt*1e3:.1f}ms        ║")
+    print(f"║  Time: {config.max_time/60:.0f} min   Seed: {config.seed:<8}  ║")
+    print(f"║  Artery: {artery_length*1e3:.1f}mm  ({len(centerline)} pts)   ║")
+    print(f"║  Tumor at: s={tumor.center_s*1e3:.1f}mm            ║")
+    print(f"╚══════════════════════════════════════╝")
+    
+    results = []
+    for i in range(config.n_heroes):
+        hero_seed = config.seed + i
+        print(f"\n  Hero {i+1}/{config.n_heroes} (seed={hero_seed})...", end=" ", flush=True)
+        result = run_hero_trial(config, centerline, tumor, hero_seed)
+        s = result.summary()
+        print(f"kills={s['cancer_kills']}c/{s['healthy_kills']}h, "
+              f"state={s['final_state']}, "
+              f"{s['wall_clock_s']:.1f}s")
+        results.append(result)
+    
+    # Summary
+    total_c = sum(r.lysis.cancer_kills for r in results)
+    total_h = sum(r.lysis.healthy_kills for r in results)
+    print(f"\n  ═══ TOTAL: {total_c} cancer, {total_h} healthy "
+          f"({total_c/(total_c+total_h)*100:.2f}% selectivity) ═══"
+          if (total_c + total_h) > 0 else "\n  ═══ No kills ═══")
+    
+    return results
+
+
+# ════════════════════════════════════════
+# ENTRY POINT
+# ════════════════════════════════════════
+
+if __name__ == "__main__":
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="ANLS Microbot Simulation")
+    parser.add_argument("--heroes", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--dt", type=float, default=DT)
+    parser.add_argument("--time", type=float, default=MAX_T_WALL)
+    parser.add_argument("--no-immune", action="store_true")
+    parser.add_argument("--no-dean", action="store_true")
+    args = parser.parse_args()
+    
+    config = SimConfig(
+        n_heroes=args.heroes,
+        seed=args.seed,
+        dt=args.dt,
+        max_time=args.time,
+        use_immune=not args.no_immune,
+        use_dean=not args.no_dean,
+    )
+    
+    results = run_trial(config)
+    
+    for i, r in enumerate(results):
+        print(f"\n  Hero {i+1}: {json.dumps(r.summary(), indent=2)}")
