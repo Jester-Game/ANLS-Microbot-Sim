@@ -86,7 +86,7 @@ class SimConfig:
     seed: int = 42
     
     # Tumor placement (fraction along artery, 0-1)
-    tumor_fraction: float = 0.73  # tumor at 73% of artery length
+    tumor_fraction: float = 0.49  # tumor at ~49% — matches mesh_caps.json capillary tree at s=185mm
     
     # Data paths
     centerline_csv: Optional[str] = None
