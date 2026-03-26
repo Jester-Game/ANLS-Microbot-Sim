@@ -184,6 +184,23 @@ IMMUNE_HALT_PROB = 1e-5     # per-timestep capture probability
 MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
 # Ref: Pixley 2012, Int J Cell Biol — macrophage migration 5-20 μm/s
 
+
+# ════════════════════════════════════════════
+# PROTEIN CORONA (monolith lines 186-191)
+# ════════════════════════════════════════════
+CORONA_RATE = 0.02 / 60.0     # 2% per minute = 3.3e-4/s
+CORONA_MAX = 1.5               # maximum drag multiplier from corona
+
+# ════════════════════════════════════════════
+# CAPILLARY FLOW (monolith lines 263-264)
+# ════════════════════════════════════════════
+CAP_FLOW_FEEDER = 3e-3         # 3 mm/s feeder capillary
+CAP_FLOW_TERMINAL = 0.8e-3     # 0.8 mm/s terminal capillary
+
+# ════════════════════════════════════════════
+# FATIGUE (monolith line 240)
+# ════════════════════════════════════════════
+FATIGUE_DECAY = 0.97           # per-step cumulative fatigue decay
 # ════════════════════════════════════════════
 # DERIVED QUANTITIES
 # ════════════════════════════════════════════

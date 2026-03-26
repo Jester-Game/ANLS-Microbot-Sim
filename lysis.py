@@ -79,7 +79,7 @@ class KPotassiumTracker:
         """
         conc = self.concentration_mmol_L()
         if conc <= 1e-20:
-            return float("inf")  # no K+ buildup = infinitely safe
+            return float("inf")  # no K+ = infinitely safe
         return K_DANGER_MMOL_L / conc
     
     def is_safe(self) -> bool:

@@ -240,6 +240,32 @@ class DAMPField:
         return 1.0 + 2.0 * intensity / (intensity + 1.0)
 
 
+
+
+# ═══════════════════════════════════════════════════
+# PROTEIN CORONA DRAG (monolith lines 186-191)
+# ═══════════════════════════════════════════════════
+
+CORONA_RATE = 0.02 / 60.0   # 3.3e-4/s
+CORONA_MAX = 1.5
+
+def corona_drag_multiplier(t_elapsed: float) -> float:
+    """
+    Drag increase from protein corona buildup over time.
+    
+    Serum proteins adsorb onto the bot surface linearly with time.
+    This is SEPARATE from zwitterionic coating degradation.
+    Even with perfect coating, some protein adsorption occurs.
+    
+    Monolith model: linear ramp capped at 1.5x.
+    At 20 min (1200s): 1.0 + 3.3e-4 * 1200 = 1.4x drag
+    
+    Ref: Yang 2019, protein corona formation on nanoparticles
+    
+    Returns: drag multiplier (1.0 at t=0, up to 1.5x)
+    """
+    return min(CORONA_MAX, 1.0 + CORONA_RATE * t_elapsed)
+
 # ═══════════════════════════════════════════════════
 # FIBRIN DRAG (coating degradation effect)
 # ═══════════════════════════════════════════════════
