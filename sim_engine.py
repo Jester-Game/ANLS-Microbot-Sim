@@ -305,7 +305,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             gap = max(R_new - bot.r - BOT_R, 0)
             bot.pinned = gap < 5.0 * UM  # pinned when within wall tracking zone            
             # State transitions
-            if bot.state == STATE_TRAVEL and stiffness > 3000:
+            # When pinned, actively track wall (gradient force holds bot there)
+            if bot.pinned:
+                bot.r = R_new - BOT_R - 0.1e-6  # touching wall, 0.1um gap            if bot.state == STATE_TRAVEL and stiffness > 3000:
                 bot.state = STATE_TUMOR
             
             if bot.state == STATE_TUMOR:
