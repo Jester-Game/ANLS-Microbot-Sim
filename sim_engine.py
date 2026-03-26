@@ -219,7 +219,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
     
     # Initialize bot at artery entrance
     s_start = centerline[0].s + 0.001  # 1mm from start
-    bot = BotState(s=s_start, r=ARTERY_RADIUS * 0.9)  # near wall
+    # Bot starts pinned to wall (magnetic gradient pins it there)
+    cp_start = interpolate_centerline(centerline, s_start)
+    bot = BotState(s=s_start, r=cp_start.r - BOT_R - 0.1e-6, pinned=True)  # touching wall
     immune = ImmuneState()
     lysis_tracker = LysisTracker()
     damp_field = DAMPField()
