@@ -282,8 +282,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             dr = F_net / gamma_eff * config.dt
             bot.r += dr
             
-            # Axial update
-            v_ax = compute_axial_velocity(bot, v_flow)
+            # Axial update — full force-based friction model
+            rf_actual = bot.r / R_pulse if R_pulse > 0 else 0.999
+            v_ax = compute_axial_velocity(
+                bot, v_flow, r_frac=rf_actual, R_vessel=cp.r,
+                gap=gap, t=t, cardiac_phase=0.0, mu_wall=0.30)
             
             # Dean flow correction
             if config.use_dean and cp.curvature > 0:
@@ -293,15 +296,14 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             bot.s += v_ax * config.dt
             bot.s = max(bot.s, centerline[0].s)
             
-            # Clamp to boundaries (ANTI-PHASING)
-            bot.r = clamp_radial_position(bot.r, bot.s, centerline, t)
-            
-            # Update gap after clamping
+            # Clamp to boundaries — wall tracking (monolith line 2784-2788)
             cp_new = interpolate_centerline(centerline, bot.s)
             R_new = pulsatile_radius(cp_new.r, t)
+            bot.r = min(bot.r, R_new - BOT_R)
+            bot.r = max(bot.r, R_new - BOT_R - 5 * UM)
+            bot.r = max(bot.r, 0)
             gap = max(R_new - bot.r - BOT_R, 0)
-            bot.pinned = gap < 0.5 * UM
-            
+            bot.pinned = gap < 5.0 * UM  # pinned when within wall tracking zone            
             # State transitions
             if bot.state == STATE_TRAVEL and stiffness > 3000:
                 bot.state = STATE_TUMOR

@@ -185,6 +185,22 @@ MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
 # Ref: Pixley 2012, Int J Cell Biol — macrophage migration 5-20 μm/s
 
 
+
+# ════════════════════════════════════════════
+# VELOCITY MODEL (from monolith lines 159-210)
+# ════════════════════════════════════════════
+F_GRAD_0 = 1.054e-10           # gradient pinning force (N) = 1.2nN × VOL_RATIO
+# VOL_RATIO = (1.5^2 × 20)/(4.0^2 × 32) = 0.0879 — scales from original 4μm bot
+PULSE_AMP = 0.30               # velocity pulsatility amplitude (NOT wall compliance)
+WOMERSLEY_PHASE_COEFF = 0.35   # phase lag coefficient for pulsatile flow
+SLIP_WALL = 0.95               # wall slip coefficient for helical propulsion
+SLIP_FREE = 0.83               # free-swimming slip coefficient
+V_PROP_FREE = BOT_PITCH * FREQ * SLIP_FREE  # free-swimming propulsion velocity
+MU_K_BASE = 0.30               # base kinetic friction coefficient
+MU_K_STD = 0.08                # friction spatial variation
+MU_K_MIN = 0.10                # minimum friction
+MU_K_MAX = 0.55                # maximum friction
+
 # ════════════════════════════════════════════
 # PROTEIN CORONA (monolith lines 186-191)
 # ════════════════════════════════════════════
