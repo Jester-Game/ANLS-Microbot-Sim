@@ -53,11 +53,10 @@ if TORCH_AVAILABLE:
         def __init__(self, n_in=8, n_classes=CNN_CLASSES):
             super().__init__()
             self.net = nn.Sequential(
-                nn.Linear(n_in, 32),
-                nn.ReLU(),
-                nn.Linear(32, 16),
-                nn.ReLU(),
-                nn.Linear(16, n_classes),
+                nn.Linear(n_in, 128), nn.BatchNorm1d(128), nn.ReLU(), nn.Dropout(0.2),
+                nn.Linear(128, 64), nn.BatchNorm1d(64), nn.ReLU(), nn.Dropout(0.2),
+                nn.Linear(64, 32), nn.BatchNorm1d(32), nn.ReLU(), nn.Dropout(0.1),
+                nn.Linear(32, n_classes),
             )
         
         def forward(self, x):
@@ -77,11 +76,9 @@ if TORCH_AVAILABLE:
         def __init__(self, n_in=8, n_actions=BC_ACTIONS):
             super().__init__()
             self.net = nn.Sequential(
-                nn.Linear(n_in, 32),
-                nn.ReLU(),
-                nn.Linear(32, 16),
-                nn.ReLU(),
-                nn.Linear(16, n_actions),
+                nn.Linear(n_in, 128), nn.ReLU(), nn.Dropout(0.2),
+                nn.Linear(128, 64), nn.ReLU(), nn.Dropout(0.2),
+                nn.Linear(64, n_actions),
             )
         
         def forward(self, x):
@@ -114,13 +111,13 @@ if TORCH_AVAILABLE:
                 nn.Linear(hidden[0], hidden[1]),
                 nn.ReLU(),
             )
-            self.policy_head = nn.Linear(hidden[1], n_actions)
-            self.value_head = nn.Linear(hidden[1], 1)
+            self.actor = nn.Linear(hidden[1], n_actions)
+            self.critic = nn.Linear(hidden[1], 1)
         
         def forward(self, x):
             shared = self.shared(x)
-            policy = torch.softmax(self.policy_head(shared), dim=-1)
-            value = self.value_head(shared)
+            policy = torch.softmax(self.actor(shared), dim=-1)
+            value = self.critic(shared)
             return policy, value
         
         def act(self, state_tensor):
@@ -131,79 +128,49 @@ if TORCH_AVAILABLE:
             return action, policy.numpy().flatten(), value.item()
     
     
+    class ConvBlock(nn.Module):
+        def __init__(self, in_ch, out_ch):
+            super().__init__()
+            self.conv = nn.Sequential(
+                nn.Conv2d(in_ch, out_ch, 3, padding=1),
+                nn.BatchNorm2d(out_ch),
+                nn.ReLU(inplace=True),
+                nn.Conv2d(out_ch, out_ch, 3, padding=1),
+                nn.BatchNorm2d(out_ch),
+                nn.ReLU(inplace=True),
+            )
+        def forward(self, x):
+            return self.conv(x)
+
     class UNet(nn.Module):
-        """
-        U-Net for ultrasound tissue segmentation.
-        
-        Input: 1×256×256 (grayscale synthetic ultrasound)
-        Output: 7×256×256 (per-pixel class probabilities)
-        
-        7 classes: background, artery_lumen, vessel_wall, tumor_mass,
-                   capillary, microbot, healthy_tissue
-        
-        Architecture: 4-level encoder-decoder with skip connections
-        Parameters: ~31M
-        Performance: 99.1% validation accuracy on synthetic data
-        
-        Note: Trained on synthetic ultrasound frames only.
-        Domain gap to real clinical ultrasound is unknown.
-        This is an acknowledged limitation.
-        """
         def __init__(self, in_channels=1, n_classes=7):
             super().__init__()
-            
-            def conv_block(in_c, out_c):
-                return nn.Sequential(
-                    nn.Conv2d(in_c, out_c, 3, padding=1),
-                    nn.BatchNorm2d(out_c),
-                    nn.ReLU(inplace=True),
-                    nn.Conv2d(out_c, out_c, 3, padding=1),
-                    nn.BatchNorm2d(out_c),
-                    nn.ReLU(inplace=True),
-                )
-            
-            # Encoder
-            self.e1 = conv_block(in_channels, 64)
-            self.e2 = conv_block(64, 128)
-            self.e3 = conv_block(128, 256)
-            self.e4 = conv_block(256, 512)
-            
-            # Bridge
-            self.bridge = conv_block(512, 1024)
-            
-            # Decoder
-            self.u4 = nn.ConvTranspose2d(1024, 512, 2, stride=2)
-            self.d4 = conv_block(1024, 512)
-            self.u3 = nn.ConvTranspose2d(512, 256, 2, stride=2)
-            self.d3 = conv_block(512, 256)
-            self.u2 = nn.ConvTranspose2d(256, 128, 2, stride=2)
-            self.d2 = conv_block(256, 128)
-            self.u1 = nn.ConvTranspose2d(128, 64, 2, stride=2)
-            self.d1 = conv_block(128, 64)
-            
-            # Output
-            self.out = nn.Conv2d(64, n_classes, 1)
-            
+            self.enc1 = ConvBlock(in_channels, 64)
+            self.enc2 = ConvBlock(64, 128)
+            self.enc3 = ConvBlock(128, 256)
+            self.enc4 = ConvBlock(256, 512)
+            self.bottleneck = ConvBlock(512, 1024)
+            self.up4 = nn.ConvTranspose2d(1024, 512, 2, stride=2)
+            self.dec4 = ConvBlock(1024, 512)
+            self.up3 = nn.ConvTranspose2d(512, 256, 2, stride=2)
+            self.dec3 = ConvBlock(512, 256)
+            self.up2 = nn.ConvTranspose2d(256, 128, 2, stride=2)
+            self.dec2 = ConvBlock(256, 128)
+            self.up1 = nn.ConvTranspose2d(128, 64, 2, stride=2)
+            self.dec1 = ConvBlock(128, 64)
+            self.out_conv = nn.Conv2d(64, n_classes, 1)
             self.pool = nn.MaxPool2d(2)
-        
         def forward(self, x):
-            # Encoder
-            e1 = self.e1(x)
-            e2 = self.e2(self.pool(e1))
-            e3 = self.e3(self.pool(e2))
-            e4 = self.e4(self.pool(e3))
-            
-            # Bridge
-            b = self.bridge(self.pool(e4))
-            
-            # Decoder with skip connections
-            d4 = self.d4(torch.cat([self.u4(b), e4], dim=1))
-            d3 = self.d3(torch.cat([self.u3(d4), e3], dim=1))
-            d2 = self.d2(torch.cat([self.u2(d3), e2], dim=1))
-            d1 = self.d1(torch.cat([self.u1(d2), e1], dim=1))
-            
-            return self.out(d1)
-
+            e1 = self.enc1(x)
+            e2 = self.enc2(self.pool(e1))
+            e3 = self.enc3(self.pool(e2))
+            e4 = self.enc4(self.pool(e3))
+            b = self.bottleneck(self.pool(e4))
+            d4 = self.dec4(torch.cat([self.up4(b), e4], dim=1))
+            d3 = self.dec3(torch.cat([self.up3(d4), e3], dim=1))
+            d2 = self.dec2(torch.cat([self.up2(d3), e2], dim=1))
+            d1 = self.dec1(torch.cat([self.up1(d2), e1], dim=1))
+            return self.out_conv(d1)
 
 # ════════════════════════════════════════
 # MODEL LOADER
