@@ -133,12 +133,12 @@ def compute_contact_stress(E_cell, R_cell, overlap):
     return dlc_amplified_stress(base, DLC_AMPLIFICATION)
 
 
-def capillary_squeeze_contact(bot_radius, cap_radius):
+def capillary_squeeze_contact(bot_radius, cap_radius, max_overlap=3e-6):
     cell_r = 7.5e-6
     sum_radii = bot_radius + cell_r
     if sum_radii <= cap_radius:
         return 0.0
-    return sum_radii - cap_radius
+    return min(sum_radii - cap_radius, max_overlap)  # monolith line 2559: cap at 3um
 
 
 def contact_probability(squeeze_ratio):
