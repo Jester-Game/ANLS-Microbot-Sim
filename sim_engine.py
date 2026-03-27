@@ -86,7 +86,7 @@ class SimConfig:
     seed: int = 42
     
     # Tumor placement (fraction along artery, 0-1)
-    tumor_fraction: float = 0.49  # tumor at ~49% — matches mesh_caps.json capillary tree at s=185mm
+    tumor_s_absolute: float = 0.185  # tumor center at s=185mm from mesh_caps.json (absolute, not fraction)
     
     # Data paths
     centerline_csv: Optional[str] = None
@@ -207,7 +207,7 @@ def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
 # ════════════════════════════════════════
 
 def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
-                   tumor: TumorConfig, seed: int) -> TrialResult:
+                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None) -> TrialResult:
     """
     Run a single hero bot with full 23-force physics.
     
@@ -312,6 +312,13 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             
             if bot.state == STATE_TUMOR:
                 update_evidence(bot, stiffness, config.dt)
+                
+                # Try capillary entry when evidence exceeds threshold
+                if bot.evidence >= EVIDENCE_THRESHOLD and cap_positions:
+                    cap_idx = try_capillary_entry(
+                        bot, cap_positions, cap_radii, rng)
+                    if cap_idx is not None:
+                        print(f"    → Entered capillary {cap_idx} at s={bot.s*1e3:.1f}mm (evidence={bot.evidence:.2f})")
             
             # Check if overshot artery
             if bot.s >= centerline[-1].s:
@@ -319,30 +326,52 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot.active = False
         
         elif bot.state == STATE_CAP:
-            # Capillary physics (simplified for now)
+            # Capillary physics with CUMULATIVE FATIGUE model
             bot.cap_dwell += config.dt
             
-            # Contact + lysis check
             if bot.cap_idx is not None:
-                cell_type, cell_stiff, cell_r = cell_at_position(
-                    bot.s, tumor, rng)
-                overlap = capillary_squeeze_contact(BOT_R, 4e-6)
-                if overlap > 0:
-                    stress = compute_contact_stress(cell_stiff, cell_r, overlap)
-                    cp_ratio = BOT_R / 4e-6
-                    if rng.random() < contact_probability(cp_ratio):
-                        if check_lysis(stress, bot.cap_dwell, cell_type):
-                            event = LysisEvent(
-                                time=t, position_s=bot.s,
-                                cell_type=cell_type, stress_pa=stress,
-                                contact_time=bot.cap_dwell)
-                            lysis_tracker.record_kill(event)
-                            if cell_type == 'cancer':
-                                bot.cancer_kills += 1
-                            else:
-                                bot.healthy_kills += 1
-                            bot.n_contacts += 1
-                            damp_field.add_signal(t, bot.s)
+                # Bot encounters a new cell every ~3um of travel (~CELL_SPACING)
+                # At cap speed ~36um/s, that's one cell every ~0.08s
+                cap_speed = 36e-6  # m/s typical capillary speed
+                bot.cap_progress += cap_speed * config.dt
+                cell_spacing = 3e-6  # 3um between cells (monolith line 281)
+                
+                # Check if bot reached a new cell
+                cells_passed = int(bot.cap_progress / cell_spacing)
+                if cells_passed > bot.n_contacts:
+                    # New cell contact
+                    bot.n_contacts = cells_passed
+                    cell_type, cell_stiff, cell_r = cell_at_position(
+                        bot.s, tumor, rng)
+                    cap_r = cap_radii[bot.cap_idx] if cap_radii and bot.cap_idx < len(cap_radii) else 4e-6
+                    overlap = capillary_squeeze_contact(BOT_R, cap_r)
+                    
+                    if overlap > 0:
+                        stress = compute_contact_stress(cell_stiff, cell_r, overlap)
+                        cp_ratio = BOT_R / cap_r
+                        
+                        if rng.random() < contact_probability(cp_ratio):
+                            # Track this cell in fatigue field
+                            cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
+                            # Accumulate stress over contact duration (~0.08s)
+                            contact_dt = cell_spacing / cap_speed
+                            killed = lysis_tracker.fatigue_field.accumulate(
+                                cell_id, stress, contact_dt)
+                            
+                            if killed:
+                                event = LysisEvent(
+                                    time=t, position_s=bot.s,
+                                    cell_type=cell_type, stress_pa=stress,
+                                    cumulative_fatigue=lysis_tracker.fatigue_field.cells[cell_id].cumulative)
+                                lysis_tracker.record_kill(event)
+                                if cell_type == 'cancer':
+                                    bot.cancer_kills += 1
+                                else:
+                                    bot.healthy_kills += 1
+                                damp_field.add_signal(t, bot.s)
+                
+                # Decay fatigue on all tracked cells
+                lysis_tracker.fatigue_field.decay_all()
             
             # Exit capillary after dwell time
             if bot.cap_dwell > 30.0:  # max 30s in capillary
@@ -351,6 +380,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot.cap_idx = None
                 bot.cap_progress = 0
                 bot.cap_dwell = 0
+                bot.n_contacts = 0
+                bot.evidence = 0.0  # reset evidence — must re-detect tumor
         
         # Record trajectory
         if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
@@ -390,8 +421,26 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     # Setup tumor
     artery_length = centerline[-1].s
     tumor = TumorConfig(
-        center_s=artery_length * config.tumor_fraction
+        center_s=config.tumor_s_absolute  # absolute arc-length position from mesh_caps.json
     )
+    
+    # Load real capillary positions from mesh_caps.json
+    import json as _json
+    cap_positions = []
+    cap_radii = []
+    mesh_caps_path = Path(config.project_dir) / "mesh_caps.json"
+    if mesh_caps_path.exists():
+        with open(mesh_caps_path) as _f:
+            caps_data = _json.load(_f)
+        trees = caps_data.get('trees', [])
+        for tree in trees:
+            s_center = tree.get('s_center_m', 0)
+            for term in tree.get('terminals', []):
+                cap_positions.append(s_center)
+                cap_radii.append(term.get('radius_m', 4e-6))
+        print(f"  Capillaries: {len(cap_positions)} terminals from mesh_caps.json")
+    else:
+        print("  ⚠️  No mesh_caps.json — capillary entry disabled")
     
     print(f"╔══════════════════════════════════════╗")
     print(f"║  ANLS Simulation Engine              ║")
@@ -406,7 +455,7 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     for i in range(config.n_heroes):
         hero_seed = config.seed + i
         print(f"\n  Hero {i+1}/{config.n_heroes} (seed={hero_seed})...", end=" ", flush=True)
-        result = run_hero_trial(config, centerline, tumor, hero_seed)
+        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii)
         s = result.summary()
         print(f"kills={s['cancer_kills']}c/{s['healthy_kills']}h, "
               f"state={s['final_state']}, "

@@ -144,7 +144,7 @@ def test_lysis_tracker():
     tracker = LysisTracker()
     tracker.record_kill(LysisEvent(time=100, position_s=0.05,
                                     cell_type='cancer', stress_pa=43000,
-                                    contact_time=0.2))
+                                    cumulative_fatigue=5000))
     assert tracker.cancer_kills == 1
     assert tracker.selectivity() == 100.0
 
