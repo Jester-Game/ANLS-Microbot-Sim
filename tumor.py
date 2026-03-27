@@ -75,22 +75,44 @@ def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, flo
     """
     Determine what cell type the bot contacts at position s.
     
+    Cell mix in tumor capillaries (from monolith lines 2208-2212):
+      25% cancer, 10% healthy, 0.5% WBC, 2% platelet, 62.5% RBC
+    
     Returns: (cell_type, cell_stiffness, cell_radius)
-      cell_type: 'cancer', 'healthy', or 'none'
     """
+    # Cell properties from monolith lines 215-219
+    CELLS = {
+        'rbc':      (4.0e-6,  26000.0),   # R=4um, E=26kPa
+        'wbc':      (6.0e-6,  30000.0),   # R=6um, E=30kPa
+        'platelet': (1.5e-6,  5000.0),    # R=1.5um, E=5kPa
+        'cancer':   (8.5e-6,  5000.0),    # R=8.5um, E=5kPa
+        'healthy':  (6.0e-6,  2000.0),    # R=6um, E=2kPa
+    }
+    
     if not is_in_tumor(s, tumor):
-        # Outside tumor — only healthy cells in vessel wall
-        return ('healthy', tumor.healthy_cell_stiffness, tumor.healthy_cell_radius)
+        return ('healthy', 2000.0, 6.0e-6)
     
-    # Inside tumor — mostly cancer cells
-    # Ratio based on distance from center (more cancer near core)
-    distance_ratio = abs(s - tumor.center_s) / tumor.radius
-    cancer_prob = 0.95 * (1.0 - distance_ratio * 0.3)  # 95% at center, 66% at edge
-    
-    if rng.random() < cancer_prob:
-        return ('cancer', tumor.cancer_cell_stiffness, tumor.cancer_cell_radius)
+    # Monolith tumor capillary cell mix (lines 2208-2212)
+    roll = rng.random()
+    if roll < 0.25:
+        ct = 'cancer'
+    elif roll < 0.35:
+        ct = 'healthy'
+    elif roll < 0.355:
+        ct = 'wbc'
+    elif roll < 0.375:
+        ct = 'platelet'
     else:
-        return ('healthy', tumor.healthy_cell_stiffness, tumor.healthy_cell_radius)
+        ct = 'rbc'
+    
+    r, E = CELLS[ct]
+    # Add variation (monolith uses uniform noise)
+    if ct == 'cancer':
+        E *= rng.uniform(0.7, 1.3)
+    elif ct == 'healthy':
+        E *= rng.uniform(0.5, 1.1)
+    
+    return (ct, E, r)
 
 
 class VoxelGrid:
