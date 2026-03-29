@@ -86,7 +86,7 @@ class SimConfig:
     seed: int = 42
     
     # Tumor placement (fraction along artery, 0-1)
-    tumor_s_absolute: float = 0.185  # tumor center at s=185mm from mesh_caps.json (absolute, not fraction)
+    tumor_s_absolute: float = 0.050  # real cluster: branches 31+35+29 at Y=-62 to -55mm  # tumor center at s=185mm from mesh_caps.json (absolute, not fraction)
     
     # Data paths
     centerline_csv: Optional[str] = None
@@ -424,23 +424,11 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
         center_s=config.tumor_s_absolute  # absolute arc-length position from mesh_caps.json
     )
     
-    # Load real capillary positions from mesh_caps.json
-    import json as _json
-    cap_positions = []
-    cap_radii = []
-    mesh_caps_path = Path(config.project_dir) / "mesh_caps.json"
-    if mesh_caps_path.exists():
-        with open(mesh_caps_path) as _f:
-            caps_data = _json.load(_f)
-        trees = caps_data.get('trees', [])
-        for tree in trees:
-            s_center = tree.get('s_center_m', 0)
-            for term in tree.get('terminals', []):
-                cap_positions.append(s_center)
-                cap_radii.append(term.get('radius_m', 4e-6))
-        print(f"  Capillaries: {len(cap_positions)} terminals from mesh_caps.json")
-    else:
-        print("  ⚠️  No mesh_caps.json — capillary entry disabled")
+    # Real arteriole mouth positions from mesh extraction
+    # Branches 31, 35, 29 at tumor cluster (Y=-62 to -55mm)
+    cap_positions = [0.0478, 0.0517, 0.0563]  # s values for branches 31, 35, 29
+    cap_radii = [1.86e-3, 1.71e-3, 1.71e-3]   # arteriole radii from mesh
+    print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
     
     print(f"╔══════════════════════════════════════╗")
     print(f"║  ANLS Simulation Engine              ║")
