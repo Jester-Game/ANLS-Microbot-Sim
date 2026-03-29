@@ -385,7 +385,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         
         # Record trajectory
         if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
-            bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline)
+            bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline, in_cap=bot.in_cap)
             trajectory.append(bot.pos_3d.copy())
         
         # Update DAMP field

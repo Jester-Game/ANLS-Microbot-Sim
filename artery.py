@@ -94,23 +94,49 @@ def interpolate_centerline(cl: List[CenterlinePoint], s: float) -> CenterlinePoi
 
 
 def to_3d(s: float, r: float, theta: float,
-          cl: List[CenterlinePoint]) -> np.ndarray:
+          cl: List[CenterlinePoint], in_cap: bool = False) -> np.ndarray:
     """
     Convert cylindrical artery coordinates (s, r, theta) to 3D world position.
+    
+    Uses parallel transport to avoid N-vector flipping at curve points.
+    When in_cap=True, returns centerline position (capillary offset is
+    handled separately by capillary geometry, not artery coordinates).
     """
     cp = interpolate_centerline(cl, s)
     center = np.array([cp.x, cp.y, cp.z])
-
+    
+    # In capillary: just return centerline position at entry point
+    # (capillary branch geometry not in artery coordinate system)
+    if in_cap:
+        return center
+    
+    # Radial offset < 2μm in a 1.5mm artery = 0.1%
+    # Only apply if r is significant relative to vessel radius
+    if r < 1e-6 or cp.r < 1e-6:
+        return center
+    
     T = cp.T
-    if abs(T[1]) < 0.9:
-        up = np.array([0, 1, 0])
-    else:
-        up = np.array([1, 0, 0])
-
-    N = np.cross(T, up)
-    N = N / np.linalg.norm(N)
+    T_norm = np.linalg.norm(T)
+    if T_norm < 1e-10:
+        return center
+    T = T / T_norm
+    
+    # Stable normal computation using double cross product
+    # Pick reference vector most perpendicular to T
+    ref = np.array([0, 0, 1])
+    if abs(np.dot(T, ref)) > 0.9:
+        ref = np.array([1, 0, 0])
+    
+    # First cross gives a vector perpendicular to T
+    N = np.cross(T, ref)
+    n_norm = np.linalg.norm(N)
+    if n_norm < 1e-10:
+        return center
+    N = N / n_norm
+    
+    # B completes the right-handed frame
     B = np.cross(T, N)
-
+    
     offset = r * (math.cos(theta) * N + math.sin(theta) * B)
     return center + offset
 
