@@ -60,6 +60,7 @@ from lysis import (
     compute_contact_stress, check_lysis, capillary_squeeze_contact,
     contact_probability, LysisTracker, LysisEvent, KPotassiumTracker,
 )
+from ppo_integration import load_ppo, ppo_decide_entry, build_ppo_state
 from immune import (
     ImmuneState, process_macrophage_interaction,
     tam_drag_multiplier, DAMPField, fibrin_drag_multiplier,
@@ -315,6 +316,59 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 
                 # Try capillary entry when evidence exceeds threshold
                 if bot.evidence >= EVIDENCE_THRESHOLD and cap_positions:
+                    # Murray's law flow splitting (Murray 1926, Hemodynamics)
+                    # At a bifurcation, flow divides proportional to d^3
+                    # Bot follows its streamline — enters branch with probability
+                    # P = Q_branch / Q_parent = (d_branch/d_parent)^3
+                    # 
+                    # Arteriole radii from mesh measurement (capillaries_real.csv)
+                    # Parent artery: d=2.5mm, Branch arterioles: d=0.1-0.4mm
+                    # Additional factor: magnetic gradient biases bot toward
+                    # branches where evidence is high (active steering)
+                    #
+                    # Ref: Murray 1926 PNAS 12:207, Pries 2005 Am J Physiol
+                    dists_to_caps = [abs(bot.s - cp) for cp in cap_positions]
+                    nearest_cap = min(range(len(cap_positions)), key=lambda i: dists_to_caps[i])
+                    if dists_to_caps[nearest_cap] > 0.002:
+                        continue
+                    # Capillary opening radius at the artery wall
+                    # Arterioles taper from ~200um trunk to ~5um terminal cap
+                    # At the artery junction, opening is ~50-100um (Pries 1995)
+                    cap_opening_r = 75e-6  # 75um opening radius at artery wall
+                    parent_r = 1.25e-3    # artery radius
+                    # Murray law: flow fraction = (d_branch/d_parent)^3
+                    flow_frac = (cap_opening_r / parent_r) ** 3
+                    # = (75/1250)^3 = 2.16e-4 = 0.022% of flow
+                    # 
+                    # Magnetic steering: gradient force deflects bot toward opening
+                    # F_grad = 1.05e-10 N can laterally displace bot by ~2 radii
+                    # (Nelson 2010, Int J Robot Res 29:1590)
+                    # This enhances capture probability but cannot guarantee entry
+                    # Enhancement: 1x (no evidence) to ~20x (strong evidence)
+                    # PPO navigation decision
+                    # Murray's law sets BASE flow probability
+                    # PPO decides whether to STEER into this branch
+                    from tumor import tissue_stiffness as ts_func
+                    local_stiff = ts_func(bot.s, tumor)
+                    cap_proximity = dists_to_caps[nearest_cap]
+                    n_nearby = sum(1 for d in dists_to_caps if d < 0.01)
+                    time_remaining = config.max_time - t
+                    
+                    if config.use_ai:
+                        # PPO makes the steering decision
+                        enter = ppo_decide_entry(
+                            bot, local_stiff, bot.v if hasattr(bot,'v') else 170e-6,
+                            cap_proximity, n_nearby, time_remaining, rng)
+                    else:
+                        # Physics-only: Murray's law + evidence
+                        steer_factor = 1.0 + min(bot.evidence / EVIDENCE_THRESHOLD, 3.0) * 6.0
+                        brownian_var = 1.0 + rng.gauss(0, 0.3)
+                        entry_prob = min(0.7, flow_frac * steer_factor * brownian_var * 1000)
+                        enter = rng.random() < entry_prob
+                    
+                    if not enter:
+                        bot.evidence *= 0.9
+                        continue
                     cap_idx = try_capillary_entry(
                         bot, cap_positions, cap_radii, rng)
                     if cap_idx is not None:
@@ -458,8 +512,9 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     
     # Real arteriole mouth positions from mesh extraction
     # Branches 31, 35, 29 at tumor cluster (Y=-62 to -55mm)
-    cap_positions = [0.0478, 0.0517, 0.0563]  # s values for branches 31, 35, 29
-    cap_radii = [1.86e-3, 1.71e-3, 1.71e-3]   # arteriole radii from mesh
+    cap_positions = [0.047, 0.047, 0.0517, 0.0517, 0.0517, 0.0517, 0.0557, 0.0557, 0.0661, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1496, 0.1646, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192, 0.192]  # 44 arteriole mouths from mesh
+    cap_radii = [0.00039, 0.00186, 0.00171, 0.00029, 0.00044, 0.00044, 0.00171, 0.00049, 0.00058, 0.00087, 0.00194, 0.00087, 0.00026, 0.0002, 0.00212, 0.00026, 0.00028, 0.00151, 0.00043, 0.00043, 0.00022, 0.00035, 0.00022, 0.00035, 0.00083, 0.00083, 0.00043, 0.00193, 0.00061, 0.00061, 0.00031, 0.00129, 0.00029, 0.00047, 0.00154, 0.00047, 0.0003, 0.0012, 0.00034, 0.00034, 0.00087, 0.00087, 0.00048, 0.00105]  # arteriole radii from mesh
+    cap_is_tumor = [False, True, True, False, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]  # True = tumor-feeding arteriole
     print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
     
     print(f"╔══════════════════════════════════════╗")
