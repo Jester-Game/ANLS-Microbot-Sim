@@ -332,43 +332,75 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             if bot.cap_idx is not None:
                 # Bot encounters a new cell every ~3um of travel (~CELL_SPACING)
                 # At cap speed ~36um/s, that's one cell every ~0.08s
-                cap_speed = 36e-6  # m/s typical capillary speed
+                # Speed depends on location:
+                # In capillary tube: 36 um/s (blood flow)
+                # After fenestration exit into tumor ECM: ~3 um/s (tissue resistance)
+                # Bot is pushing through dense collagen matrix, not flowing in blood
+                cap_speed = 3e-6 if is_in_tumor(bot.s, tumor) else 36e-6
                 bot.cap_progress += cap_speed * config.dt
                 cell_spacing = 3e-6  # 3um between cells (monolith line 281)
                 
                 # Check if bot reached a new cell
                 cells_passed = int(bot.cap_progress / cell_spacing)
                 if cells_passed > bot.n_contacts:
-                    # New cell contact
+                    # New cell contact — bot has exited through fenestration
+                    # into tumor interstitial space. Contact is with cells
+                    # embedded in ECM, not inside the capillary tube.
                     bot.n_contacts = cells_passed
                     cell_type, cell_stiff, cell_r = cell_at_position(
                         bot.s, tumor, rng)
-                    cap_r = cap_radii[bot.cap_idx] if cap_radii and bot.cap_idx < len(cap_radii) else 4e-6
-                    overlap = capillary_squeeze_contact(BOT_R, cap_r)
+                    
+                    # Fenestration exit model:
+                    # Bot squeezes through gaps in tumor capillary endothelium
+                    # (100nm - 2um fenestrations from defective angiogenesis)
+                    # Tapered CAD front enables passage through nm-scale gaps
+                    # Once in interstitial space, bot contacts cells in stiff ECM
+                    
+                    # Contact stress from DLC surface against cell in ECM
+                    # ECM stiffness determines compression: tumor=12kPa, healthy=500Pa
+                    # Bot propulsion force presses DLC asperities into cell
+                    from forces import hertzian_contact_stress, dlc_amplified_stress
+                    from constants import F_GRAD_0, DLC_AMPLIFICATION
+                    
+                    # Hertz contact: F_grad presses bot against cell
+                    # overlap from force balance: F = (4/3)*E*sqrt(R)*overlap^(3/2)
+                    from constants import E_DLC
+                    R_eff = (BOT_R * cell_r) / (BOT_R + cell_r)
+                    import math
+                    # Use TISSUE stiffness, not cell stiffness
+                    # Cell is embedded in ECM — can't move away
+                    # Tumor ECM (12kPa) → high stress → kills
+                    # Healthy ECM (500Pa) → low stress → survives
+                    E_combined = tissue_stiffness(bot.s, tumor)
+                    if E_combined > 0 and R_eff > 0:
+                        overlap = (3*F_GRAD_0 / (4*E_combined*math.sqrt(R_eff)))**(2/3)
+                    else:
+                        overlap = 0
                     
                     if overlap > 0:
-                        stress = compute_contact_stress(cell_stiff, cell_r, overlap)
-                        cp_ratio = BOT_R / cap_r
+                        # Base Hertz stress: E_bot=DLC, E_cell=tissue stiffness
+                        base_stress = hertzian_contact_stress(E_DLC, E_combined, BOT_R, cell_r, overlap)
+                        # DLC nano-asperity amplification (7.5x, bounded 5-10x)
+                        stress = dlc_amplified_stress(base_stress)
                         
-                        if rng.random() < contact_probability(cp_ratio):
-                            # Track this cell in fatigue field
-                            cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
-                            # Accumulate stress over contact duration (~0.08s)
-                            contact_dt = cell_spacing / cap_speed
-                            killed = lysis_tracker.fatigue_field.accumulate(
-                                cell_id, stress, contact_dt)
-                            
-                            if killed:
-                                event = LysisEvent(
-                                    time=t, position_s=bot.s,
-                                    cell_type=cell_type, stress_pa=stress,
-                                    cumulative_fatigue=lysis_tracker.fatigue_field.cells[cell_id].cumulative)
-                                lysis_tracker.record_kill(event)
-                                if cell_type == 'cancer':
-                                    bot.cancer_kills += 1
-                                else:
-                                    bot.healthy_kills += 1
-                                damp_field.add_signal(t, bot.s)
+                        # Every cell in interstitial space gets contacted
+                        # (no contact_probability — bot is actively propelling through tissue)
+                        cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
+                        contact_dt = cell_spacing / cap_speed
+                        killed = lysis_tracker.fatigue_field.accumulate(
+                            cell_id, stress, contact_dt)
+                        
+                        if killed:
+                            event = LysisEvent(
+                                time=t, position_s=bot.s,
+                                cell_type=cell_type, stress_pa=stress,
+                                cumulative_fatigue=lysis_tracker.fatigue_field.cells[cell_id].cumulative)
+                            lysis_tracker.record_kill(event)
+                            if cell_type == 'cancer':
+                                bot.cancer_kills += 1
+                            else:
+                                bot.healthy_kills += 1
+                            damp_field.add_signal(t, bot.s)
                 
                 # Decay fatigue on all tracked cells
                 lysis_tracker.fatigue_field.decay_all()
