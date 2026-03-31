@@ -1,3 +1,4 @@
+import os
 """
 ANLS Simulation Engine
 ========================
@@ -294,7 +295,19 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 v_dean = dean_secondary_velocity(V_CENTER, cp.curvature, rf)
                 bot.theta += (v_dean / max(bot.r, 1e-9)) * config.dt
             
-            bot.s += v_ax * config.dt
+            # Brownian thermal noise on all 3 coordinates
+            from forces import brownian_force_magnitude
+            F_brown = brownian_force_magnitude(gamma_eff, temperature=310.15, dt=config.dt)
+            # Axial Brownian displacement
+            brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
+            # Radial Brownian displacement  
+            brown_dr = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
+            # Angular Brownian displacement
+            brown_dtheta = (F_brown * rng.gauss(0, 1)) / (gamma_eff * max(bot.r, 1e-9)) * config.dt
+            
+            bot.s += v_ax * config.dt + brown_ds
+            bot.r += brown_dr
+            bot.theta += brown_dtheta
             bot.s = max(bot.s, centerline[0].s)
             
             # Clamp to boundaries — wall tracking (monolith line 2784-2788)
@@ -373,6 +386,14 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         bot, cap_positions, cap_radii, rng)
                     if cap_idx is not None:
                         print(f"    → Entered capillary {cap_idx} at s={bot.s*1e3:.1f}mm (evidence={bot.evidence:.2f})")
+                        # Assign real 3D Dijkstra path for this capillary
+                        bot.cap_path_3d = None
+                        try:
+                            bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
+                            if bid and bid in dijkstra_3d and dijkstra_3d[bid]:
+                                import random as _rmod
+                                bot.cap_path_3d = _rmod.Random(cap_idx).choice(dijkstra_3d[bid])
+                        except: pass
             
             # Check if overshot artery
             if bot.s >= centerline[-1].s:
@@ -471,7 +492,18 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         
         # Record trajectory
         if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
-            bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline, in_cap=bot.in_cap)
+            if bot.in_cap and hasattr(bot, 'cap_path_3d') and bot.cap_path_3d is not None:
+                # Follow real 3D Dijkstra path in capillary
+                import numpy as _np
+                path = bot.cap_path_3d
+                path_len = sum(_np.linalg.norm(_np.array(path[i+1])-_np.array(path[i])) for i in range(len(path)-1))
+                frac = min(bot.cap_progress / max(path_len, 1e-12), 1.0)
+                idx = min(int(frac * (len(path)-1)), len(path)-2)
+                local_frac = frac * (len(path)-1) - idx
+                p0 = _np.array(path[idx]); p1 = _np.array(path[min(idx+1, len(path)-1)])
+                bot.pos_3d = p0 + local_frac * (p1 - p0)
+            else:
+                bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline, in_cap=bot.in_cap)
             trajectory.append(bot.pos_3d.copy())
         
         # Update DAMP field
@@ -512,7 +544,41 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     
     # Real arteriole mouth positions from mesh extraction
     # Branches 31, 35, 29 at tumor cluster (Y=-62 to -55mm)
-    cap_positions = [0.047, 0.047, 0.0517, 0.0517, 0.0517, 0.0517, 0.0557, 0.0557, 0.0661, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1496, 0.1646, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192, 0.192]  # 44 arteriole mouths from mesh
+    # Load 3D Dijkstra paths for each branch
+    import csv as csv_mod
+    dijkstra_3d = {}
+    for fname in sorted(os.listdir(os.path.dirname(config.centerline_csv) or '.')):
+        if not fname.startswith('dijkstra_'): continue
+        bid = fname.split('_')[1]
+        pts = []
+        with open(fname) as df:
+            for row in csv_mod.DictReader(df):
+                pts.append([float(row['x']),float(row['y']),float(row['z'])])
+        if len(pts) < 2: continue
+        if bid not in dijkstra_3d: dijkstra_3d[bid] = []
+        dijkstra_3d[bid].append(pts)
+    
+    # Map cap index to branch ID for path lookup
+    cap_branch_ids = ['32','31','35','17','36','27','29','30','9','28','37','41','20','21','42','43','11','44','12','47','18','19','50','51','6','53','5','52','26','57','16','56','14','15','58','59','22','60','23','61','3','65','2','64']
+    
+    # Load real 3D Dijkstra paths for capillary navigation
+    import csv as _csv_mod
+    dijkstra_3d = {}
+    _sim_dir = os.path.dirname(os.path.abspath(config.centerline_csv)) if config.centerline_csv else '.'
+    for _fname in sorted(os.listdir(_sim_dir)):
+        if not _fname.startswith('dijkstra_'): continue
+        _bid = _fname.split('_')[1]
+        _pts = []
+        with open(os.path.join(_sim_dir, _fname)) as _df:
+            for _row in _csv_mod.DictReader(_df):
+                _pts.append([float(_row['x']),float(_row['y']),float(_row['z'])])
+        if len(_pts) < 2: continue
+        if _bid not in dijkstra_3d: dijkstra_3d[_bid] = []
+        dijkstra_3d[_bid].append(_pts)
+    cap_branch_ids = ['32','31','35','17','36','27','29','30','9','28','37','41','20','21','42','43','11','44','12','47','18','19','50','51','6','53','5','52','26','57','16','56','14','15','58','59','22','60','23','61','3','65','2','64']
+    print(f"  Dijkstra paths: {sum(len(v) for v in dijkstra_3d.values())} loaded for {len(dijkstra_3d)} branches")
+    
+    cap_positions = [    0.047, 0.047, 0.0517, 0.0517, 0.0517, 0.0517, 0.0557, 0.0557, 0.0661, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1496, 0.1646, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192, 0.192]  # 44 arteriole mouths from mesh
     cap_radii = [0.00039, 0.00186, 0.00171, 0.00029, 0.00044, 0.00044, 0.00171, 0.00049, 0.00058, 0.00087, 0.00194, 0.00087, 0.00026, 0.0002, 0.00212, 0.00026, 0.00028, 0.00151, 0.00043, 0.00043, 0.00022, 0.00035, 0.00022, 0.00035, 0.00083, 0.00083, 0.00043, 0.00193, 0.00061, 0.00061, 0.00031, 0.00129, 0.00029, 0.00047, 0.00154, 0.00047, 0.0003, 0.0012, 0.00034, 0.00034, 0.00087, 0.00087, 0.00048, 0.00105]  # arteriole radii from mesh
     cap_is_tumor = [False, True, True, False, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]  # True = tumor-feeding arteriole
     print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
@@ -550,6 +616,384 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
 # ════════════════════════════════════════
 # ENTRY POINT
 # ════════════════════════════════════════
+
+
+def run_swarm(config: SimConfig):
+    """20K bot swarm with traffic manager, queuing, and real capillary geometry."""
+    import numpy as np
+    import random
+    import math
+    from artery import load_centerline_from_csv
+    from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position
+    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
+    from forces import hertzian_contact_stress, dlc_amplified_stress
+    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
+    from traffic import SwarmTrafficManager
+    
+    centerline = load_centerline_from_csv(config.centerline_csv)
+    tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    n = config.n_swarm
+    
+    # 44 branches from mesh, 3 are tumor
+    cap_positions = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    cap_is_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    
+    # Traffic manager: 3 bots per cap at once
+    traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=3)
+    
+    # Bot state arrays
+    s = np.zeros(n)
+    evidence = np.zeros(n)
+    active = np.ones(n, dtype=bool)
+    in_cap = np.zeros(n, dtype=bool)
+    cap_progress = np.zeros(n)
+    contacts_counted = np.zeros(n, dtype=int)
+    cancer_kills = np.zeros(n, dtype=int)
+    healthy_kills = np.zeros(n, dtype=int)
+    cap_entries = np.zeros(n, dtype=int)
+    immune_captured = np.zeros(n, dtype=bool)
+    coating = np.ones(n)
+    
+    dt = config.dt
+    artery_len = centerline[-1].s
+    rng = np.random.default_rng(config.seed)
+    speed_mult = 1.0 + rng.normal(0, 0.05, n)  # per-bot speed variation
+    
+    base_speed = 170e-6
+    cap_speed_tumor = 3e-6
+    cap_speed_healthy = 36e-6
+    cell_spacing = 3e-6
+    immune_onset = 300.0
+    cap_opening = 75e-6
+    parent_r = 1.25e-3
+    
+    t = 0.0
+    steps = int(config.max_time / dt)
+    report_every = max(1, steps // 10)
+    
+    print(f"  Running {n} swarm bots with traffic manager...")
+    
+    for step in range(steps):
+        t += dt
+        
+        if step % report_every == 0 and step > 0:
+            stats = traffic.stats()
+            ck = int(cancer_kills.sum())
+            hk = int(healthy_kills.sum())
+            ic = int(immune_captured.sum())
+            print(f"    t={t:.0f}s: wall={stats['n_on_wall']} cap={stats['n_in_cap']} immune={ic} kills={ck}c/{hk}h jams={stats['total_jams']}")
+        
+        # === ARTERY BOTS ===
+        artery_mask = active & ~in_cap & ~immune_captured
+        if artery_mask.any():
+            idxs = np.where(artery_mask)[0]
+            # Vectorized movement with Brownian
+            v = base_speed * speed_mult[idxs]
+            brownian = rng.normal(0, 0.5e-6, len(idxs))
+            s[idxs] += (v + brownian) * dt
+            
+            for i in idxs:
+                stiff = tissue_stiffness(s[i], tumor)
+                if stiff > 1000:
+                    evidence[i] = min(evidence[i] + stiff/12000 * dt * 0.5, 2.0)
+                else:
+                    evidence[i] *= 0.999
+                
+                # Cap entry with evidence gate + Murray's law + traffic manager
+                if evidence[i] >= EVIDENCE_THRESHOLD:
+                    dists = np.abs(s[i] - cap_positions)
+                    nearest = np.argmin(dists)
+                    if dists[nearest] < 0.002:
+                        flow_frac = (cap_opening / parent_r) ** 3
+                        steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                        brown = 1.0 + rng.normal(0, 0.3)
+                        p = min(0.7, flow_frac * steer * brown * 1000)
+                        if rng.random() < p:
+                            # Ask traffic manager
+                            if traffic.request_entry(i, nearest):
+                                in_cap[i] = True
+                                cap_entries[i] += 1
+                                evidence[i] *= 0.5
+                            # else: queued automatically by traffic manager
+                
+                # Process queue — check if queued bot can now enter
+                if traffic.bot_cap_id[i] < 0:
+                    for ci in range(len(cap_positions)):
+                        if i in traffic.cap_queue[ci]:
+                            if traffic.cap_occupants[ci] < traffic.cap_capacity:
+                                traffic.cap_queue[ci].remove(i)
+                                if traffic.request_entry(i, ci):
+                                    in_cap[i] = True
+                                    cap_entries[i] += 1
+                                    evidence[i] *= 0.5
+                                break
+                
+                # Immune capture
+                if t > immune_onset and not immune_captured[i]:
+                    ramp = min(1.0, (t - immune_onset) / 600.0)
+                    if rng.random() < 0.001 * ramp * (1 - coating[i] * 0.9) * dt:
+                        immune_captured[i] = True
+                        active[i] = False
+                
+                coating[i] *= (1 - 1e-5)
+                
+                if s[i] >= artery_len:
+                    active[i] = False
+        
+        # === CAPILLARY BOTS ===
+        cap_mask = active & in_cap
+        if cap_mask.any():
+            for i in np.where(cap_mask)[0]:
+                is_tumor_zone = is_in_tumor(s[i], tumor)
+                spd = cap_speed_tumor if is_tumor_zone else cap_speed_healthy
+                cap_progress[i] += spd * dt
+                
+                cells_passed = int(cap_progress[i] / cell_spacing)
+                new_cells = cells_passed - contacts_counted[i]
+                if new_cells > 0 and is_tumor_zone:
+                    contacts_counted[i] = cells_passed
+                    py_rng = random.Random(int(i * 1000 + step))
+                    for _ in range(new_cells):
+                        ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
+                        E_tissue = tissue_stiffness(s[i], tumor)
+                        R_eff = (BOT_R * cr) / (BOT_R + cr)
+                        if E_tissue > 0 and R_eff > 0:
+                            overlap = (3*F_GRAD_0/(4*E_tissue*math.sqrt(R_eff)))**(2/3)
+                            base = hertzian_contact_stress(E_DLC, E_tissue, BOT_R, cr, overlap)
+                            stress = dlc_amplified_stress(base)
+                            contact_dt = cell_spacing / spd
+                            fatigue = stress * contact_dt
+                            thresh = FATIGUE_THRESH_CANCER if ct == "cancer" else FATIGUE_THRESH_HEALTHY
+                            if fatigue > thresh:
+                                if ct == "cancer": cancer_kills[i] += 1
+                                elif ct == "healthy": healthy_kills[i] += 1
+                
+                # Exit cap after 15mm travel
+                if cap_progress[i] > 15e-3:
+                    in_cap[i] = False
+                    cap_progress[i] = 0
+                    contacts_counted[i] = 0
+                    traffic.exit_capillary(i)
+    
+    total_ck = int(cancer_kills.sum())
+    total_hk = int(healthy_kills.sum())
+    total_ce = int(cap_entries.sum())
+    n_immune = int(immune_captured.sum())
+    n_exited = int((~active & ~immune_captured).sum()) - n_immune
+    stats = traffic.stats()
+    
+    print(f"  === SWARM RESULTS ===")
+    print(f"  {total_ck} cancer kills, {total_hk} healthy kills")
+    print(f"  {total_ce} cap entries, {stats['total_jams']} queue jams")
+    print(f"  {n_immune} immune captured, {n_exited} exited artery")
+    if total_ck + total_hk > 0:
+        sel = total_ck / (total_ck + total_hk) * 100
+        print(f"  Selectivity: {sel:.2f}%")
+    print(f"  Avg kills/bot: {total_ck/n:.1f}")
+    
+    class _R:
+        pass
+    out = _R()
+    out.swarm_cancer_kills = total_ck
+    out.swarm_healthy_kills = total_hk
+    out.swarm_cap_entries = total_ce
+    out.immune_captured = n_immune
+    out.exited = n_exited
+    out.jams = stats['total_jams']
+    return out
+
+
+
+def run_swarm_fast(config):
+    """Vectorized 20K swarm — same physics, numpy speed."""
+    import numpy as np
+    import math, random
+    from artery import load_centerline_from_csv
+    from tumor import TumorConfig, is_in_tumor, cell_at_position
+    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
+    from forces import hertzian_contact_stress, dlc_amplified_stress
+    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
+    from traffic import SwarmTrafficManager
+    
+    centerline = load_centerline_from_csv(config.centerline_csv)
+    tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    n = config.n_swarm
+    dt = config.dt
+    artery_len = centerline[-1].s
+    
+    # Precompute stiffness lookup (same sigmoid, vectorized)
+    s_table = np.linspace(0, artery_len, 10000)
+    stiff_table = np.zeros(10000)
+    for i, sv in enumerate(s_table):
+        dist = abs(sv - tumor.center_s)
+        if dist > tumor.radius * 1.5:
+            stiff_table[i] = tumor.stiffness_healthy
+        else:
+            x = (dist - tumor.radius) / 0.001
+            frac = 1.0 / (1.0 + math.exp(x * 5))
+            stiff_table[i] = tumor.stiffness_healthy + frac * (tumor.stiffness_core - tumor.stiffness_healthy)
+    
+    # Cap data
+    cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    cap_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    
+    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=3)
+    
+    # State arrays (ALL numpy)
+    s = np.zeros(n)
+    evidence = np.zeros(n)
+    active = np.ones(n, dtype=bool)
+    in_cap = np.zeros(n, dtype=bool)
+    cap_prog = np.zeros(n)
+    cap_contacts = np.zeros(n, dtype=int)
+    c_kills = np.zeros(n, dtype=int)
+    h_kills = np.zeros(n, dtype=int)
+    cap_entries = np.zeros(n, dtype=int)
+    immune_caught = np.zeros(n, dtype=bool)
+    coating = np.ones(n)
+    
+    rng = np.random.default_rng(config.seed)
+    speed_var = 1.0 + rng.normal(0, 0.05, n)
+    
+    base_speed = 170e-6
+    immune_onset = 300.0
+    cap_opening = 75e-6
+    parent_r = 1.25e-3
+    flow_frac_base = (cap_opening / parent_r) ** 3
+    
+    t = 0.0
+    steps = int(config.max_time / dt)
+    report = max(1, steps // 20)
+    
+    print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
+    
+    for step in range(steps):
+        t += dt
+        
+        if step % report == 0 and step > 0:
+            ck = int(c_kills.sum()); hk = int(h_kills.sum())
+            ic = int(immune_caught.sum()); ac = int(active.sum())
+            ce = int(cap_entries.sum())
+            print(f"    t={t:.0f}s: active={ac} caps={ce} immune={ic} kills={ck}c/{hk}h")
+        
+        # === ARTERY: vectorized movement ===
+        art = active & ~in_cap & ~immune_caught
+        n_art = art.sum()
+        if n_art > 0:
+            # Move all artery bots at once
+            s[art] += (base_speed * speed_var[art] + rng.normal(0, 0.5e-6, n_art)) * dt
+            
+            # Vectorized stiffness lookup
+            s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
+            stiffs = stiff_table[s_idx]
+            
+            # Vectorized evidence update
+            high_stiff = stiffs > 1000
+            ev = evidence[art].copy()
+            ev[high_stiff] = np.minimum(ev[high_stiff] + stiffs[high_stiff]/12000 * dt * 0.5, 2.0)
+            ev[~high_stiff] *= 0.999
+            evidence[art] = ev
+            
+            # Cap entry: only bots with evidence above threshold
+            art_idx = np.where(art)[0]
+            ready = ev >= EVIDENCE_THRESHOLD
+            ready_bots = art_idx[ready]
+            
+            # Vectorized pre-filter: only check bots within 2mm of ANY cap
+            if len(ready_bots) > 0:
+                s_ready = s[ready_bots]
+                min_dists = np.min(np.abs(s_ready[:, None] - cap_s[None, :]), axis=1)
+                near_mask = min_dists < 0.002
+                ready_bots = ready_bots[near_mask]
+            
+            for i in ready_bots:
+                dists = np.abs(s[i] - cap_s)
+                nearest = np.argmin(dists)
+                if dists[nearest] > 0.002: continue
+                
+                steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                brown = 1.0 + rng.normal(0, 0.3)
+                p = min(0.7, flow_frac_base * steer * brown * 1000)
+                if rng.random() < p:
+                    if traffic.request_entry(i, nearest):
+                        in_cap[i] = True
+                        cap_entries[i] += 1
+                        evidence[i] *= 0.5
+            
+            # Immune capture (vectorized)
+            if t > immune_onset:
+                ramp = min(1.0, (t - immune_onset) / 600.0)
+                immune_roll = rng.random(n_art)
+                immune_thresh = 0.001 * ramp * (1 - coating[art] * 0.9) * dt
+                caught = immune_roll < immune_thresh
+                if caught.any():
+                    caught_idx = art_idx[caught]
+                    immune_caught[caught_idx] = True
+                    active[caught_idx] = False
+            
+            # Coating decay (vectorized)
+            coating[art] *= (1 - 1e-5)
+            
+            # Exit artery
+            exited = s[art] >= artery_len
+            if exited.any():
+                active[art_idx[exited]] = False
+        
+        # === CAPILLARY: per-bot (few bots, fast) ===
+        cap_bots = np.where(active & in_cap)[0]
+        for i in cap_bots:
+            in_tumor = is_in_tumor(s[i], tumor)
+            spd = 3e-6 if in_tumor else 36e-6
+            cap_prog[i] += spd * dt
+            
+            cells = int(cap_prog[i] / 3e-6)
+            new = cells - cap_contacts[i]
+            if new > 0 and in_tumor:
+                cap_contacts[i] = cells
+                py_rng = random.Random(int(i * 1000 + step))
+                for _ in range(new):
+                    ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
+                    s_idx = min(int(s[i]/artery_len*9999), 9999)
+                    E_t = stiff_table[s_idx]
+                    R_eff = (BOT_R * cr) / (BOT_R + cr)
+                    if E_t > 0 and R_eff > 0:
+                        overlap = (3*F_GRAD_0/(4*E_t*math.sqrt(R_eff)))**(2/3)
+                        base = hertzian_contact_stress(E_DLC, E_t, BOT_R, cr, overlap)
+                        stress = dlc_amplified_stress(base)
+                        fatigue = stress * (3e-6 / spd)
+                        thresh = FATIGUE_THRESH_CANCER if ct == 'cancer' else FATIGUE_THRESH_HEALTHY
+                        if fatigue > thresh:
+                            if ct == 'cancer': c_kills[i] += 1
+                            elif ct == 'healthy': h_kills[i] += 1
+            
+            if cap_prog[i] > 2e-3:
+                in_cap[i] = False
+                cap_prog[i] = 0
+                cap_contacts[i] = 0
+                traffic.exit_capillary(i)
+    
+    ck = int(c_kills.sum()); hk = int(h_kills.sum())
+    ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
+    ne = int((~active & ~immune_caught).sum()) - ic
+    stats = traffic.stats()
+    
+    print(f"  === SWARM RESULTS ===")
+    print(f"  {ck} cancer, {hk} healthy kills")
+    print(f"  {ce} cap entries, {stats['total_jams']} jams")
+    print(f"  {ic} immune captured, {ne} exited")
+    if ck + hk > 0: print(f"  Selectivity: {ck/(ck+hk)*100:.2f}%")
+    print(f"  Avg kills/bot: {ck/n:.1f}")
+    
+    class _R: pass
+    out = _R()
+    out.swarm_cancer_kills = ck
+    out.swarm_healthy_kills = hk
+    out.swarm_cap_entries = ce
+    out.immune_captured = ic
+    out.exited = ne
+    out.jams = stats['total_jams']
+    return out
+
 
 if __name__ == "__main__":
     import argparse

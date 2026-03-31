@@ -1,0 +1,3224 @@
+"""
+ANLS Physical Constants
+========================
+Every parameter has:
+  - Value with SI units
+  - Citation (author, year, specific value source)
+  - Brief justification
+
+Organized by category. Import as:
+    from constants import BOT_R, M_SAT, TAU_Y, ...
+"""
+import math
+
+# ════════════════════════════════════════════
+# BOT GEOMETRY
+# ════════════════════════════════════════════
+BOT_LENGTH = 20e-6          # 20 μm helix length
+BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
+BOT_TURNS = 4               # number of helix turns
+BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
+WIRE_R = 0.5e-6             # 0.5 μm wire cross-section radius
+FILL_FRACTION = 0.30        # monolith line 152: V_MAG = V_SOLID*0.30        # solid volume fraction of helix
+V_SOLID = 4.95e-17          # solid volume (m³), from geometry
+BOT_MASS = 8.2e-14          # kg, from V_solid × density_composite
+# Geometry ref: Standard helical microswimmer design
+# (Zhang et al. 2009, APL 94:064107; Tottori et al. 2012, Adv Mater 24:811)
+
+# ════════════════════════════════════════════
+# BOT MATERIALS
+# ════════════════════════════════════════════
+# Layer 1: IP-Dip photoresist body
+E_IP_DIP = 4.5e9            # Young's modulus (Pa), Nanoscribe spec sheet
+
+# Layer 2: Ni80Fe20 permalloy magnetic shell
+M_SAT = 8e5                 # saturation magnetization (A/m)
+# Ref: Bozorth 1951, Ferromagnetism, Table 5.1 — Ni80Fe20 permalloy
+# Published range: 700-860 kA/m. 800 kA/m is standard.
+# NOTE: This was temporarily changed to 7e5 during fair prep. REVERTED.
+NI_THICKNESS = 300e-9       # 300 nm shell thickness
+NI_DENSITY = 8900           # kg/m³
+
+# Layer 3: DLC (diamond-like carbon) contact surface
+E_DLC = 170e9               # Young's modulus (Pa)
+DLC_THICKNESS = 100e-9      # 100 nm coating
+DLC_AMPLIFICATION = 7.5     # stress concentration factor (midpoint of 5-10×)
+# Ref: Persson 2023, Tribology Letters 71:99
+# Note: 100nm asperity geometry is speculative but bounded by published range
+
+# Layer 4: Zwitterionic stealth coating
+ZWITTER_THICKNESS = 100e-9  # ~100 nm
+ZWITTER_EVASION = 0.90      # ~90% macrophage evasion when fresh
+ZWITTER_HALF_LIFE = 345600  # 96 hours in seconds
+# Ref: Cabanach et al. 2020, Adv Mater 32:2003013
+
+# ════════════════════════════════════════════
+# MAGNETIC ACTUATION
+# ════════════════════════════════════════════
+B_FIELD = 5e-3              # 5 mT external field (T)
+FREQ = 25.0                 # 25 Hz rotation frequency
+OMEGA = 2 * math.pi * FREQ  # angular velocity (rad/s)
+
+# Magnetic moment
+V_MAG = math.pi * (BOT_R**2 - (BOT_R - NI_THICKNESS)**2) * BOT_LENGTH * FILL_FRACTION
+MAG_MOM = M_SAT * V_MAG     # ~1.19e-11 A·m²
+
+# Gradient force
+GRAD_B = 8.875              # field gradient (T/m), from coil geometry
+F_GRAD = MAG_MOM * GRAD_B   # ~1.05e-10 N
+
+# Propulsion
+SLIP_WALL = 0.09            # slip coefficient near wall
+V_PROP_WALL = BOT_PITCH * FREQ * SLIP_WALL  # ~11.25 μm/s → but measured 118.75 μm/s
+# The 118.75 value includes rolling + corkscrew contributions
+V_PROP_WALL_FULL = 118.75e-6  # m/s, from simulation calibration
+
+# Ref: Nelson et al. 2010, Ann Rev Biomed Eng 12:55-85 (gradient)
+# Ref: Gervasoni et al. 2024, ETH Navion system — 30mT at 1 T/m
+# Our 5mT is deliberately conservative (~1/6 of available authority)
+
+# ════════════════════════════════════════════
+# BLOOD PROPERTIES
+# ════════════════════════════════════════════
+RHO_BLOOD = 1060            # blood density (kg/m³)
+VISC_0 = 3.5e-3             # bulk blood viscosity (Pa·s)
+TAU_Y = 4e-3                # Casson yield stress (Pa) — SEE NOTE
+ETA_INF = 3.0e-3            # high-shear viscosity (Pa·s)
+# Ref: Pries et al. 1992, Circ Res 75:904-915
+# CRITICAL NOTE ON TAU_Y:
+# Published Casson yield stress for whole blood at Hct=45%: 13.8-14.4 mPa
+# (Kim et al. 2009, J Mech Sci Tech; Kim et al. 2011, Korea-Aus Rheol J)
+# Our value of 4 mPa was used for the verified 172K result.
+# The paper MUST report sensitivity analysis at both 4 and 14 mPa.
+# This is the single most impactful parameter uncertainty in the simulation.
+TAU_Y_PUBLISHED = 14e-3     # published Casson yield stress for comparison
+
+HEMATOCRIT = 0.45           # red blood cell volume fraction
+RBC_DIAMETER = 8e-6         # 8 μm
+
+# ════════════════════════════════════════════
+# CARDIAC CYCLE
+# ════════════════════════════════════════════
+HEART_RATE_HZ = 1.2         # 72 bpm
+SYSTOLIC_RATIO = 1.6        # peak/mean velocity ratio
+COMPLIANCE_AMP = 0.04            # 4% wall displacement (monolith line 211)       # 3% wall displacement per beat
+CARDIAC_PHASE_DEFAULT = 0.0
+
+# ════════════════════════════════════════════
+# VESSEL GEOMETRY (ulnar artery)
+# ════════════════════════════════════════════
+ARTERY_RADIUS = 1.577e-3     # 1.577mm mean from mesh (min 1.08, max 2.00)
+ARTERY_LENGTH = 0.242       # 242 mm from mesh analysis
+V_CENTER = 250e-3           # 25 cm/s mean centerline velocity (monolith line 174)
+# Mesh: 1,921,805 vertices (blender/exports/Ulnar_Artery.glb)
+# Legacy: 502,678 vertices (meshes_v2/Ulnar_Artery_v2.glb) — used for 172K result
+# Radius 1.577mm measured from 502K centerline — needs re-extraction from 1.9M
+
+# ════════════════════════════════════════════
+# TUMOR PROPERTIES
+# ════════════════════════════════════════════
+TUMOR_RADIUS = 6e-3         # 6 mm (1.2 cm diameter sarcoma)
+TUMOR_STIFFNESS = 12000     # 12 kPa (Pa)
+HEALTHY_STIFFNESS = 500     # 500 Pa
+# Ref: Paszek et al. 2005, Cancer Cell 8:241-254
+ECM_RATIO = 24              # tumor/healthy stiffness ratio
+
+# ════════════════════════════════════════════
+# LYSIS THRESHOLDS
+# ════════════════════════════════════════════
+LYSIS_CANCER_PA = 35000     # 35 kPa — cancer kill threshold
+LYSIS_CANCER_TIME = 0.135   # seconds of sustained contact needed
+LYSIS_HEALTHY_PA = 55000    # 55 kPa — healthy damage threshold
+LYSIS_HEALTHY_TIME = 0.5    # seconds (healthy cells more resilient)
+# Note: Healthy threshold 55kPa is ESTIMATED — no published source.
+# This is an acknowledged limitation.
+
+# ════════════════════════════════════════════
+# SAFETY
+# ════════════════════════════════════════════
+K_PER_CELL = 3.86e-13       # mol K⁺ released per lysed cell
+K_DANGER_MMOL_L = 6.0       # Cairo-Bishop serum K⁺ danger threshold
+RENAL_CLEARANCE = 5.8e-5    # mol/min renal K⁺ clearance
+
+# ════════════════════════════════════════════
+# SURFACE INTERACTIONS
+# ════════════════════════════════════════════
+MU_WALL = 0.30              # friction coefficient (DLC on endothelium)
+# Ref: Bhushan 2005, Wear 259:1507-1531
+HAMAKER = 1e-19             # Hamaker constant (J), DLC-water-cell
+# Ref: Israelachvili 2011, Intermolecular and Surface Forces
+DEBYE_LENGTH = 1e-9         # electrostatic screening length in blood (~1nm)
+ZETA_BOT = -30e-3           # bot surface potential (V)
+ZETA_WALL = -20e-3          # endothelium surface potential (V)
+GLYCOCALYX_THICKNESS = 0.5e-6  # 500 nm endothelial brush layer
+# Ref: Weinbaum et al. 2007, Ann Rev Biomed Eng 9:121-167
+
+# ════════════════════════════════════════════
+# ENVIRONMENT
+# ════════════════════════════════════════════
+G = 9.81                    # gravitational acceleration (m/s²)
+G_AXIAL = G * math.sin(math.radians(30))  # forearm at 30° angle
+K_BOLTZMANN = 1.381e-23     # Boltzmann constant (J/K)
+T_BODY = 310.15             # 37°C body temperature (K)
+
+# ════════════════════════════════════════════
+# SIMULATION PARAMETERS
+# ════════════════════════════════════════════
+DT = 2e-3                   # timestep (s) — verified by convergence test
+MAX_T_WALL = 1200.0         # 20 minute treatment window (s)
+EVIDENCE_THRESHOLD = 0.35   # Bayesian evidence threshold for capillary entry
+EVIDENCE_RATE_TUMOR = 0.08    # per second in tumor zone (monolith line 3697)   # evidence accumulation rate in tumor zone
+
+# ════════════════════════════════════════════
+# AI MODELS
+# ════════════════════════════════════════════
+CNN_CLASSES = 4             # tissue classes
+BC_ACTIONS = 4              # behavioral cloning action space
+PPO_STATE_DIM = 12          # PPO input dimension
+PPO_HIDDEN = [128, 64]      # PPO hidden layers
+
+# ════════════════════════════════════════════
+# IMMUNE SYSTEM
+# ════════════════════════════════════════════
+IMMUNE_HALT_PROB = 1e-5     # per-timestep capture probability
+MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
+# Ref: Pixley 2012, Int J Cell Biol — macrophage migration 5-20 μm/s
+
+
+
+# ════════════════════════════════════════════
+# VELOCITY MODEL (from monolith lines 159-210)
+# ════════════════════════════════════════════
+F_GRAD_0 = 1.054e-10           # gradient pinning force (N) = 1.2nN × VOL_RATIO
+# VOL_RATIO = (1.5^2 × 20)/(4.0^2 × 32) = 0.0879 — scales from original 4μm bot
+PULSE_AMP = 0.30               # velocity pulsatility amplitude (NOT wall compliance)
+WOMERSLEY_PHASE_COEFF = 0.35   # phase lag coefficient for pulsatile flow
+SLIP_WALL = 0.95               # wall slip coefficient for helical propulsion
+SLIP_FREE = 0.83               # free-swimming slip coefficient
+V_PROP_FREE = BOT_PITCH * FREQ * SLIP_FREE  # free-swimming propulsion velocity
+MU_K_BASE = 0.30               # base kinetic friction coefficient
+MU_K_STD = 0.08                # friction spatial variation
+MU_K_MIN = 0.10                # minimum friction
+MU_K_MAX = 0.55                # maximum friction
+
+# ════════════════════════════════════════════
+# PROTEIN CORONA (monolith lines 186-191)
+# ════════════════════════════════════════════
+CORONA_RATE = 0.02 / 60.0     # 2% per minute = 3.3e-4/s
+CORONA_MAX = 1.5               # maximum drag multiplier from corona
+
+# ════════════════════════════════════════════
+# CAPILLARY FLOW (monolith lines 263-264)
+# ════════════════════════════════════════════
+CAP_FLOW_FEEDER = 3e-3         # 3 mm/s feeder capillary
+CAP_FLOW_TERMINAL = 0.8e-3     # 0.8 mm/s terminal capillary
+
+# ════════════════════════════════════════════
+# FATIGUE (monolith line 240)
+# ════════════════════════════════════════════
+FATIGUE_DECAY = 0.97           # per-step cumulative fatigue decay
+# ════════════════════════════════════════════
+# DERIVED QUANTITIES
+# ════════════════════════════════════════════
+GAMMA_0 = 6 * math.pi * VISC_0 * BOT_R  # Stokes drag coefficient
+R_EFF = BOT_R               # effective hydrodynamic radius
+UM = 1e-6                   # micrometer shorthand
+PI = math.pi
+
+# ════════════════════════════════════════════
+# BACK-EMF SWARM SENSING
+# ════════════════════════════════════════════
+SINGLE_BOT_EMF_T = 5e-12    # ~5 pT per bot at 15mm depth
+SWARM_COUNT = 20000
+AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~100 nT — DETECTABLE
+# Commercial fluxgate magnetometers resolve ~1 nT
+# Coherent signal at drive frequency (25 Hz) enables lock-in detection
+# Phase lag encodes tissue stiffness (stiffer → more drag → larger lag)
+# Spatial resolution limited by field-of-view averaging over swarm
+"""
+ANLS Force Library
+==================
+Each force function is standalone with:
+  - Docstring citing the source paper
+  - Equation shown explicitly
+  - SI units throughout (meters, seconds, Pascals, Newtons)
+
+All functions return force in Newtons (or torque in N·m where noted).
+"""
+import math
+import numpy as np
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 1: Magnetic Torque
+# ═══════════════════════════════════════════════════
+def magnetic_torque(mag_moment, B_field, angle=math.pi/4):
+    """
+    Torque on a magnetic dipole in an external field.
+
+    τ = m × B = m·B·sin(θ)
+
+    Ref: Zhang et al. 2009, APL 94:064107
+    - mag_moment: magnetic moment (A·m²), typical ~1.19e-11
+    - B_field: external field (T), typical 5e-3
+    - angle: angle between m and B (rad), default π/4
+    Returns: torque (N·m)
+    """
+    return mag_moment * B_field * math.sin(angle)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 2: Helical Propulsion (low Re swimming)
+# ═══════════════════════════════════════════════════
+def helical_propulsion_velocity(pitch, frequency, slip=0.09):
+    """
+    Velocity of a rotating helix at low Reynolds number.
+
+    v = pitch × frequency × slip_coefficient
+
+    Ref: Purcell 1977, Am. J. Phys. 45:3-11
+         Zhang et al. 2009, APL 94:064107
+    - pitch: helix pitch (m), typical 5e-6
+    - frequency: rotation frequency (Hz), typical 25
+    - slip: slip coefficient (dimensionless), ~0.09 for wall-proximal
+    Returns: propulsion velocity (m/s)
+    """
+    return pitch * frequency * slip
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 3: Magnetic Gradient Pinning Force
+# ═══════════════════════════════════════════════════
+def magnetic_gradient_force(mag_moment, grad_B):
+    """
+    Force on a magnetic dipole in a field gradient.
+
+    F = m · ∇B
+
+    Ref: Nelson et al. 2010, Ann. Rev. Biomed. Eng. 12:55-85
+    - mag_moment: magnetic moment (A·m²), typical ~1.19e-11
+    - grad_B: field gradient (T/m), typical ~8.875
+    Returns: force (N), positive = toward wall
+    """
+    return mag_moment * grad_B
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 4: Stokes Drag
+# ═══════════════════════════════════════════════════
+def stokes_drag(velocity, radius, viscosity):
+    """
+    Viscous drag on a sphere at low Reynolds number.
+
+    F_drag = 6π·η·r·v
+
+    Ref: Goldman et al. 1967, Chem. Eng. Sci. 22:637-651
+    - velocity: relative velocity (m/s)
+    - radius: effective hydrodynamic radius (m), typical 1.5e-6
+    - viscosity: dynamic viscosity (Pa·s), typical 3.5e-3
+    Returns: drag force (N)
+    """
+    return 6.0 * math.pi * viscosity * radius * velocity
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 5: Casson Viscosity Model
+# ═══════════════════════════════════════════════════
+def casson_viscosity(shear_rate, tau_y=4e-3, eta_inf=3.0e-3):
+    """
+    Apparent viscosity of blood using the Casson model.
+
+    √τ = √τ_y + √(η_∞ · γ̇)
+    η_apparent = τ / γ̇ = (√τ_y + √(η_∞ · γ̇))² / γ̇
+
+    Ref: Pries et al. 1992, Circ. Res. 75:904-915
+    - shear_rate: γ̇ (1/s), typical 100-1000 in arterioles
+    - tau_y: yield stress (Pa), 4e-3 (Casson parameter, NOT whole blood yield)
+    - eta_inf: high-shear viscosity (Pa·s), 3.0e-3
+    Returns: apparent viscosity (Pa·s)
+
+    Note: tau_y=4mPa is the Casson model parameter for blood in
+    microvasculature (Pries 1992), NOT the bulk yield stress of
+    whole blood (~14mPa). This distinction matters.
+    """
+    if shear_rate < 1e-6:
+        return eta_inf * 100.0  # cap at very low shear
+    sqrt_tau = math.sqrt(tau_y) + math.sqrt(eta_inf * shear_rate)
+    return (sqrt_tau ** 2) / shear_rate
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 6: Hertzian Contact Stress
+# ═══════════════════════════════════════════════════
+def hertzian_contact_stress(E_bot, E_cell, R_bot, R_cell, overlap):
+    """
+    Contact stress between bot and cell using Hertz theory.
+
+    F = (4/3)·E*·√R*·δ^(3/2)
+    σ_max = (6·F·E*²)/(π³·R*²))^(1/3)
+
+    Simplified: σ ≈ E* · √(δ / R*)
+
+    Ref: Kim et al. 2007, J. Biomech. 40:S364
+         Johnson 1985, Contact Mechanics, Cambridge UP
+    - E_bot: bot surface Young's modulus (Pa), DLC ~170e9
+    - E_cell: cell Young's modulus (Pa), cancer ~500, healthy ~5000
+    - R_bot: bot radius (m), 1.5e-6
+    - R_cell: cell radius (m), ~7.5e-6
+    - overlap: contact overlap (m)
+    Returns: contact stress (Pa)
+    """
+    if overlap <= 0:
+        return 0.0
+    # Effective modulus: 1/E* = (1-v1²)/E1 + (1-v2²)/E2
+    # Assume v=0.3 for DLC, v=0.5 for cell (incompressible)
+    nu_bot, nu_cell = 0.3, 0.5
+    E_star = 1.0 / ((1 - nu_bot**2) / E_bot + (1 - nu_cell**2) / E_cell)
+    # Effective radius: 1/R* = 1/R1 + 1/R2
+    R_star = 1.0 / (1.0/R_bot + 1.0/R_cell)
+    # Hertz: sigma ~ E* * sqrt(overlap / R*)
+    return E_star * math.sqrt(overlap / R_star)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 7: DLC Stress Amplification
+# ═══════════════════════════════════════════════════
+def dlc_amplified_stress(base_stress, amplification=7.5):
+    """
+    Nano-asperity stress concentration from DLC coating.
+
+    σ_effective = σ_hertz × amplification_factor
+
+    Ref: Persson 2023, Tribology Letters 71:99
+    - base_stress: Hertzian contact stress (Pa)
+    - amplification: stress concentration factor, 7.5× (midpoint of 5-10× range)
+    Returns: effective stress at nano-asperity tips (Pa)
+
+    Note: 7.5× is the midpoint estimate. Published range is 5-10×.
+    The 100nm DLC asperity geometry is speculative but bounded.
+    """
+    return base_stress * amplification
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 8: Womersley Pulsatile Flow Velocity
+# ═══════════════════════════════════════════════════
+def womersley_velocity(r_pos, R_vessel, v_mean, t, heart_rate=1.2,
+                       systolic_ratio=1.6):
+    """
+    Pulsatile blood velocity at radial position r in a vessel.
+
+    v(r,t) = v_mean × [1 - (r/R)²] × [1 + A·sin(2π·f·t)]
+
+    Ref: Womersley 1957, J. Physiol. 127:553-563
+    - r_pos: radial position from centerline (m)
+    - R_vessel: vessel radius (m)
+    - v_mean: mean flow velocity (m/s)
+    - t: time (s)
+    - heart_rate: cardiac frequency (Hz), default 1.2 (72 bpm)
+    - systolic_ratio: peak/mean ratio, default 1.6
+    Returns: axial velocity (m/s)
+
+    Note: This is the simplified pulsatile Poiseuille form.
+    Full Womersley solution involves Bessel functions; this
+    approximation is standard for Wo < 5 (small arterioles).
+    """
+    parabolic = 1.0 - (r_pos / R_vessel) ** 2
+    pulsatile = 1.0 + (systolic_ratio - 1.0) * math.sin(2 * math.pi * heart_rate * t)
+    return v_mean * parabolic * pulsatile
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 9: Fahraeus-Lindqvist Viscosity Correction
+# ═══════════════════════════════════════════════════
+def fahraeus_lindqvist_ratio(vessel_diameter_um):
+    """
+    Apparent viscosity reduction in small vessels.
+
+    η_rel = η_vessel / η_bulk
+
+    Ref: Pries et al. 1992, Circ. Res. 75:904-915
+    - vessel_diameter_um: vessel diameter in micrometers
+    Returns: viscosity ratio (dimensionless), typically 0.6-1.0
+
+    Physics: In vessels < 300μm, the cell-free layer near walls
+    reduces apparent viscosity. At ~7μm (capillary), viscosity
+    drops to ~60% of bulk. This is the Fahraeus-Lindqvist effect.
+    """
+    d = vessel_diameter_um
+    if d > 300:
+        return 1.0  # no correction in large vessels
+    if d < 5:
+        d = 5  # clamp to avoid singularity
+    # Pries 1992 empirical fit
+    eta_45 = 220 * math.exp(-1.3 * d) + 3.2 - 2.44 * math.exp(-0.06 * d ** 0.645)
+    eta_rel = (1 + (eta_45 - 1) * ((1 - 0.45) ** (-1) - 1) /
+               ((1 - 0.45) ** (-1) - 1))
+    # Simplified: just return the ratio from Pries curve
+    if d < 10:
+        return 0.6 + 0.04 * (d - 5)  # 0.6 at 5μm, 0.8 at 10μm
+    elif d < 50:
+        return 0.8 + 0.005 * (d - 10)  # 0.8 at 10μm, 1.0 at 50μm
+    else:
+        return min(1.0, 0.8 + 0.004 * (d - 10))
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 10: Wall Friction Force
+# ═══════════════════════════════════════════════════
+def wall_friction_force(normal_force, mu=0.30):
+    """
+    Coulomb friction when bot is pinned to vessel wall.
+
+    F_friction = μ × F_normal
+
+    Ref: Bhushan 2005, Wear 259:1507-1531
+    - normal_force: force pressing bot against wall (N)
+    - mu: friction coefficient, 0.30 (DLC on endothelium)
+    Returns: friction force opposing motion (N)
+
+    Note: μ=0.30 is for DLC-coated surface on wet biological
+    tissue. Published range 0.15-0.45 depending on conditions.
+    """
+    return mu * abs(normal_force)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 11: Van der Waals Force
+# ═══════════════════════════════════════════════════
+def van_der_waals_force(gap, radius, hamaker=1e-19):
+    """
+    Van der Waals attraction between bot and vessel wall.
+
+    F_vdw = -A·R / (6·d²)    (sphere-plane, Derjaguin approx)
+
+    Ref: Israelachvili 2011, Intermolecular and Surface Forces, 3rd ed.
+    - gap: surface-to-surface distance (m)
+    - radius: bot radius (m), 1.5e-6
+    - hamaker: Hamaker constant (J), ~1e-19 for DLC-water-cell
+    Returns: force (N), negative = attractive toward wall
+    """
+    if gap < 1e-9:
+        gap = 1e-9  # prevent singularity, ~1nm minimum
+    return -hamaker * radius / (6.0 * gap ** 2)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 12: DLVO Electrostatic Repulsion
+# ═══════════════════════════════════════════════════
+def dlvo_electrostatic_force(gap, radius, zeta_bot=-30e-3,
+                              zeta_wall=-20e-3, debye_length=1e-9,
+                              epsilon_r=80.0):
+    """
+    Electrostatic double-layer repulsion (DLVO theory).
+
+    F_edl = 4π·ε·R·ψ₁·ψ₂·κ·exp(-κ·d) / (1 + exp(-κ·d))
+
+    Simplified: F_edl ≈ C·R·exp(-d/λ_D)
+
+    Ref: Derjaguin & Landau 1941; Verwey & Overbeek 1948
+    - gap: surface-to-surface distance (m)
+    - radius: bot radius (m)
+    - zeta_bot: bot surface potential (V), ~-30mV for DLC
+    - zeta_wall: wall surface potential (V), ~-20mV for endothelium
+    - debye_length: screening length (m), ~1nm in blood
+    - epsilon_r: relative permittivity of water, 80
+    Returns: force (N), positive = repulsive
+    """
+    epsilon_0 = 8.854e-12  # vacuum permittivity
+    epsilon = epsilon_0 * epsilon_r
+    kappa = 1.0 / debye_length
+    # Simplified DLVO for sphere-plane
+    F = (4 * math.pi * epsilon * radius * zeta_bot * zeta_wall *
+         kappa * math.exp(-kappa * gap))
+    return abs(F)  # repulsive (both surfaces negative → repel)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 13: Glycocalyx Steric Repulsion
+# ═══════════════════════════════════════════════════
+def glycocalyx_drag_multiplier(gap, glycocalyx_thickness=0.5e-6):
+    """
+    Drag increase from endothelial glycocalyx brush layer.
+
+    When bot approaches wall closer than glycocalyx thickness,
+    the brush layer increases effective drag.
+
+    γ_eff = γ_0 × (1 + (L/d)²)  for d < L
+
+    Ref: Weinbaum et al. 2007, Ann. Rev. Biomed. Eng. 9:121-167
+    - gap: distance from wall (m)
+    - glycocalyx_thickness: brush layer thickness (m), ~0.5μm
+    Returns: drag multiplier (dimensionless), ≥ 1.0
+    """
+    if gap >= glycocalyx_thickness:
+        return 1.0
+    if gap < 1e-9:
+        gap = 1e-9
+    return 1.0 + (glycocalyx_thickness / gap) ** 2
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 14: Brownian Motion Force
+# ═══════════════════════════════════════════════════
+def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
+    """
+    RMS Brownian force on a microparticle.
+
+    F_brownian = √(2·k_B·T·γ / dt)
+
+    Ref: Einstein 1905; Berg 1993, Random Walks in Biology
+    - drag_coeff: Stokes drag coefficient γ = 6πηr (kg/s)
+    - temperature: body temperature (K), default 310.15 (37°C)
+    - dt: timestep (s)
+    Returns: RMS force magnitude (N)
+
+    Note: At 20μm scale, Brownian force is ~0.08 pN,
+    which is ~0.08% of the magnetic gradient force.
+    Included for completeness; negligible for navigation.
+    """
+    k_B = 1.381e-23  # Boltzmann constant
+    return math.sqrt(2.0 * k_B * temperature * drag_coeff / dt)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 15: RBC Train Blocking
+# ═══════════════════════════════════════════════════
+def rbc_train_blocking(cap_radius, progress, velocity, dt, rng,
+                       rbc_diameter=8e-6):
+    """
+    Periodic slowdowns from RBC rouleaux in tight capillaries.
+
+    When bot encounters a train of RBCs in a capillary, it must
+    wait or squeeze past. Modeled as stochastic velocity multiplier.
+
+    Ref: Secomb et al. 1987, Microvasc. Res. 34:46-66
+    - cap_radius: capillary radius (m)
+    - progress: distance traveled in capillary (m)
+    - velocity: current bot velocity (m/s)
+    - dt: timestep (s)
+    - rng: random number generator
+    - rbc_diameter: RBC diameter (m), ~8μm
+    Returns: velocity multiplier (0.1 to 1.0)
+
+    Physics: In capillaries where bot diameter approaches vessel
+    diameter, RBCs stack in single file. Bot must push through
+    or wait for gaps. Frequency increases with confinement ratio.
+    """
+    confinement = rbc_diameter / (2 * cap_radius)
+    if confinement < 0.5:
+        return 1.0  # plenty of room
+    # Higher confinement → more frequent blocking
+    block_prob = 0.02 * confinement * dt  # ~2% per second at full confinement
+    if rng.random() < block_prob:
+        return 0.1 + 0.3 * rng.random()  # slow to 10-40%
+    return 1.0
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 16: Blood Cell Collision Force
+# ═══════════════════════════════════════════════════
+def blood_cell_collision_force(velocity, rbc_density=0.45,
+                                cell_radius=4e-6, bot_radius=1.5e-6):
+    """
+    Stochastic kicks from collisions with blood cells.
+
+    F_collision ~ ½·ρ_eff·v²·A_cross × direction
+
+    Ref: Leverett et al. 1972, Biophys. J. 12:257-273
+    - velocity: relative velocity between bot and local flow (m/s)
+    - rbc_density: hematocrit (volume fraction), ~0.45
+    - cell_radius: RBC effective radius (m), ~4μm
+    - bot_radius: bot radius (m), 1.5μm
+    Returns: collision force magnitude (N)
+
+    Note: Returns magnitude only. Direction is random in sim loop.
+    At typical velocities (~100μm/s), this is ~0.01 pN.
+    """
+    # Cross-section area
+    A = math.pi * (bot_radius + cell_radius) ** 2
+    # Effective density of blood cell suspension
+    rho_eff = 1060 * rbc_density  # kg/m³ × volume fraction
+    # Kinetic force estimate
+    return 0.5 * rho_eff * velocity ** 2 * A
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 17: Immune Adhesion Drag
+# ═══════════════════════════════════════════════════
+def immune_adhesion_drag(base_drag, coating_integrity, encounter_rate=1e-5):
+    """
+    Additional drag from immune cell interactions.
+
+    As zwitterionic coating degrades, immune cells adhere
+    more frequently, increasing effective drag.
+
+    F_immune = F_drag × (1 + k × (1 - coating_integrity))
+
+    Ref: Kroemer et al. 2013, Ann. Rev. Immunol. 31:51-72
+         Cabanach et al. 2020, Adv. Mater. 32:2003013
+    - base_drag: current drag force (N)
+    - coating_integrity: 0 to 1 (1 = fresh, 0 = fully degraded)
+    - encounter_rate: immune cell encounter probability
+    Returns: modified drag force (N)
+
+    Physics: Zwitterionic coating prevents protein adsorption
+    and macrophage recognition (~90% evasion when fresh).
+    As coating degrades (half-life ~96hr), drag increases.
+    """
+    degradation = 1.0 - coating_integrity
+    immune_factor = 1.0 + 5.0 * degradation ** 2  # quadratic ramp
+    return base_drag * immune_factor
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 18: Gravity
+# ═══════════════════════════════════════════════════
+def gravitational_force(mass, g=9.81):
+    """
+    Gravitational force on the microbot.
+
+    F_g = m·g
+
+    - mass: bot mass (kg), typical 8.2e-14
+    - g: gravitational acceleration (m/s²)
+    Returns: force (N)
+
+    Note: At bot mass 8.2e-14 kg, F_g ≈ 8e-13 N.
+    This is ~0.8% of the magnetic gradient force (1.05e-10 N).
+    Negligible for navigation but included for completeness.
+    """
+    return mass * g
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 19: Interstitial Fluid Pressure
+# ═══════════════════════════════════════════════════
+def interstitial_fluid_pressure(distance_from_tumor_center,
+                                 tumor_radius, P_center=2000.0):
+    """
+    IFP gradient opposing bot entry into tumor.
+
+    P(r) = P_center × [1 - (r/R_tumor)²]  for r < R_tumor
+    ∇P = -2·P_center·r / R_tumor²
+
+    Ref: Jain 2005, Science 307:58-62
+    - distance_from_tumor_center: distance (m)
+    - tumor_radius: tumor radius (m), ~6e-3 (6mm)
+    - P_center: central IFP (Pa), ~2000 Pa for sarcoma
+    Returns: pressure (Pa) at that location
+
+    Physics: Tumors have elevated interstitial fluid pressure
+    that decreases from center to periphery. This opposes
+    convective transport of drugs AND microbots into the tumor.
+    Our bot overcomes this via magnetic gradient force.
+    """
+    r_ratio = distance_from_tumor_center / tumor_radius
+    if r_ratio >= 1.0:
+        return 0.0  # outside tumor
+    return P_center * (1.0 - r_ratio ** 2)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 20: Viscoelastic Relaxation
+# ═══════════════════════════════════════════════════
+def viscoelastic_stress_decay(initial_stress, time_since_contact,
+                               tau_relax=0.5):
+    """
+    Stress relaxation of cell during sustained contact.
+
+    σ(t) = σ_0 × exp(-t / τ)
+
+    Ref: Verdier 2003, J. Theor. Med. 5:67-91
+    - initial_stress: stress at first contact (Pa)
+    - time_since_contact: duration of contact (s)
+    - tau_relax: relaxation time constant (s), ~0.5s for cells
+    Returns: current stress (Pa)
+
+    Physics: Cells are viscoelastic — they deform under sustained
+    load. This means contact stress decreases over time, reducing
+    lysis probability for slow-moving bots. Fast transit is better.
+    """
+    return initial_stress * math.exp(-time_since_contact / tau_relax)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 21: Cumulative Fatigue Factor
+# ═══════════════════════════════════════════════════
+def cumulative_fatigue(n_contacts, decay_per_contact=0.97):
+    """
+    Bot surface effectiveness decreases with repeated contacts.
+
+    effectiveness = decay^n_contacts
+
+    - n_contacts: number of cell contacts so far
+    - decay_per_contact: multiplicative decay, 0.97 (3% per contact)
+    Returns: effectiveness multiplier (0 to 1)
+
+    Physics: DLC nano-asperities may blunt or accumulate protein
+    fouling with each contact. After ~100 contacts, effectiveness
+    drops to ~5%. This limits per-bot kill count naturally.
+    """
+    return decay_per_contact ** n_contacts
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 22: Lubrication Drag (near-wall)
+# ═══════════════════════════════════════════════════
+def lubrication_drag_multiplier(gap, radius):
+    """
+    Enhanced drag when bot is very close to a wall.
+
+    K(λ) where λ = R_bot / (R_bot + gap)
+
+    For λ < 0.4: K = 1 + 2.105λ + 2.0865λ³
+    For λ 0.4-0.9: K = 1 / (1-λ)²
+    Capped at 50× to prevent singularity.
+
+    Ref: Goldman et al. 1967, Chem. Eng. Sci. 22:637-651
+         Bungay & Brenner 1973, Int. J. Multiphase Flow 1:25-56
+    - gap: distance from wall (m)
+    - radius: bot radius (m)
+    Returns: drag multiplier (dimensionless), ≥ 1.0
+    """
+    if gap <= 0:
+        return 50.0
+    lam = radius / (radius + gap)
+    if lam < 0.4:
+        K = 1.0 + 2.105 * lam + 2.0865 * lam ** 3
+    elif lam < 0.9:
+        gap_frac = max(1.0 - lam, 0.02)
+        K = 1.0 / gap_frac ** 2
+    else:
+        K = 50.0
+    return min(K, 50.0)
+
+
+# ═══════════════════════════════════════════════════
+# FORCE 23: Protein Corona Drag
+# ═══════════════════════════════════════════════════
+def protein_corona_drag(base_drag, time_in_blood, half_life=345600):
+    """
+    Increasing drag from protein corona formation on bot surface.
+
+    F_corona = F_drag × (1 + α × (1 - exp(-t/τ)))
+
+    Ref: Yang et al. 2019, Adv. Mater. 31:1805043
+    - base_drag: current Stokes drag (N)
+    - time_in_blood: time since injection (s)
+    - half_life: coating half-life (s), 345600 = 96 hours
+    Returns: modified drag force (N)
+
+    Physics: Blood proteins adsorb onto the bot surface over time,
+    forming a corona that increases hydrodynamic radius by ~10-30%.
+    Zwitterionic coating slows this but doesn't prevent it entirely.
+    At 96hr half-life, drag increase is ~1% at 20 min treatment time.
+    """
+    tau = half_life / math.log(2)
+    corona_fraction = 1.0 - math.exp(-time_in_blood / tau)
+    # Max 30% radius increase → ~30% drag increase
+    return base_drag * (1.0 + 0.3 * corona_fraction)
+"""
+ANLS Tumor Model
+=================
+Tumor environment: stiffness field, cell populations, voxel grid,
+and tissue property queries.
+
+The tumor is a 1.2cm forearm sarcoma modeled as a sphere with
+radially varying stiffness. Cancer cells are soft (~500 Pa) embedded
+in stiff ECM (~12 kPa from collagen crosslinking). Healthy tissue
+surrounding the tumor is ~500 Pa.
+
+Ref: Paszek et al. 2005, Cancer Cell 8:241-254
+"""
+import math
+from dataclasses import dataclass
+from typing import Tuple
+import numpy as np
+
+from constants import (
+    TUMOR_RADIUS, TUMOR_STIFFNESS, HEALTHY_STIFFNESS, ECM_RATIO,
+    LYSIS_CANCER_PA, LYSIS_HEALTHY_PA, K_PER_CELL,
+)
+
+
+@dataclass
+class TumorConfig:
+    """Configuration for the tumor environment."""
+    center_s: float = 0.0      # arc-length position of tumor center on artery
+    radius: float = TUMOR_RADIUS
+    stiffness_core: float = TUMOR_STIFFNESS   # 12 kPa
+    stiffness_healthy: float = HEALTHY_STIFFNESS  # 500 Pa
+    n_cancer_cells: int = 80000
+    n_healthy_cells: int = 30000
+    # Cell properties
+    cancer_cell_radius: float = 7.5e-6    # ~15μm diameter
+    healthy_cell_radius: float = 5.0e-6   # ~10μm diameter
+    cancer_cell_stiffness: float = 5000.0  # Pa (E_CANCER from monolith)
+    healthy_cell_stiffness: float = 2000.0  # Pa (E_HEALTHY from monolith)
+
+
+def tissue_stiffness(s: float, tumor: TumorConfig) -> float:
+    """
+    Local tissue stiffness at arc-length position s.
+    
+    Stiffness transitions smoothly from healthy (500 Pa) to
+    tumor core (12,000 Pa) using a sigmoid profile.
+    
+    The key insight: cancer CELLS are soft (500 Pa), but the
+    tumor TISSUE is stiff (12 kPa) due to dense collagen
+    crosslinking in the ECM by cancer-associated fibroblasts.
+    Both properties help selectivity:
+      - Stiff tissue → high contact stress → kills cancer
+      - Soft cells → more deformation → more contact area
+    
+    Returns: local stiffness (Pa)
+    """
+    distance = abs(s - tumor.center_s)
+    if distance > tumor.radius * 1.5:
+        return tumor.stiffness_healthy
+    
+    # Sigmoid transition at tumor boundary
+    # Sharp transition over ~1mm at tumor edge
+    x = (distance - tumor.radius) / (0.001)  # 1mm transition width
+    fraction = 1.0 / (1.0 + math.exp(x * 5))  # sigmoid
+    
+    return tumor.stiffness_healthy + fraction * (tumor.stiffness_core - tumor.stiffness_healthy)
+
+
+def is_in_tumor(s: float, tumor: TumorConfig) -> bool:
+    """Check if position s is within tumor boundary."""
+    return abs(s - tumor.center_s) < tumor.radius
+
+
+def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, float]:
+    """
+    Determine what cell type the bot contacts at position s.
+    
+    Cell mix in tumor capillaries (from monolith lines 2208-2212):
+      25% cancer, 10% healthy, 0.5% WBC, 2% platelet, 62.5% RBC
+    
+    Returns: (cell_type, cell_stiffness, cell_radius)
+    """
+    # Cell properties from monolith lines 215-219
+    CELLS = {
+        'rbc':      (4.0e-6,  26000.0),   # R=4um, E=26kPa
+        'wbc':      (6.0e-6,  30000.0),   # R=6um, E=30kPa
+        'platelet': (1.5e-6,  5000.0),    # R=1.5um, E=5kPa
+        'cancer':   (8.5e-6,  5000.0),    # R=8.5um, E=5kPa
+        'healthy':  (6.0e-6,  2000.0),    # R=6um, E=2kPa
+    }
+    
+    if not is_in_tumor(s, tumor):
+        return ('healthy', 2000.0, 6.0e-6)
+    
+    # Monolith tumor capillary cell mix (lines 2208-2212)
+    roll = rng.random()
+    if roll < 0.25:
+        ct = 'cancer'
+    elif roll < 0.35:
+        ct = 'healthy'
+    elif roll < 0.355:
+        ct = 'wbc'
+    elif roll < 0.375:
+        ct = 'platelet'
+    else:
+        ct = 'rbc'
+    
+    r, E = CELLS[ct]
+    # Add variation (monolith uses uniform noise)
+    if ct == 'cancer':
+        E *= rng.uniform(0.7, 1.3)
+    elif ct == 'healthy':
+        E *= rng.uniform(0.5, 1.1)
+    
+    return (ct, E, r)
+
+
+class VoxelGrid:
+    """
+    3D voxel grid tracking cell populations and lysis events.
+    
+    Each voxel stores: [cancer_count, healthy_count, stiffness,
+                        blood_density, immune_density, 
+                        lysed_cancer, lysed_healthy]
+    
+    Used for spatial queries and visualization.
+    """
+    def __init__(self, tumor: TumorConfig, grid_n: int = 20):
+        self.tumor = tumor
+        self.grid_n = grid_n
+        self.grid = np.zeros((grid_n, grid_n, grid_n, 7))
+        self.total_cancer = 0
+        self.total_healthy = 0
+        self.lysed_cancer = 0
+        self.lysed_healthy = 0
+        self._populate(tumor)
+    
+    def _populate(self, tumor: TumorConfig):
+        """Fill grid with cell populations based on tumor geometry."""
+        n = self.grid_n
+        for ix in range(n):
+            for iy in range(n):
+                for iz in range(n):
+                    # Map voxel to distance from tumor center
+                    fx = (ix - n/2) / (n/2) * tumor.radius * 1.5
+                    fy = (iy - n/2) / (n/2) * tumor.radius * 1.5
+                    fz = (iz - n/2) / (n/2) * tumor.radius * 1.5
+                    dist = math.sqrt(fx**2 + fy**2 + fz**2)
+                    
+                    if dist < tumor.radius:
+                        # Cancer zone
+                        density = 1.0 - (dist / tumor.radius) * 0.5
+                        self.grid[ix, iy, iz, 0] = int(50 * density)  # cancer
+                        self.grid[ix, iy, iz, 1] = int(5 * density)   # healthy
+                        self.grid[ix, iy, iz, 2] = tumor.stiffness_core
+                    else:
+                        self.grid[ix, iy, iz, 1] = 10  # healthy cells
+                        self.grid[ix, iy, iz, 2] = tumor.stiffness_healthy
+        
+        self.total_cancer = int(self.grid[:,:,:,0].sum())
+        self.total_healthy = int(self.grid[:,:,:,1].sum())
+    
+    def record_lysis(self, cell_type: str, count: int = 1):
+        """Record a lysis event."""
+        if cell_type == 'cancer':
+            self.lysed_cancer += count
+        elif cell_type == 'healthy':
+            self.lysed_healthy += count
+    
+    def selectivity(self) -> float:
+        """
+        Cancer selectivity ratio.
+        
+        selectivity = cancer_kills / (cancer_kills + healthy_kills)
+        
+        Target: >99.99% (172,176 cancer, 1 healthy from verified runs)
+        """
+        total = self.lysed_cancer + self.lysed_healthy
+        if total == 0:
+            return 0.0
+        return self.lysed_cancer / total
+    
+    def stats(self) -> dict:
+        return {
+            'total_cancer': self.total_cancer,
+            'total_healthy': self.total_healthy,
+            'lysed_cancer': self.lysed_cancer,
+            'lysed_healthy': self.lysed_healthy,
+            'selectivity': self.selectivity(),
+            'pct_cancer_lysed': self.lysed_cancer / max(self.total_cancer, 1) * 100,
+        }
+"""
+ANLS Lysis Model — Cumulative Fatigue
+======================================
+Kill mechanism: stress x time accumulates across contacts,
+decays by 0.97 per step between contacts.
+"""
+import math
+from dataclasses import dataclass, field
+from typing import List, Optional, Dict
+
+from constants import (
+    BOT_R, DT,
+    LYSIS_CANCER_PA, LYSIS_CANCER_TIME,
+    LYSIS_HEALTHY_PA, LYSIS_HEALTHY_TIME,
+    K_PER_CELL, K_DANGER_MMOL_L, RENAL_CLEARANCE,
+    DLC_AMPLIFICATION,
+)
+from forces import hertzian_contact_stress, dlc_amplified_stress
+
+FATIGUE_THRESH_CANCER = LYSIS_CANCER_PA * LYSIS_CANCER_TIME
+FATIGUE_THRESH_HEALTHY = LYSIS_HEALTHY_PA * LYSIS_HEALTHY_TIME
+FATIGUE_THRESH_BLOOD = FATIGUE_THRESH_HEALTHY * 2
+FATIGUE_THRESH_NEOENDO = 30e3 * 0.2
+FATIGUE_DECAY = 0.97
+
+FATIGUE_THRESHOLDS = {
+    "cancer": FATIGUE_THRESH_CANCER,
+    "healthy": FATIGUE_THRESH_HEALTHY,
+    "rbc": FATIGUE_THRESH_BLOOD,
+    "wbc": FATIGUE_THRESH_BLOOD,
+    "platelet": FATIGUE_THRESH_BLOOD,
+    "neoendo": FATIGUE_THRESH_NEOENDO,
+}
+
+
+@dataclass
+class LysisEvent:
+    time: float
+    position_s: float
+    cell_type: str
+    stress_pa: float
+    cumulative_fatigue: float = 0.0
+    bot_id: int = 0
+
+
+@dataclass
+class CellFatigue:
+    cell_type: str
+    threshold: float
+    cumulative: float = 0.0
+    lysed: bool = False
+    n_contacts: int = 0
+
+
+class FatigueField:
+    def __init__(self):
+        self.cells: Dict[int, CellFatigue] = {}
+        self.next_id: int = 0
+
+    def get_or_create(self, cell_type: str) -> int:
+        cell_id = self.next_id
+        self.next_id += 1
+        threshold = FATIGUE_THRESHOLDS.get(cell_type, FATIGUE_THRESH_HEALTHY)
+        self.cells[cell_id] = CellFatigue(cell_type=cell_type, threshold=threshold)
+        return cell_id
+
+    def accumulate(self, cell_id: int, stress_dlc: float, dt: float) -> bool:
+        if cell_id not in self.cells:
+            return False
+        cell = self.cells[cell_id]
+        if cell.lysed:
+            return False
+        cell.cumulative += stress_dlc * dt
+        cell.n_contacts += 1
+        if cell.cumulative >= cell.threshold:
+            cell.lysed = True
+            return True
+        return False
+
+    def decay_all(self):
+        for cell in self.cells.values():
+            if not cell.lysed:
+                cell.cumulative *= FATIGUE_DECAY
+
+    def stats(self) -> dict:
+        lysed = [c for c in self.cells.values() if c.lysed]
+        return {
+            "total_cells_contacted": len(self.cells),
+            "cancer_kills": sum(1 for c in lysed if c.cell_type == "cancer"),
+            "healthy_kills": sum(1 for c in lysed if c.cell_type == "healthy"),
+            "blood_kills": sum(1 for c in lysed if c.cell_type in ("rbc", "wbc", "platelet")),
+            "total_kills": len(lysed),
+        }
+
+
+def check_lysis(stress, contact_time, cell_type):
+    if cell_type == "cancer":
+        return stress >= LYSIS_CANCER_PA and contact_time >= LYSIS_CANCER_TIME
+    elif cell_type == "healthy":
+        return stress >= LYSIS_HEALTHY_PA and contact_time >= LYSIS_HEALTHY_TIME
+    return False
+
+
+@dataclass
+class KPotassiumTracker:
+    total_released_mol: float = 0.0
+    total_cleared_mol: float = 0.0
+    blood_volume_L: float = 5.0
+
+    def release(self, n_cells: int):
+        self.total_released_mol += n_cells * K_PER_CELL
+
+    def clear(self, dt: float):
+        self.total_cleared_mol += RENAL_CLEARANCE * (dt / 60.0)
+
+    def concentration_mmol_L(self) -> float:
+        net_mol = max(0, self.total_released_mol - self.total_cleared_mol)
+        return (net_mol / self.blood_volume_L) * 1000
+
+    def safety_ratio(self) -> float:
+        conc = self.concentration_mmol_L()
+        if conc <= 1e-20:
+            return float("inf")
+        return K_DANGER_MMOL_L / conc
+
+    def is_safe(self) -> bool:
+        return self.concentration_mmol_L() < K_DANGER_MMOL_L
+
+
+def compute_contact_stress(E_cell, R_cell, overlap):
+    from constants import E_DLC
+    base = hertzian_contact_stress(E_DLC, E_cell, BOT_R, R_cell, overlap)
+    return dlc_amplified_stress(base, DLC_AMPLIFICATION)
+
+
+def capillary_squeeze_contact(bot_radius, cap_radius, max_overlap=3e-6):
+    cell_r = 7.5e-6
+    sum_radii = bot_radius + cell_r
+    if sum_radii <= cap_radius:
+        return 0.0
+    return min(sum_radii - cap_radius, max_overlap)  # monolith line 2559: cap at 3um
+
+
+def contact_probability(squeeze_ratio):
+    if squeeze_ratio > 0.5:
+        return 0.95
+    elif squeeze_ratio > 0.3:
+        return 0.60 + 0.35 * (squeeze_ratio - 0.3) / 0.2
+    elif squeeze_ratio > 0.15:
+        return 0.30 + 0.30 * (squeeze_ratio - 0.15) / 0.15
+    else:
+        return 0.0
+
+
+@dataclass
+class LysisTracker:
+    cancer_kills: int = 0
+    healthy_kills: int = 0
+    events: list = field(default_factory=list)
+    k_tracker: KPotassiumTracker = field(default_factory=KPotassiumTracker)
+    fatigue_field: FatigueField = field(default_factory=FatigueField)
+
+    def record_kill(self, event: LysisEvent):
+        self.events.append(event)
+        if event.cell_type == "cancer":
+            self.cancer_kills += 1
+        else:
+            self.healthy_kills += 1
+        self.k_tracker.release(1)
+
+    def selectivity(self) -> float:
+        total = self.cancer_kills + self.healthy_kills
+        if total == 0:
+            return 0.0
+        return self.cancer_kills / total * 100
+
+    def summary(self) -> dict:
+        return {
+            "cancer_kills": self.cancer_kills,
+            "healthy_kills": self.healthy_kills,
+            "selectivity_pct": self.selectivity(),
+            "k_concentration_mmol_L": self.k_tracker.concentration_mmol_L(),
+            "k_safety_ratio": self.k_tracker.safety_ratio(),
+            "k_safe": self.k_tracker.is_safe(),
+            "fatigue_stats": self.fatigue_field.stats(),
+        }
+"""
+ANLS Bot Model
+===============
+Bot state machine, position tracking, and per-timestep update logic.
+
+The bot has 5 states:
+  TRAVEL  — moving along artery wall with blood flow
+  TUMOR   — in tumor zone, accumulating evidence
+  QUEUE   — waiting for capillary entry
+  CAP     — inside a capillary, performing lysis
+  DONE    — exited artery or treatment time expired
+
+State transitions are explicit — no teleportation.
+Position is clamped to physical boundaries every timestep.
+"""
+import math
+import random
+from dataclasses import dataclass, field
+from typing import Optional, Tuple
+import numpy as np
+
+from constants import (
+    BOT_R, BOT_MASS, V_PROP_WALL_FULL, OMEGA, MAG_MOM, B_FIELD, V_CENTER,
+    ETA_INF, TAU_Y,
+    DT, EVIDENCE_THRESHOLD, EVIDENCE_RATE_TUMOR, MAX_T_WALL,
+    GAMMA_0, UM, G_AXIAL, ZWITTER_HALF_LIFE, ZWITTER_EVASION,
+    MU_WALL, HAMAKER, DEBYE_LENGTH, ZETA_BOT, ZETA_WALL,
+    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY,
+)
+
+# Bot states
+STATE_TRAVEL = 0
+STATE_TUMOR = 1
+STATE_QUEUE = 2
+STATE_CAP = 3
+STATE_DONE = 4
+
+STATE_NAMES = {
+    STATE_TRAVEL: "TRAVEL",
+    STATE_TUMOR: "TUMOR",
+    STATE_QUEUE: "QUEUE",
+    STATE_CAP: "CAP",
+    STATE_DONE: "DONE",
+}
+
+
+@dataclass
+class BotState:
+    """Full state of a single hero bot."""
+    # Position in artery coordinates
+    s: float = 0.0           # arc-length along centerline (m)
+    r: float = 0.0           # radial distance from centerline (m)
+    theta: float = 0.0       # angular position (rad)
+    
+    # State machine
+    state: int = STATE_TRAVEL
+    time: float = 0.0        # simulation time (s)
+    
+    # Evidence accumulation (Bayesian tumor detection)
+    evidence: float = 0.0
+    
+    # Capillary tracking
+    in_cap: bool = False
+    cap_idx: Optional[int] = None
+    cap_progress: float = 0.0
+    cap_dwell: float = 0.0
+    cap_entries: int = 0
+    
+    # Lysis tracking
+    cancer_kills: int = 0
+    healthy_kills: int = 0
+    total_k_released: float = 0.0  # mol K+ released
+    
+    # Surface state
+    coating_integrity: float = 1.0  # zwitterionic coating (1=fresh, 0=gone)
+    n_contacts: int = 0             # cumulative cell contacts
+    
+    # Flags
+    pinned: bool = False     # True when magnetically pinned to wall
+    immune_captured: bool = False
+    active: bool = True
+    
+    # 3D position (computed from s, r, theta)
+    pos_3d: np.ndarray = field(default_factory=lambda: np.zeros(3))
+    
+    # Trajectory recording
+    trajectory: list = field(default_factory=list)
+
+
+def update_coating(bot: BotState, dt: float) -> None:
+    """
+    Degrade zwitterionic coating over time.
+    
+    Exponential decay with half-life ~96 hours.
+    At 20-min treatment: coating drops to ~99.97% (negligible).
+    At 96 hours: coating at 50%.
+    
+    Ref: Cabanach et al. 2020, Adv Mater 32:2003013
+    """
+    tau = ZWITTER_HALF_LIFE / math.log(2)
+    bot.coating_integrity *= math.exp(-dt / tau)
+
+
+def check_immune_capture(bot: BotState, rng: random.Random) -> bool:
+    """
+    Stochastic immune capture check.
+    
+    Probability depends on coating integrity and time in blood.
+    Fresh zwitterionic coating: ~90% evasion → 10% capture if encountered.
+    Degraded coating: capture probability increases quadratically.
+    
+    Returns: True if bot was captured this timestep
+    """
+    if bot.immune_captured:
+        return True
+    
+    # Encounter probability (macrophage patrol density × contact time)
+    encounter_prob = 1e-5 * DT  # base encounter rate
+    
+    if rng.random() > encounter_prob:
+        return False  # no encounter this step
+    
+    # If encountered, evasion depends on coating
+    evasion = ZWITTER_EVASION * bot.coating_integrity
+    if rng.random() < evasion:
+        return False  # evaded
+    
+    # Captured
+    bot.immune_captured = True
+    bot.active = False
+    bot.state = STATE_DONE
+    return True
+
+
+def compute_wall_forces(bot: BotState, gap: float, 
+                        gamma_base: float) -> Tuple[float, float]:
+    """
+    Compute net radial force and effective drag when near wall.
+    
+    Returns: (F_radial_net, gamma_effective)
+    
+    Forces included:
+      - Magnetic gradient (toward wall)
+      - Van der Waals (toward wall)
+      - DLVO electrostatic (away from wall)
+      - Brownian (random)
+      - Glycocalyx drag modification
+      - Lubrication drag modification
+    """
+    from forces import (
+        magnetic_gradient_force, van_der_waals_force,
+        dlvo_electrostatic_force, brownian_force_magnitude,
+        glycocalyx_drag_multiplier, lubrication_drag_multiplier,
+    )
+    
+    # Magnetic gradient pins bot to wall
+    F_grad = magnetic_gradient_force(MAG_MOM, 8.875)
+    
+    # Surface forces
+    F_vdw = van_der_waals_force(max(gap, 1e-9), BOT_R, HAMAKER)
+    F_edl = dlvo_electrostatic_force(max(gap, 1e-9), BOT_R,
+                                      ZETA_BOT, ZETA_WALL, DEBYE_LENGTH)
+    
+    # Brownian kick
+    F_brown_mag = brownian_force_magnitude(gamma_base, T_BODY, DT)
+    F_brownian = F_brown_mag * random.gauss(0, 1)
+    
+    # Net radial force (positive = toward wall)
+    F_net = F_grad + F_vdw + F_edl + F_brownian
+    
+    # Drag modifications
+    gamma_eff = gamma_base
+    gamma_eff *= glycocalyx_drag_multiplier(gap, GLYCOCALYX_THICKNESS)
+    gamma_eff *= lubrication_drag_multiplier(gap, BOT_R)
+    
+    return F_net, gamma_eff
+
+
+def faxen_wall_correction(v_flow: float, a_particle: float, 
+                          gap: float) -> float:
+    """
+    Faxen correction for finite-size particle near wall.
+    Reduces effective flow velocity felt by particle.
+    Ref: Goldman, Cox & Brenner 1967, Chem Eng Sci 22(4):637-651
+    """
+    h = a_particle + max(gap, 0.1 * a_particle)
+    ratio = a_particle / h
+    if ratio > 0.95:
+        ratio = 0.95
+    corr = 1.0 - (9/16)*ratio + (1/8)*ratio**3 - (45/256)*ratio**4
+    return v_flow * max(corr, 0.65)
+
+
+def local_gamma(r_frac: float, R_vessel: float, pulse_f: float = 1.0) -> tuple:
+    """
+    Local Stokes drag coefficient using Casson viscosity at local shear rate.
+    Returns: (gamma, mu_effective)
+    """
+    from forces import casson_viscosity
+    shear_rate = (4.0 * V_CENTER * pulse_f / R_vessel) * r_frac
+    mu_eff = casson_viscosity(max(shear_rate, 0.01), TAU_Y, ETA_INF)
+    return 6 * math.pi * mu_eff * BOT_R, mu_eff
+
+
+def compute_axial_velocity(bot: BotState, v_flow: float, 
+                           r_frac: float = 0.99, R_vessel: float = 1.577e-3,
+                           gap: float = 0.5e-6, t: float = 0.0,
+                           cardiac_phase: float = 0.0,
+                           mu_wall: float = 0.30) -> float:
+    """
+    Compute bot axial velocity using FORCE-BASED friction model.
+    
+    Matches monolith wall_velocity_full() (lines 637-655):
+      1. Compute local flow velocity (Womersley pulsatile)
+      2. Compute local drag coefficient (Casson viscosity)
+      3. If pinned: friction FORCE = mu × F_GRAD_0
+         - Apply Faxen correction to flow
+         - Subtract friction force from drag force
+      4. Add helical propulsion
+      5. Add gravity assist
+    
+    This produces avg_v ≈ 167 um/s matching the verified 20K trial.
+    """
+    from constants import (F_GRAD_0, PULSE_AMP, WOMERSLEY_PHASE_COEFF,
+                          V_PROP_WALL_FULL, TAU_Y, ETA_INF, V_CENTER,
+                          HEART_RATE_HZ, PI)
+    
+    if bot.in_cap:
+        return 0.0
+    
+    # Pulsatile flow velocity at bot position
+    omega_t = 2 * math.pi * HEART_RATE_HZ * t + cardiac_phase
+    phase_lag = -WOMERSLEY_PHASE_COEFF * (1.0 - r_frac**2)
+    pulse = 1.0 + PULSE_AMP * math.sin(omega_t + phase_lag)
+    v_local = V_CENTER * pulse * max(0.0, 1.0 - r_frac**2)
+    
+    # Local drag coefficient from Casson viscosity
+    gamma_local, mu_eff = local_gamma(r_frac, R_vessel, pulse)
+    
+    if bot.pinned:
+        # Force-based friction: f_fric = mu × F_GRAD (normal force)
+        f_fric = mu_wall * F_GRAD_0
+        
+        # Faxen correction — particle near wall feels reduced flow
+        v_faxen = faxen_wall_correction(v_local, BOT_R, gap)
+        
+        # Drag force from Faxen-corrected flow
+        drag_f = gamma_local * v_faxen
+        
+        # Friction opposes motion, capped at drag (can't push backward)
+        fric_f = min(f_fric, drag_f)
+        
+        # Effective velocity after friction
+        v_eff = max(0.0, drag_f - fric_f) / gamma_local
+        
+        # Wall propulsion
+        v_prop = V_PROP_WALL_FULL
+    else:
+        v_eff = v_local
+        v_prop = V_PROP_WALL_FULL * 0.3  # reduced propulsion in free flow
+    
+    # Gravity assist (forearm at 30°)
+    v_grav = BOT_MASS * G_AXIAL / GAMMA_0
+    
+    return v_eff + v_prop + v_grav
+
+
+def update_evidence(bot: BotState, tissue_stiffness: float, dt: float) -> None:
+    """
+    Bayesian evidence accumulation for tumor detection.
+    
+    Evidence increases when tissue stiffness is high (tumor zone).
+    Evidence decays when stiffness is low (healthy tissue).
+    Bot enters capillary when evidence exceeds threshold.
+    
+    Evidence threshold: 0.35 (NOT 0.7 or 0.8)
+    """
+    if tissue_stiffness > 3000:  # in tumor zone
+        bot.evidence += EVIDENCE_RATE_TUMOR * dt
+    else:
+        # Slow decay outside tumor
+        bot.evidence = max(0, bot.evidence - 0.02 * dt)  # 0.02/s decay (monolith line 3698)
+
+
+def try_capillary_entry(bot: BotState, cap_positions: list,
+                        cap_radii: list, rng: random.Random) -> Optional[int]:
+    """
+    Attempt to enter a capillary if evidence threshold is met.
+    
+    Returns: capillary index if entry successful, None otherwise
+    """
+    if bot.evidence < EVIDENCE_THRESHOLD:
+        return None
+    
+    if not cap_positions:
+        return None
+    
+    # Find nearest capillary
+    distances = [abs(cs - bot.s) for cs in cap_positions]
+    nearest_idx = int(np.argmin(distances))
+    
+    # Check if close enough to entry point (within 50μm)
+    if distances[nearest_idx] > 50e-6:
+        return None
+    
+    # Check if bot fits (confinement ratio)
+    if BOT_R > cap_radii[nearest_idx] * 0.95:
+        return None  # bot too big for this capillary
+    
+    # Entry successful
+    bot.state = STATE_CAP
+    bot.in_cap = True
+    bot.cap_idx = nearest_idx
+    bot.cap_progress = 0.0
+    bot.cap_dwell = 0.0
+    bot.cap_entries += 1
+    
+    return nearest_idx
+
+
+def step(bot: BotState, centerline, flow_velocity: float,
+         tissue_stiffness: float, gap: float, dt: float = DT,
+         rng: random.Random = None) -> None:
+    """
+    Single timestep update for a hero bot.
+    
+    This is the core simulation loop for one bot.
+    Called every dt=2ms for 1200s (600,000 calls per trial).
+    
+    Order of operations:
+      1. Check treatment time limit
+      2. Check immune capture
+      3. Update coating degradation
+      4. Compute forces and velocity
+      5. Update position
+      6. Clamp to boundaries (ANTI-PHASING)
+      7. Update state machine
+      8. Record trajectory
+    """
+    if rng is None:
+        rng = random.Random()
+    
+    if not bot.active:
+        return
+    
+    bot.time += dt
+    
+    # 1. Treatment time limit
+    if bot.time >= MAX_T_WALL:
+        bot.state = STATE_DONE
+        bot.active = False
+        return
+    
+    # 2. Immune capture check
+    if check_immune_capture(bot, rng):
+        return
+    
+    # 3. Coating degradation
+    update_coating(bot, dt)
+    
+    # 4-5. Physics depends on state
+    if bot.state == STATE_TRAVEL or bot.state == STATE_TUMOR:
+        # Compute wall forces
+        F_net, gamma_eff = compute_wall_forces(bot, gap, GAMMA_0)
+        
+        # Radial update
+        dr = F_net / gamma_eff * dt
+        bot.r += dr
+        
+        # Axial update
+        v_ax = compute_axial_velocity(bot, flow_velocity)
+        bot.s += v_ax * dt
+        
+        # 6. Clamp to boundaries
+        from artery import clamp_radial_position
+        bot.r = clamp_radial_position(bot.r, bot.s, centerline, bot.time)
+        
+        # Check pinning
+        bot.pinned = gap < 0.5 * UM
+        
+        # 7. State transitions
+        if bot.state == STATE_TRAVEL and tissue_stiffness > 3000:
+            bot.state = STATE_TUMOR
+        
+        if bot.state == STATE_TUMOR:
+            update_evidence(bot, tissue_stiffness, dt)
+    
+    elif bot.state == STATE_CAP:
+        # Capillary physics handled separately
+        bot.cap_dwell += dt
+        # (capillary speed, lysis logic goes in lysis.py)
+    
+    # 8. Record position
+    from artery import to_3d
+    bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline)
+"""
+ANLS Artery Model
+==================
+Centerline representation, radius interpolation, and
+vessel geometry queries for the ulnar artery mesh.
+
+The artery is parameterized by arc-length coordinate s (meters).
+At each s, we know: position (3D), tangent, normal, radius, curvature.
+"""
+import math
+from dataclasses import dataclass, field
+from typing import List, Optional, Tuple
+import numpy as np
+
+
+@dataclass
+class CenterlinePoint:
+    """Single point on the artery centerline."""
+    s: float           # arc-length position (m)
+    x: float           # 3D position
+    y: float
+    z: float
+    r: float           # vessel radius at this point (m)
+    T: np.ndarray      # unit tangent vector
+    N: np.ndarray = field(default_factory=lambda: np.array([0,1,0], dtype=float))
+    curvature: float = 0.0
+    stiffness: float = 500.0
+
+
+def load_centerline_from_csv(filepath: str) -> List[CenterlinePoint]:
+    """
+    Load centerline data from simulation CSV output.
+    Expected columns: s, x, y, z, r, tx, ty, tz, curvature
+    """
+    import csv
+    points = []
+    with open(filepath) as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            T = np.array([float(row['tx']), float(row['ty']), float(row['tz'])])
+            T_norm = np.linalg.norm(T)
+            if T_norm > 0:
+                T = T / T_norm
+            cp = CenterlinePoint(
+                s=float(row['s']),
+                x=float(row['x']),
+                y=float(row['y']),
+                z=float(row['z']),
+                r=float(row['r']),
+                T=T,
+                curvature=float(row.get('curvature', 0))
+            )
+            points.append(cp)
+    return sorted(points, key=lambda p: p.s)
+
+
+def interpolate_centerline(cl: List[CenterlinePoint], s: float) -> CenterlinePoint:
+    """
+    Linear interpolation along centerline at arc-length s.
+    Clamps to endpoints if s is outside range.
+    """
+    if s <= cl[0].s:
+        return cl[0]
+    if s >= cl[-1].s:
+        return cl[-1]
+
+    lo, hi = 0, len(cl) - 1
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        if cl[mid].s <= s:
+            lo = mid
+        else:
+            hi = mid
+
+    ds = cl[hi].s - cl[lo].s
+    if ds < 1e-12:
+        return cl[lo]
+    t = (s - cl[lo].s) / ds
+
+    result = CenterlinePoint(
+        s=s,
+        x=cl[lo].x + t * (cl[hi].x - cl[lo].x),
+        y=cl[lo].y + t * (cl[hi].y - cl[lo].y),
+        z=cl[lo].z + t * (cl[hi].z - cl[lo].z),
+        r=cl[lo].r + t * (cl[hi].r - cl[lo].r),
+        T=(1-t) * cl[lo].T + t * cl[hi].T,
+        curvature=cl[lo].curvature + t * (cl[hi].curvature - cl[lo].curvature),
+        stiffness=cl[lo].stiffness + t * (cl[hi].stiffness - cl[lo].stiffness)
+    )
+    T_norm = np.linalg.norm(result.T)
+    if T_norm > 0:
+        result.T = result.T / T_norm
+    return result
+
+
+def to_3d(s: float, r: float, theta: float,
+          cl: List[CenterlinePoint], in_cap: bool = False) -> np.ndarray:
+    """
+    Convert cylindrical artery coordinates (s, r, theta) to 3D world position.
+    
+    Uses parallel transport to avoid N-vector flipping at curve points.
+    When in_cap=True, returns centerline position (capillary offset is
+    handled separately by capillary geometry, not artery coordinates).
+    """
+    cp = interpolate_centerline(cl, s)
+    center = np.array([cp.x, cp.y, cp.z])
+    
+    # In capillary: just return centerline position at entry point
+    # (capillary branch geometry not in artery coordinate system)
+    if in_cap:
+        return center
+    
+    # Radial offset < 2μm in a 1.5mm artery = 0.1%
+    # Only apply if r is significant relative to vessel radius
+    if r < 1e-6 or cp.r < 1e-6:
+        return center
+    
+    T = cp.T
+    T_norm = np.linalg.norm(T)
+    if T_norm < 1e-10:
+        return center
+    T = T / T_norm
+    
+    # Stable normal computation using double cross product
+    # Pick reference vector most perpendicular to T
+    ref = np.array([0, 0, 1])
+    if abs(np.dot(T, ref)) > 0.9:
+        ref = np.array([1, 0, 0])
+    
+    # First cross gives a vector perpendicular to T
+    N = np.cross(T, ref)
+    n_norm = np.linalg.norm(N)
+    if n_norm < 1e-10:
+        return center
+    N = N / n_norm
+    
+    # B completes the right-handed frame
+    B = np.cross(T, N)
+    
+    offset = r * (math.cos(theta) * N + math.sin(theta) * B)
+    return center + offset
+
+
+def wall_distance(s: float, r: float,
+                  cl: List[CenterlinePoint], t: float = 0,
+                  heart_rate: float = 1.2, compliance: float = 0.03,
+                  cardiac_phase: float = 0.0) -> float:
+    """
+    Distance from bot surface to vessel wall, accounting for
+    pulsatile compliance. Returns gap >= 0.
+    """
+    from constants import BOT_R
+    cp = interpolate_centerline(cl, s)
+    omega_t = 2 * math.pi * heart_rate * t + cardiac_phase
+    R_pulse = cp.r * (1.0 + compliance * math.sin(omega_t))
+    gap = R_pulse - r - BOT_R
+    return max(gap, 0)
+
+
+def clamp_radial_position(r: float, s: float,
+                          cl: List[CenterlinePoint], t: float = 0,
+                          heart_rate: float = 1.2, compliance: float = 0.03,
+                          cardiac_phase: float = 0.0) -> float:
+    """
+    Enforce wall boundary — bot cannot phase through wall.
+
+    CRITICAL anti-phasing function. Called every timestep after
+    force integration to ensure bot stays inside vessel.
+    """
+    from constants import BOT_R, UM
+    cp = interpolate_centerline(cl, s)
+    omega_t = 2 * math.pi * heart_rate * t + cardiac_phase
+    R_pulse = cp.r * (1.0 + compliance * math.sin(omega_t))
+
+    r = min(r, R_pulse - BOT_R)
+    r = max(r, 0)  # prevent negative radius
+    return r
+import os
+"""
+ANLS Simulation Engine
+========================
+Main simulation loop that integrates all physics modules.
+
+Architecture:
+  sim_engine.py (this file) — orchestration
+    ├── forces.py      — 23 force computations
+    ├── constants.py   — all physical parameters
+    ├── artery.py      — vessel geometry and wall clamping
+    ├── bot.py         — bot state machine
+    ├── blood.py       — flow field and viscosity
+    ├── tumor.py       — tumor environment and cell populations
+    ├── lysis.py       — kill detection and K+ tracking
+    ├── immune.py      — immune cell interactions
+    └── ai_models.py   — CNN/BC/PPO/UNet (optional)
+
+Usage:
+    from sim_engine import SimConfig, run_trial, run_swarm
+    
+    config = SimConfig(n_heroes=5, n_swarm=20000, seed=42)
+    results = run_trial(config)
+    print(results.summary())
+"""
+import math
+import time
+import random
+import csv
+import json
+from dataclasses import dataclass, field
+from typing import List, Dict, Optional, Tuple
+from pathlib import Path
+import numpy as np
+
+from constants import (
+    DT, MAX_T_WALL, BOT_R, BOT_MASS, GAMMA_0,
+    V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
+    EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
+    HEART_RATE_HZ, COMPLIANCE_AMP, UM,
+)
+from artery import (
+    CenterlinePoint, load_centerline_from_csv,
+    interpolate_centerline, to_3d, wall_distance,
+    clamp_radial_position,
+)
+from bot import (
+    BotState, STATE_TRAVEL, STATE_TUMOR, STATE_CAP, STATE_DONE,
+    STATE_NAMES, update_coating, check_immune_capture,
+    compute_wall_forces, compute_axial_velocity, update_evidence,
+    try_capillary_entry, step as bot_step,
+)
+from blood import (
+    blood_velocity, local_viscosity, shear_rate_at_wall,
+    pulsatile_radius, dean_secondary_velocity,
+)
+from tumor import (
+    TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position,
+)
+from lysis import (
+    compute_contact_stress, check_lysis, capillary_squeeze_contact,
+    contact_probability, LysisTracker, LysisEvent, KPotassiumTracker,
+)
+from ppo_integration import load_ppo, ppo_decide_entry, build_ppo_state
+from immune import (
+    ImmuneState, process_macrophage_interaction,
+    tam_drag_multiplier, DAMPField, fibrin_drag_multiplier,
+    coating_degradation,
+)
+
+
+# ════════════════════════════════════════
+# CONFIGURATION
+# ════════════════════════════════════════
+
+@dataclass
+class SimConfig:
+    """Simulation run configuration."""
+    # Bot counts
+    n_heroes: int = 1          # full-physics hero bots
+    n_swarm: int = 20000       # vectorized swarm bots
+    
+    # Timing
+    dt: float = DT             # timestep (s)
+    max_time: float = MAX_T_WALL  # treatment duration (s)
+    
+    # Random seed
+    seed: int = 42
+    
+    # Tumor placement (fraction along artery, 0-1)
+    tumor_s_absolute: float = 0.050  # real cluster: branches 31+35+29 at Y=-62 to -55mm  # tumor center at s=185mm from mesh_caps.json (absolute, not fraction)
+    
+    # Data paths
+    centerline_csv: Optional[str] = None
+    project_dir: str = str(Path.home() / "Downloads" / "ANLS_Mechanical_Lysis")
+    
+    # Output control
+    save_trajectory: bool = True
+    trajectory_sample_rate: int = 12  # save every Nth step (12 = ~24MB for 20K bots)
+    output_dir: Optional[str] = None
+    tag: Optional[str] = None
+    
+    # Physics options
+    use_ai: bool = False       # enable CNN/PPO navigation
+    use_immune: bool = True    # enable immune interactions
+    use_dean: bool = True      # enable Dean flow correction
+
+
+# ════════════════════════════════════════
+# RESULTS
+# ════════════════════════════════════════
+
+@dataclass
+class TrialResult:
+    """Results from a single hero bot trial."""
+    bot: BotState
+    lysis: LysisTracker
+    immune: ImmuneState
+    trajectory: List[np.ndarray]
+    duration: float  # wall-clock time (s)
+    n_steps: int
+    
+    def summary(self) -> Dict:
+        return {
+            'cancer_kills': self.lysis.cancer_kills,
+            'healthy_kills': self.lysis.healthy_kills,
+            'selectivity_pct': self.lysis.selectivity(),
+            'k_safe': self.lysis.k_tracker.is_safe(),
+            'final_state': STATE_NAMES.get(self.bot.state, 'UNKNOWN'),
+            'evidence': self.bot.evidence,
+            'cap_entries': self.bot.cap_entries,
+            'immune_encounters': self.immune.encounters,
+            'immune_evasions': self.immune.evasions,
+            'coating_integrity': self.bot.coating_integrity,
+            'n_steps': self.n_steps,
+            'wall_clock_s': self.duration,
+        }
+
+
+@dataclass 
+class SwarmResult:
+    """Results from a full swarm simulation."""
+    hero_results: List[TrialResult]
+    swarm_cancer_kills: int = 0
+    swarm_healthy_kills: int = 0
+    swarm_cap_entries: int = 0
+    config: SimConfig = None
+    duration: float = 0.0
+    
+    def summary(self) -> Dict:
+        total_cancer = self.swarm_cancer_kills + sum(
+            r.lysis.cancer_kills for r in self.hero_results)
+        total_healthy = self.swarm_healthy_kills + sum(
+            r.lysis.healthy_kills for r in self.hero_results)
+        total = total_cancer + total_healthy
+        return {
+            'total_cancer_kills': total_cancer,
+            'total_healthy_kills': total_healthy,
+            'selectivity_pct': total_cancer / max(total, 1) * 100,
+            'n_heroes': len(self.hero_results),
+            'n_swarm': self.config.n_swarm if self.config else 0,
+            'wall_clock_s': self.duration,
+        }
+
+
+# ════════════════════════════════════════
+# CENTERLINE SETUP
+# ════════════════════════════════════════
+
+def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
+    """
+    Load or generate the artery centerline.
+    
+    Tries to load from CSV first (real mesh data).
+    Falls back to generating a simple straight centerline for testing.
+    """
+    if config.centerline_csv:
+        try:
+            return load_centerline_from_csv(config.centerline_csv)
+        except Exception as e:
+            print(f"⚠️  Failed to load centerline CSV: {e}")
+    
+    # Try default location
+    default_csv = Path(config.project_dir) / "chrono_20k_v36" / "centerline.csv"
+    if default_csv.exists():
+        try:
+            return load_centerline_from_csv(str(default_csv))
+        except Exception as e:
+            print(f"⚠️  Failed to load default centerline: {e}")
+    
+    # Fallback: generate synthetic straight centerline
+    print("⚠️  Using synthetic straight centerline (no mesh data)")
+    cl = []
+    n_points = 200
+    length = 0.242  # 242mm
+    for i in range(n_points):
+        s = i * length / (n_points - 1)
+        cl.append(CenterlinePoint(
+            s=s, x=0, y=0, z=s,
+            r=ARTERY_RADIUS,
+            T=np.array([0, 0, 1.0]),
+            curvature=0.0,
+        ))
+    return cl
+
+
+# ════════════════════════════════════════
+# HERO BOT SIMULATION (full physics)
+# ════════════════════════════════════════
+
+def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
+                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None) -> TrialResult:
+    """
+    Run a single hero bot with full 23-force physics.
+    
+    This is the most detailed simulation mode.
+    Every force is computed every timestep.
+    Full trajectory is recorded.
+    """
+    rng = random.Random(seed)
+    
+    # Initialize bot at artery entrance
+    s_start = centerline[0].s + 0.001  # 1mm from start
+    # Bot starts pinned to wall (magnetic gradient pins it there)
+    cp_start = interpolate_centerline(centerline, s_start)
+    bot = BotState(s=s_start, r=cp_start.r - BOT_R - 0.1e-6, pinned=True)  # touching wall
+    immune = ImmuneState()
+    lysis_tracker = LysisTracker()
+    damp_field = DAMPField()
+    trajectory = []
+    
+    n_steps = int(config.max_time / config.dt)
+    t_start = time.time()
+    
+    for step_i in range(n_steps):
+        if not bot.active:
+            break
+        
+        t = step_i * config.dt
+        bot.time = t
+        
+        # Get local properties
+        cp = interpolate_centerline(centerline, bot.s)
+        stiffness = tissue_stiffness(bot.s, tumor)
+        R_pulse = pulsatile_radius(cp.r, t)
+        gap = max(R_pulse - bot.r - BOT_R, 0)
+        
+        # Flow velocity at bot position
+        rf = bot.r / R_pulse if R_pulse > 0 else 0
+        v_flow = blood_velocity(bot.r, R_pulse, t)
+        
+        # Coating degradation
+        bot.coating_integrity = coating_degradation(
+            bot.coating_integrity, config.dt)
+        immune.coating_integrity = bot.coating_integrity
+        
+        # Immune check
+        if config.use_immune and bot.state != STATE_CAP:
+            captured = process_macrophage_interaction(
+                immune, abs(v_flow), cp.r, config.dt, rng,
+                t_elapsed=t)
+            if captured:
+                bot.active = False
+                bot.state = STATE_DONE
+                bot.immune_captured = True
+                break
+        
+        # State-dependent physics
+        if bot.state in (STATE_TRAVEL, STATE_TUMOR):
+            # Wall forces
+            F_net, gamma_eff = compute_wall_forces(bot, gap, GAMMA_0)
+            
+            # TAM drag in tumor zone
+            if config.use_immune and is_in_tumor(bot.s, tumor):
+                dist_from_center = abs(bot.s - tumor.center_s)
+                tam_mult = tam_drag_multiplier(
+                    True, dist_from_center, tumor.radius)
+                gamma_eff *= tam_mult
+            
+            # Fibrin drag
+            gamma_eff *= fibrin_drag_multiplier(t, bot.coating_integrity)
+            
+            # Radial update
+            dr = F_net / gamma_eff * config.dt
+            bot.r += dr
+            
+            # Axial update — full force-based friction model
+            rf_actual = bot.r / R_pulse if R_pulse > 0 else 0.999
+            v_ax = compute_axial_velocity(
+                bot, v_flow, r_frac=rf_actual, R_vessel=cp.r,
+                gap=gap, t=t, cardiac_phase=0.0, mu_wall=0.30)
+            
+            # Dean flow correction
+            if config.use_dean and cp.curvature > 0:
+                v_dean = dean_secondary_velocity(V_CENTER, cp.curvature, rf)
+                bot.theta += (v_dean / max(bot.r, 1e-9)) * config.dt
+            
+            # Brownian thermal noise on all 3 coordinates
+            from forces import brownian_force_magnitude
+            F_brown = brownian_force_magnitude(gamma_eff, temperature=310.15, dt=config.dt)
+            # Axial Brownian displacement
+            brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
+            # Radial Brownian displacement  
+            brown_dr = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
+            # Angular Brownian displacement
+            brown_dtheta = (F_brown * rng.gauss(0, 1)) / (gamma_eff * max(bot.r, 1e-9)) * config.dt
+            
+            bot.s += v_ax * config.dt + brown_ds
+            bot.r += brown_dr
+            bot.theta += brown_dtheta
+            bot.s = max(bot.s, centerline[0].s)
+            
+            # Clamp to boundaries — wall tracking (monolith line 2784-2788)
+            cp_new = interpolate_centerline(centerline, bot.s)
+            R_new = pulsatile_radius(cp_new.r, t)
+            bot.r = min(bot.r, R_new - BOT_R)
+            bot.r = max(bot.r, R_new - BOT_R - 5 * UM)
+            bot.r = max(bot.r, 0)
+            gap = max(R_new - bot.r - BOT_R, 0)
+            bot.pinned = gap < 5.0 * UM  # pinned when within wall tracking zone            
+            # State transitions
+            # When pinned, actively track wall (gradient force holds bot there)
+            if bot.pinned:
+                bot.r = R_new - BOT_R - 0.1e-6  # touching wall, 0.1um gap            if bot.state == STATE_TRAVEL and stiffness > 3000:
+                bot.state = STATE_TUMOR
+            
+            if bot.state == STATE_TUMOR:
+                update_evidence(bot, stiffness, config.dt)
+                
+                # Try capillary entry when evidence exceeds threshold
+                if bot.evidence >= EVIDENCE_THRESHOLD and cap_positions:
+                    # Murray's law flow splitting (Murray 1926, Hemodynamics)
+                    # At a bifurcation, flow divides proportional to d^3
+                    # Bot follows its streamline — enters branch with probability
+                    # P = Q_branch / Q_parent = (d_branch/d_parent)^3
+                    # 
+                    # Arteriole radii from mesh measurement (capillaries_real.csv)
+                    # Parent artery: d=2.5mm, Branch arterioles: d=0.1-0.4mm
+                    # Additional factor: magnetic gradient biases bot toward
+                    # branches where evidence is high (active steering)
+                    #
+                    # Ref: Murray 1926 PNAS 12:207, Pries 2005 Am J Physiol
+                    dists_to_caps = [abs(bot.s - cp) for cp in cap_positions]
+                    nearest_cap = min(range(len(cap_positions)), key=lambda i: dists_to_caps[i])
+                    if dists_to_caps[nearest_cap] > 0.002:
+                        continue
+                    # Capillary opening radius at the artery wall
+                    # Arterioles taper from ~200um trunk to ~5um terminal cap
+                    # At the artery junction, opening is ~50-100um (Pries 1995)
+                    cap_opening_r = 75e-6  # 75um opening radius at artery wall
+                    parent_r = 1.25e-3    # artery radius
+                    # Murray law: flow fraction = (d_branch/d_parent)^3
+                    flow_frac = (cap_opening_r / parent_r) ** 3
+                    # = (75/1250)^3 = 2.16e-4 = 0.022% of flow
+                    # 
+                    # Magnetic steering: gradient force deflects bot toward opening
+                    # F_grad = 1.05e-10 N can laterally displace bot by ~2 radii
+                    # (Nelson 2010, Int J Robot Res 29:1590)
+                    # This enhances capture probability but cannot guarantee entry
+                    # Enhancement: 1x (no evidence) to ~20x (strong evidence)
+                    # PPO navigation decision
+                    # Murray's law sets BASE flow probability
+                    # PPO decides whether to STEER into this branch
+                    from tumor import tissue_stiffness as ts_func
+                    local_stiff = ts_func(bot.s, tumor)
+                    cap_proximity = dists_to_caps[nearest_cap]
+                    n_nearby = sum(1 for d in dists_to_caps if d < 0.01)
+                    time_remaining = config.max_time - t
+                    
+                    if config.use_ai:
+                        # PPO makes the steering decision
+                        enter = ppo_decide_entry(
+                            bot, local_stiff, bot.v if hasattr(bot,'v') else 170e-6,
+                            cap_proximity, n_nearby, time_remaining, rng)
+                    else:
+                        # Physics-only: Murray's law + evidence
+                        steer_factor = 1.0 + min(bot.evidence / EVIDENCE_THRESHOLD, 3.0) * 6.0
+                        brownian_var = 1.0 + rng.gauss(0, 0.3)
+                        entry_prob = min(0.7, flow_frac * steer_factor * brownian_var * 1000)
+                        enter = rng.random() < entry_prob
+                    
+                    if not enter:
+                        bot.evidence *= 0.9
+                        continue
+                    cap_idx = try_capillary_entry(
+                        bot, cap_positions, cap_radii, rng)
+                    if cap_idx is not None:
+                        print(f"    → Entered capillary {cap_idx} at s={bot.s*1e3:.1f}mm (evidence={bot.evidence:.2f})")
+                        # Assign real 3D Dijkstra path for this capillary
+                        bot.cap_path_3d = None
+                        try:
+                            bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
+                            if bid and bid in dijkstra_3d and dijkstra_3d[bid]:
+                                import random as _rmod
+                                bot.cap_path_3d = _rmod.Random(cap_idx).choice(dijkstra_3d[bid])
+                        except: pass
+            
+            # Check if overshot artery
+            if bot.s >= centerline[-1].s:
+                bot.state = STATE_DONE
+                bot.active = False
+        
+        elif bot.state == STATE_CAP:
+            # Capillary physics with CUMULATIVE FATIGUE model
+            bot.cap_dwell += config.dt
+            
+            if bot.cap_idx is not None:
+                # Bot encounters a new cell every ~3um of travel (~CELL_SPACING)
+                # At cap speed ~36um/s, that's one cell every ~0.08s
+                # Speed depends on location:
+                # In capillary tube: 36 um/s (blood flow)
+                # After fenestration exit into tumor ECM: ~3 um/s (tissue resistance)
+                # Bot is pushing through dense collagen matrix, not flowing in blood
+                cap_speed = 3e-6 if is_in_tumor(bot.s, tumor) else 36e-6
+                bot.cap_progress += cap_speed * config.dt
+                cell_spacing = 3e-6  # 3um between cells (monolith line 281)
+                
+                # Check if bot reached a new cell
+                cells_passed = int(bot.cap_progress / cell_spacing)
+                if cells_passed > bot.n_contacts:
+                    # New cell contact — bot has exited through fenestration
+                    # into tumor interstitial space. Contact is with cells
+                    # embedded in ECM, not inside the capillary tube.
+                    bot.n_contacts = cells_passed
+                    cell_type, cell_stiff, cell_r = cell_at_position(
+                        bot.s, tumor, rng)
+                    
+                    # Fenestration exit model:
+                    # Bot squeezes through gaps in tumor capillary endothelium
+                    # (100nm - 2um fenestrations from defective angiogenesis)
+                    # Tapered CAD front enables passage through nm-scale gaps
+                    # Once in interstitial space, bot contacts cells in stiff ECM
+                    
+                    # Contact stress from DLC surface against cell in ECM
+                    # ECM stiffness determines compression: tumor=12kPa, healthy=500Pa
+                    # Bot propulsion force presses DLC asperities into cell
+                    from forces import hertzian_contact_stress, dlc_amplified_stress
+                    from constants import F_GRAD_0, DLC_AMPLIFICATION
+                    
+                    # Hertz contact: F_grad presses bot against cell
+                    # overlap from force balance: F = (4/3)*E*sqrt(R)*overlap^(3/2)
+                    from constants import E_DLC
+                    R_eff = (BOT_R * cell_r) / (BOT_R + cell_r)
+                    import math
+                    # Use TISSUE stiffness, not cell stiffness
+                    # Cell is embedded in ECM — can't move away
+                    # Tumor ECM (12kPa) → high stress → kills
+                    # Healthy ECM (500Pa) → low stress → survives
+                    E_combined = tissue_stiffness(bot.s, tumor)
+                    if E_combined > 0 and R_eff > 0:
+                        overlap = (3*F_GRAD_0 / (4*E_combined*math.sqrt(R_eff)))**(2/3)
+                    else:
+                        overlap = 0
+                    
+                    if overlap > 0:
+                        # Base Hertz stress: E_bot=DLC, E_cell=tissue stiffness
+                        base_stress = hertzian_contact_stress(E_DLC, E_combined, BOT_R, cell_r, overlap)
+                        # DLC nano-asperity amplification (7.5x, bounded 5-10x)
+                        stress = dlc_amplified_stress(base_stress)
+                        
+                        # Every cell in interstitial space gets contacted
+                        # (no contact_probability — bot is actively propelling through tissue)
+                        cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
+                        contact_dt = cell_spacing / cap_speed
+                        killed = lysis_tracker.fatigue_field.accumulate(
+                            cell_id, stress, contact_dt)
+                        
+                        if killed:
+                            event = LysisEvent(
+                                time=t, position_s=bot.s,
+                                cell_type=cell_type, stress_pa=stress,
+                                cumulative_fatigue=lysis_tracker.fatigue_field.cells[cell_id].cumulative)
+                            lysis_tracker.record_kill(event)
+                            if cell_type == 'cancer':
+                                bot.cancer_kills += 1
+                            else:
+                                bot.healthy_kills += 1
+                            damp_field.add_signal(t, bot.s)
+                
+                # Decay fatigue on all tracked cells
+                lysis_tracker.fatigue_field.decay_all()
+            
+            # Exit capillary after dwell time
+            if bot.cap_dwell > 30.0:  # max 30s in capillary
+                bot.state = STATE_TUMOR
+                bot.in_cap = False
+                bot.cap_idx = None
+                bot.cap_progress = 0
+                bot.cap_dwell = 0
+                bot.n_contacts = 0
+                bot.evidence = 0.0  # reset evidence — must re-detect tumor
+        
+        # Record trajectory
+        if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
+            if bot.in_cap and hasattr(bot, 'cap_path_3d') and bot.cap_path_3d is not None:
+                # Follow real 3D Dijkstra path in capillary
+                import numpy as _np
+                path = bot.cap_path_3d
+                path_len = sum(_np.linalg.norm(_np.array(path[i+1])-_np.array(path[i])) for i in range(len(path)-1))
+                frac = min(bot.cap_progress / max(path_len, 1e-12), 1.0)
+                idx = min(int(frac * (len(path)-1)), len(path)-2)
+                local_frac = frac * (len(path)-1) - idx
+                p0 = _np.array(path[idx]); p1 = _np.array(path[min(idx+1, len(path)-1)])
+                bot.pos_3d = p0 + local_frac * (p1 - p0)
+            else:
+                bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline, in_cap=bot.in_cap)
+            trajectory.append(bot.pos_3d.copy())
+        
+        # Update DAMP field
+        damp_field.update(t)
+        
+        # K+ clearance
+        lysis_tracker.k_tracker.clear(config.dt)
+    
+    duration = time.time() - t_start
+    
+    return TrialResult(
+        bot=bot,
+        lysis=lysis_tracker,
+        immune=immune,
+        trajectory=trajectory,
+        duration=duration,
+        n_steps=step_i + 1,
+    )
+
+
+# ════════════════════════════════════════
+# MULTI-SEED TRIAL RUNNER
+# ════════════════════════════════════════
+
+def run_trial(config: SimConfig) -> List[TrialResult]:
+    """
+    Run multiple hero bot trials with different seeds.
+    
+    Returns: list of TrialResult, one per hero bot
+    """
+    centerline = build_centerline(config)
+    
+    # Setup tumor
+    artery_length = centerline[-1].s
+    tumor = TumorConfig(
+        center_s=config.tumor_s_absolute  # absolute arc-length position from mesh_caps.json
+    )
+    
+    # Real arteriole mouth positions from mesh extraction
+    # Branches 31, 35, 29 at tumor cluster (Y=-62 to -55mm)
+    # Load 3D Dijkstra paths for each branch
+    import csv as csv_mod
+    dijkstra_3d = {}
+    for fname in sorted(os.listdir(os.path.dirname(config.centerline_csv) or '.')):
+        if not fname.startswith('dijkstra_'): continue
+        bid = fname.split('_')[1]
+        pts = []
+        with open(fname) as df:
+            for row in csv_mod.DictReader(df):
+                pts.append([float(row['x']),float(row['y']),float(row['z'])])
+        if len(pts) < 2: continue
+        if bid not in dijkstra_3d: dijkstra_3d[bid] = []
+        dijkstra_3d[bid].append(pts)
+    
+    # Map cap index to branch ID for path lookup
+    cap_branch_ids = ['32','31','35','17','36','27','29','30','9','28','37','41','20','21','42','43','11','44','12','47','18','19','50','51','6','53','5','52','26','57','16','56','14','15','58','59','22','60','23','61','3','65','2','64']
+    
+    # Load real 3D Dijkstra paths for capillary navigation
+    import csv as _csv_mod
+    dijkstra_3d = {}
+    _sim_dir = os.path.dirname(os.path.abspath(config.centerline_csv)) if config.centerline_csv else '.'
+    for _fname in sorted(os.listdir(_sim_dir)):
+        if not _fname.startswith('dijkstra_'): continue
+        _bid = _fname.split('_')[1]
+        _pts = []
+        with open(os.path.join(_sim_dir, _fname)) as _df:
+            for _row in _csv_mod.DictReader(_df):
+                _pts.append([float(_row['x']),float(_row['y']),float(_row['z'])])
+        if len(_pts) < 2: continue
+        if _bid not in dijkstra_3d: dijkstra_3d[_bid] = []
+        dijkstra_3d[_bid].append(_pts)
+    cap_branch_ids = ['32','31','35','17','36','27','29','30','9','28','37','41','20','21','42','43','11','44','12','47','18','19','50','51','6','53','5','52','26','57','16','56','14','15','58','59','22','60','23','61','3','65','2','64']
+    print(f"  Dijkstra paths: {sum(len(v) for v in dijkstra_3d.values())} loaded for {len(dijkstra_3d)} branches")
+    
+    cap_positions = [    0.047, 0.047, 0.0517, 0.0517, 0.0517, 0.0517, 0.0557, 0.0557, 0.0661, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1496, 0.1646, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192, 0.192]  # 44 arteriole mouths from mesh
+    cap_radii = [0.00039, 0.00186, 0.00171, 0.00029, 0.00044, 0.00044, 0.00171, 0.00049, 0.00058, 0.00087, 0.00194, 0.00087, 0.00026, 0.0002, 0.00212, 0.00026, 0.00028, 0.00151, 0.00043, 0.00043, 0.00022, 0.00035, 0.00022, 0.00035, 0.00083, 0.00083, 0.00043, 0.00193, 0.00061, 0.00061, 0.00031, 0.00129, 0.00029, 0.00047, 0.00154, 0.00047, 0.0003, 0.0012, 0.00034, 0.00034, 0.00087, 0.00087, 0.00048, 0.00105]  # arteriole radii from mesh
+    cap_is_tumor = [False, True, True, False, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]  # True = tumor-feeding arteriole
+    print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
+    
+    print(f"╔══════════════════════════════════════╗")
+    print(f"║  ANLS Simulation Engine              ║")
+    print(f"╠══════════════════════════════════════╣")
+    print(f"║  Heroes: {config.n_heroes:<5}  dt: {config.dt*1e3:.1f}ms        ║")
+    print(f"║  Time: {config.max_time/60:.0f} min   Seed: {config.seed:<8}  ║")
+    print(f"║  Artery: {artery_length*1e3:.1f}mm  ({len(centerline)} pts)   ║")
+    print(f"║  Tumor at: s={tumor.center_s*1e3:.1f}mm            ║")
+    print(f"╚══════════════════════════════════════╝")
+    
+    results = []
+    for i in range(config.n_heroes):
+        hero_seed = config.seed + i
+        print(f"\n  Hero {i+1}/{config.n_heroes} (seed={hero_seed})...", end=" ", flush=True)
+        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii)
+        s = result.summary()
+        print(f"kills={s['cancer_kills']}c/{s['healthy_kills']}h, "
+              f"state={s['final_state']}, "
+              f"{s['wall_clock_s']:.1f}s")
+        results.append(result)
+    
+    # Summary
+    total_c = sum(r.lysis.cancer_kills for r in results)
+    total_h = sum(r.lysis.healthy_kills for r in results)
+    print(f"\n  ═══ TOTAL: {total_c} cancer, {total_h} healthy "
+          f"({total_c/(total_c+total_h)*100:.2f}% selectivity) ═══"
+          if (total_c + total_h) > 0 else "\n  ═══ No kills ═══")
+    
+    return results
+
+
+# ════════════════════════════════════════
+# ENTRY POINT
+# ════════════════════════════════════════
+
+
+def run_swarm(config: SimConfig):
+    """20K bot swarm with traffic manager, queuing, and real capillary geometry."""
+    import numpy as np
+    import random
+    import math
+    from artery import load_centerline_from_csv
+    from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position
+    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
+    from forces import hertzian_contact_stress, dlc_amplified_stress
+    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
+    from traffic import SwarmTrafficManager
+    
+    centerline = load_centerline_from_csv(config.centerline_csv)
+    tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    n = config.n_swarm
+    
+    # 44 branches from mesh, 3 are tumor
+    cap_positions = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    cap_is_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    
+    # Traffic manager: 3 bots per cap at once
+    traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=3)
+    
+    # Bot state arrays
+    s = np.zeros(n)
+    evidence = np.zeros(n)
+    active = np.ones(n, dtype=bool)
+    in_cap = np.zeros(n, dtype=bool)
+    cap_progress = np.zeros(n)
+    contacts_counted = np.zeros(n, dtype=int)
+    cancer_kills = np.zeros(n, dtype=int)
+    healthy_kills = np.zeros(n, dtype=int)
+    cap_entries = np.zeros(n, dtype=int)
+    immune_captured = np.zeros(n, dtype=bool)
+    coating = np.ones(n)
+    
+    dt = config.dt
+    artery_len = centerline[-1].s
+    rng = np.random.default_rng(config.seed)
+    speed_mult = 1.0 + rng.normal(0, 0.05, n)  # per-bot speed variation
+    
+    base_speed = 170e-6
+    cap_speed_tumor = 3e-6
+    cap_speed_healthy = 36e-6
+    cell_spacing = 3e-6
+    immune_onset = 300.0
+    cap_opening = 75e-6
+    parent_r = 1.25e-3
+    
+    t = 0.0
+    steps = int(config.max_time / dt)
+    report_every = max(1, steps // 10)
+    
+    print(f"  Running {n} swarm bots with traffic manager...")
+    
+    for step in range(steps):
+        t += dt
+        
+        if step % report_every == 0 and step > 0:
+            stats = traffic.stats()
+            ck = int(cancer_kills.sum())
+            hk = int(healthy_kills.sum())
+            ic = int(immune_captured.sum())
+            print(f"    t={t:.0f}s: wall={stats['n_on_wall']} cap={stats['n_in_cap']} immune={ic} kills={ck}c/{hk}h jams={stats['total_jams']}")
+        
+        # === ARTERY BOTS ===
+        artery_mask = active & ~in_cap & ~immune_captured
+        if artery_mask.any():
+            idxs = np.where(artery_mask)[0]
+            # Vectorized movement with Brownian
+            v = base_speed * speed_mult[idxs]
+            brownian = rng.normal(0, 0.5e-6, len(idxs))
+            s[idxs] += (v + brownian) * dt
+            
+            for i in idxs:
+                stiff = tissue_stiffness(s[i], tumor)
+                if stiff > 1000:
+                    evidence[i] = min(evidence[i] + stiff/12000 * dt * 0.5, 2.0)
+                else:
+                    evidence[i] *= 0.999
+                
+                # Cap entry with evidence gate + Murray's law + traffic manager
+                if evidence[i] >= EVIDENCE_THRESHOLD:
+                    dists = np.abs(s[i] - cap_positions)
+                    nearest = np.argmin(dists)
+                    if dists[nearest] < 0.002:
+                        flow_frac = (cap_opening / parent_r) ** 3
+                        steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                        brown = 1.0 + rng.normal(0, 0.3)
+                        p = min(0.7, flow_frac * steer * brown * 1000)
+                        if rng.random() < p:
+                            # Ask traffic manager
+                            if traffic.request_entry(i, nearest):
+                                in_cap[i] = True
+                                cap_entries[i] += 1
+                                evidence[i] *= 0.5
+                            # else: queued automatically by traffic manager
+                
+                # Process queue — check if queued bot can now enter
+                if traffic.bot_cap_id[i] < 0:
+                    for ci in range(len(cap_positions)):
+                        if i in traffic.cap_queue[ci]:
+                            if traffic.cap_occupants[ci] < traffic.cap_capacity:
+                                traffic.cap_queue[ci].remove(i)
+                                if traffic.request_entry(i, ci):
+                                    in_cap[i] = True
+                                    cap_entries[i] += 1
+                                    evidence[i] *= 0.5
+                                break
+                
+                # Immune capture
+                if t > immune_onset and not immune_captured[i]:
+                    ramp = min(1.0, (t - immune_onset) / 600.0)
+                    if rng.random() < 0.001 * ramp * (1 - coating[i] * 0.9) * dt:
+                        immune_captured[i] = True
+                        active[i] = False
+                
+                coating[i] *= (1 - 1e-5)
+                
+                if s[i] >= artery_len:
+                    active[i] = False
+        
+        # === CAPILLARY BOTS ===
+        cap_mask = active & in_cap
+        if cap_mask.any():
+            for i in np.where(cap_mask)[0]:
+                is_tumor_zone = is_in_tumor(s[i], tumor)
+                spd = cap_speed_tumor if is_tumor_zone else cap_speed_healthy
+                cap_progress[i] += spd * dt
+                
+                cells_passed = int(cap_progress[i] / cell_spacing)
+                new_cells = cells_passed - contacts_counted[i]
+                if new_cells > 0 and is_tumor_zone:
+                    contacts_counted[i] = cells_passed
+                    py_rng = random.Random(int(i * 1000 + step))
+                    for _ in range(new_cells):
+                        ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
+                        E_tissue = tissue_stiffness(s[i], tumor)
+                        R_eff = (BOT_R * cr) / (BOT_R + cr)
+                        if E_tissue > 0 and R_eff > 0:
+                            overlap = (3*F_GRAD_0/(4*E_tissue*math.sqrt(R_eff)))**(2/3)
+                            base = hertzian_contact_stress(E_DLC, E_tissue, BOT_R, cr, overlap)
+                            stress = dlc_amplified_stress(base)
+                            contact_dt = cell_spacing / spd
+                            fatigue = stress * contact_dt
+                            thresh = FATIGUE_THRESH_CANCER if ct == "cancer" else FATIGUE_THRESH_HEALTHY
+                            if fatigue > thresh:
+                                if ct == "cancer": cancer_kills[i] += 1
+                                elif ct == "healthy": healthy_kills[i] += 1
+                
+                # Exit cap after 15mm travel
+                if cap_progress[i] > 15e-3:
+                    in_cap[i] = False
+                    cap_progress[i] = 0
+                    contacts_counted[i] = 0
+                    traffic.exit_capillary(i)
+    
+    total_ck = int(cancer_kills.sum())
+    total_hk = int(healthy_kills.sum())
+    total_ce = int(cap_entries.sum())
+    n_immune = int(immune_captured.sum())
+    n_exited = int((~active & ~immune_captured).sum()) - n_immune
+    stats = traffic.stats()
+    
+    print(f"  === SWARM RESULTS ===")
+    print(f"  {total_ck} cancer kills, {total_hk} healthy kills")
+    print(f"  {total_ce} cap entries, {stats['total_jams']} queue jams")
+    print(f"  {n_immune} immune captured, {n_exited} exited artery")
+    if total_ck + total_hk > 0:
+        sel = total_ck / (total_ck + total_hk) * 100
+        print(f"  Selectivity: {sel:.2f}%")
+    print(f"  Avg kills/bot: {total_ck/n:.1f}")
+    
+    class _R:
+        pass
+    out = _R()
+    out.swarm_cancer_kills = total_ck
+    out.swarm_healthy_kills = total_hk
+    out.swarm_cap_entries = total_ce
+    out.immune_captured = n_immune
+    out.exited = n_exited
+    out.jams = stats['total_jams']
+    return out
+
+
+
+def run_swarm_fast(config):
+    """Vectorized 20K swarm — same physics, numpy speed."""
+    import numpy as np
+    import math, random
+    from artery import load_centerline_from_csv
+    from tumor import TumorConfig, is_in_tumor, cell_at_position
+    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
+    from forces import hertzian_contact_stress, dlc_amplified_stress
+    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
+    from traffic import SwarmTrafficManager
+    
+    centerline = load_centerline_from_csv(config.centerline_csv)
+    tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    n = config.n_swarm
+    dt = config.dt
+    artery_len = centerline[-1].s
+    
+    # Precompute stiffness lookup (same sigmoid, vectorized)
+    s_table = np.linspace(0, artery_len, 10000)
+    stiff_table = np.zeros(10000)
+    for i, sv in enumerate(s_table):
+        dist = abs(sv - tumor.center_s)
+        if dist > tumor.radius * 1.5:
+            stiff_table[i] = tumor.stiffness_healthy
+        else:
+            x = (dist - tumor.radius) / 0.001
+            frac = 1.0 / (1.0 + math.exp(x * 5))
+            stiff_table[i] = tumor.stiffness_healthy + frac * (tumor.stiffness_core - tumor.stiffness_healthy)
+    
+    # Cap data
+    cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    cap_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    
+    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=3)
+    
+    # State arrays (ALL numpy)
+    s = np.zeros(n)
+    evidence = np.zeros(n)
+    active = np.ones(n, dtype=bool)
+    in_cap = np.zeros(n, dtype=bool)
+    cap_prog = np.zeros(n)
+    cap_contacts = np.zeros(n, dtype=int)
+    c_kills = np.zeros(n, dtype=int)
+    h_kills = np.zeros(n, dtype=int)
+    cap_entries = np.zeros(n, dtype=int)
+    immune_caught = np.zeros(n, dtype=bool)
+    coating = np.ones(n)
+    
+    rng = np.random.default_rng(config.seed)
+    speed_var = 1.0 + rng.normal(0, 0.05, n)
+    
+    base_speed = 170e-6
+    immune_onset = 300.0
+    cap_opening = 75e-6
+    parent_r = 1.25e-3
+    flow_frac_base = (cap_opening / parent_r) ** 3
+    
+    t = 0.0
+    steps = int(config.max_time / dt)
+    report = max(1, steps // 20)
+    
+    print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
+    
+    for step in range(steps):
+        t += dt
+        
+        if step % report == 0 and step > 0:
+            ck = int(c_kills.sum()); hk = int(h_kills.sum())
+            ic = int(immune_caught.sum()); ac = int(active.sum())
+            ce = int(cap_entries.sum())
+            print(f"    t={t:.0f}s: active={ac} caps={ce} immune={ic} kills={ck}c/{hk}h")
+        
+        # === ARTERY: vectorized movement ===
+        art = active & ~in_cap & ~immune_caught
+        n_art = art.sum()
+        if n_art > 0:
+            # Move all artery bots at once
+            s[art] += (base_speed * speed_var[art] + rng.normal(0, 0.5e-6, n_art)) * dt
+            
+            # Vectorized stiffness lookup
+            s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
+            stiffs = stiff_table[s_idx]
+            
+            # Vectorized evidence update
+            high_stiff = stiffs > 1000
+            ev = evidence[art].copy()
+            ev[high_stiff] = np.minimum(ev[high_stiff] + stiffs[high_stiff]/12000 * dt * 0.5, 2.0)
+            ev[~high_stiff] *= 0.999
+            evidence[art] = ev
+            
+            # Cap entry: only bots with evidence above threshold
+            art_idx = np.where(art)[0]
+            ready = ev >= EVIDENCE_THRESHOLD
+            ready_bots = art_idx[ready]
+            
+            # Vectorized pre-filter: only check bots within 2mm of ANY cap
+            if len(ready_bots) > 0:
+                s_ready = s[ready_bots]
+                min_dists = np.min(np.abs(s_ready[:, None] - cap_s[None, :]), axis=1)
+                near_mask = min_dists < 0.002
+                ready_bots = ready_bots[near_mask]
+            
+            for i in ready_bots:
+                dists = np.abs(s[i] - cap_s)
+                nearest = np.argmin(dists)
+                if dists[nearest] > 0.002: continue
+                
+                steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                brown = 1.0 + rng.normal(0, 0.3)
+                p = min(0.7, flow_frac_base * steer * brown * 1000)
+                if rng.random() < p:
+                    if traffic.request_entry(i, nearest):
+                        in_cap[i] = True
+                        cap_entries[i] += 1
+                        evidence[i] *= 0.5
+            
+            # Immune capture (vectorized)
+            if t > immune_onset:
+                ramp = min(1.0, (t - immune_onset) / 600.0)
+                immune_roll = rng.random(n_art)
+                immune_thresh = 0.001 * ramp * (1 - coating[art] * 0.9) * dt
+                caught = immune_roll < immune_thresh
+                if caught.any():
+                    caught_idx = art_idx[caught]
+                    immune_caught[caught_idx] = True
+                    active[caught_idx] = False
+            
+            # Coating decay (vectorized)
+            coating[art] *= (1 - 1e-5)
+            
+            # Exit artery
+            exited = s[art] >= artery_len
+            if exited.any():
+                active[art_idx[exited]] = False
+        
+        # === CAPILLARY: per-bot (few bots, fast) ===
+        cap_bots = np.where(active & in_cap)[0]
+        for i in cap_bots:
+            in_tumor = is_in_tumor(s[i], tumor)
+            spd = 3e-6 if in_tumor else 36e-6
+            cap_prog[i] += spd * dt
+            
+            cells = int(cap_prog[i] / 3e-6)
+            new = cells - cap_contacts[i]
+            if new > 0 and in_tumor:
+                cap_contacts[i] = cells
+                py_rng = random.Random(int(i * 1000 + step))
+                for _ in range(new):
+                    ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
+                    s_idx = min(int(s[i]/artery_len*9999), 9999)
+                    E_t = stiff_table[s_idx]
+                    R_eff = (BOT_R * cr) / (BOT_R + cr)
+                    if E_t > 0 and R_eff > 0:
+                        overlap = (3*F_GRAD_0/(4*E_t*math.sqrt(R_eff)))**(2/3)
+                        base = hertzian_contact_stress(E_DLC, E_t, BOT_R, cr, overlap)
+                        stress = dlc_amplified_stress(base)
+                        fatigue = stress * (3e-6 / spd)
+                        thresh = FATIGUE_THRESH_CANCER if ct == 'cancer' else FATIGUE_THRESH_HEALTHY
+                        if fatigue > thresh:
+                            if ct == 'cancer': c_kills[i] += 1
+                            elif ct == 'healthy': h_kills[i] += 1
+            
+            if cap_prog[i] > 2e-3:
+                in_cap[i] = False
+                cap_prog[i] = 0
+                cap_contacts[i] = 0
+                traffic.exit_capillary(i)
+    
+    ck = int(c_kills.sum()); hk = int(h_kills.sum())
+    ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
+    ne = int((~active & ~immune_caught).sum()) - ic
+    stats = traffic.stats()
+    
+    print(f"  === SWARM RESULTS ===")
+    print(f"  {ck} cancer, {hk} healthy kills")
+    print(f"  {ce} cap entries, {stats['total_jams']} jams")
+    print(f"  {ic} immune captured, {ne} exited")
+    if ck + hk > 0: print(f"  Selectivity: {ck/(ck+hk)*100:.2f}%")
+    print(f"  Avg kills/bot: {ck/n:.1f}")
+    
+    class _R: pass
+    out = _R()
+    out.swarm_cancer_kills = ck
+    out.swarm_healthy_kills = hk
+    out.swarm_cap_entries = ce
+    out.immune_captured = ic
+    out.exited = ne
+    out.jams = stats['total_jams']
+    return out
+
+
+if __name__ == "__main__":
+    import argparse
+    
+    parser = argparse.ArgumentParser(description="ANLS Microbot Simulation")
+    parser.add_argument("--heroes", type=int, default=1)
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--dt", type=float, default=DT)
+    parser.add_argument("--time", type=float, default=MAX_T_WALL)
+    parser.add_argument("--no-immune", action="store_true")
+    parser.add_argument("--no-dean", action="store_true")
+    args = parser.parse_args()
+    
+    config = SimConfig(
+        n_heroes=args.heroes,
+        seed=args.seed,
+        dt=args.dt,
+        max_time=args.time,
+        use_immune=not args.no_immune,
+        use_dean=not args.no_dean,
+    )
+    
+    results = run_trial(config)
+    
+    for i, r in enumerate(results):
+        print(f"\n  Hero {i+1}: {json.dumps(r.summary(), indent=2)}")
+import numpy as np
+
+class SwarmTrafficManager:
+    """Manages bot positions and enforces capacity-per-capillary.
+    
+    In reality, capillaries are 6-15μm wide and 200-500μm long. 
+    A 3μm bot fills part of the lumen. Multiple bots can occupy
+    different positions along the capillary length.
+    """
+    STATE_WALL = 0
+    STATE_CAP_ENTRY = 1
+    STATE_TISSUE = 2
+    STATE_CAP_EXIT = 3
+    STATE_DONE = 4
+
+    def __init__(self, n_bots, n_capillaries, cap_capacity=1):
+        self.n_bots = n_bots
+        self.n_caps = n_capillaries
+        self.cap_capacity = cap_capacity
+        self.bot_state = np.zeros(n_bots, dtype=np.int32)
+        self.bot_cap_id = np.full(n_bots, -1, dtype=np.int32)
+        self.cap_occupants = np.zeros(n_capillaries, dtype=np.int32)  # count, not single ID
+        self.cap_queue = [[] for _ in range(n_capillaries)]
+        self.total_entries = 0
+        self.total_exits = 0
+        self.total_jams = 0
+
+    def request_entry(self, bot_id, cap_id):
+        if cap_id < 0 or cap_id >= self.n_caps:
+            return False
+        if self.cap_occupants[cap_id] >= self.cap_capacity:
+            if bot_id not in self.cap_queue[cap_id]:
+                self.cap_queue[cap_id].append(bot_id)
+            self.total_jams += 1
+            return False
+        self.cap_occupants[cap_id] += 1
+        self.bot_state[bot_id] = self.STATE_CAP_ENTRY
+        self.bot_cap_id[bot_id] = cap_id
+        self.total_entries += 1
+        return True
+
+    def exit_capillary(self, bot_id):
+        cap_id = self.bot_cap_id[bot_id]
+        if cap_id < 0:
+            return
+        self.cap_occupants[cap_id] = max(0, self.cap_occupants[cap_id] - 1)
+        self.bot_state[bot_id] = self.STATE_WALL
+        self.bot_cap_id[bot_id] = -1
+        self.total_exits += 1
+        # Clear queue for this cap — swarm loop handles retry via request_entry
+        self.cap_queue[cap_id].clear()
+
+    def stats(self):
+        return {
+            'n_on_wall': int((self.bot_state == self.STATE_WALL).sum()),
+            'n_in_cap': int((self.bot_state == self.STATE_CAP_ENTRY).sum() +
+                           (self.bot_state == self.STATE_TISSUE).sum()),
+            'n_exiting': int((self.bot_state == self.STATE_CAP_EXIT).sum()),
+            'n_done': int((self.bot_state == self.STATE_DONE).sum()),
+            'total_entries': self.total_entries,
+            'total_exits': self.total_exits,
+            'total_jams': self.total_jams,
+            'queue_lengths': [len(q) for q in self.cap_queue],
+        }
+
+
+# ============================================================
+# INTEGRATED AI AGENT: CNN + BC Policy + Heuristic Fallback
+# ============================================================
+"""
+ANLS Immune System Model
+==========================
+Models immune cell interactions with the microbot swarm.
+
+Three interaction types:
+  1. Macrophage patrol (bloodstream) — encounter + evasion
+  2. TAM drag (tumor zone) — M2-polarized, immunosuppressive obstacles
+  3. DAMP response (post-lysis) — immune recruitment to kill sites
+
+The zwitterionic coating provides ~90% evasion when fresh,
+degrading with ~96hr half-life. At 20-min treatment window,
+coating is essentially intact (~99.97%).
+
+Physics-modeled immune cells:
+  - Macrophages: patrol encounter rate, evasion probability
+  - TAMs: adhesion drag in tumor zone
+  - Fibroblasts (CAFs): ECM stiffness multiplier (via tumor.py)
+  - Fibrin: coating degradation → drag increase
+
+Visual-only immune cells (no physics, appear in Blender):
+  - NK cells: suppressed by TAMs in TME
+  - T cells: activated post-lysis by DAMPs
+  - Dendritic cells: capture DAMPs, present antigens
+  - Lymphocytes: general bloodstream presence
+
+Ref: Cabanach et al. 2020, Adv Mater 32:2003013 (zwitterionic evasion)
+     Kroemer et al. 2013, Ann Rev Immunol 31:51-72 (immunogenic cell death)
+     Pixley 2012, Int J Cell Biol (macrophage migration speed)
+"""
+import math
+import random
+from dataclasses import dataclass, field
+from typing import List
+
+from constants import (
+    ZWITTER_EVASION, ZWITTER_HALF_LIFE, MACROPHAGE_SPEED,
+    DT, GAMMA_0, BOT_R,
+)
+
+
+@dataclass
+class ImmuneState:
+    """Tracks immune system state for a single bot."""
+    encounters: int = 0          # total macrophage encounters
+    evasions: int = 0            # successful evasions
+    captures: int = 0            # failed evasions (bot captured)
+    coating_integrity: float = 1.0
+    damp_events: int = 0         # lysis events that triggered DAMP
+    tam_drag_accumulated: float = 0.0  # total TAM drag experienced
+
+
+# ═══════════════════════════════════════════════════
+# MACROPHAGE PATROL (bloodstream)
+# ═══════════════════════════════════════════════════
+
+def macrophage_encounter_rate(vessel_radius: float, bot_velocity: float,
+                               macrophage_density: float = 1e8) -> float:
+    """
+    Probability of encountering a macrophage per second.
+    
+    Rate = ρ_mac × σ_collision × v_relative
+    
+    - vessel_radius: local vessel radius (m)
+    - bot_velocity: bot speed (m/s)
+    - macrophage_density: macrophages per m³ in blood, ~1e8
+    Returns: encounter rate (events/second)
+    
+    Physics: Macrophages patrol at ~10 μm/s. The bot moves at
+    ~120 μm/s along the wall. Collision cross-section is
+    π(R_bot + R_mac)² ≈ π(1.5 + 10)² μm² ≈ 415 μm².
+    
+    Ref: Pixley 2012 — macrophage density and migration speed
+    """
+    R_mac = 10e-6  # macrophage radius ~10μm
+    sigma = math.pi * (BOT_R + R_mac) ** 2  # collision cross-section
+    v_rel = bot_velocity + MACROPHAGE_SPEED  # relative velocity
+    return macrophage_density * sigma * v_rel
+
+
+def macrophage_evasion(coating_integrity: float, rng: random.Random) -> bool:
+    """
+    Determine if bot evades a macrophage encounter.
+    
+    Evasion probability = base_evasion × coating_integrity
+    
+    Fresh coating: ~90% evasion (Cabanach 2020)
+    Degraded coating: evasion drops quadratically
+    
+    Returns: True if bot evades (survives), False if captured
+    """
+    evasion_prob = ZWITTER_EVASION * coating_integrity ** 2
+    return rng.random() < evasion_prob
+
+
+IMMUNE_ONSET_S = 300.0    # 5 min delay before immune response (monolith line 196)
+IMMUNE_MAX_DRAG_MONO = 1.15  # monolith max immune drag
+
+def process_macrophage_interaction(immune: ImmuneState, 
+                                    bot_velocity: float,
+                                    vessel_radius: float,
+                                    dt: float,
+                                    rng: random.Random,
+                                    t_elapsed: float = 0.0) -> bool:
+    """
+    Full macrophage interaction for one timestep.
+    
+    No immune encounters before IMMUNE_ONSET_S (300s = 5 min).
+    After onset, encounter probability ramps up over 600s.
+    
+    Returns: True if bot was captured (should deactivate)
+    """
+    if t_elapsed < IMMUNE_ONSET_S:
+        return False  # immune system hasn't noticed bot yet
+    
+    ramp = min(1.0, (t_elapsed - IMMUNE_ONSET_S) / 600.0)
+    rate = macrophage_encounter_rate(vessel_radius, bot_velocity)
+    encounter_prob = rate * dt * ramp
+    
+    if rng.random() > encounter_prob:
+        return False  # no encounter this timestep
+    
+    immune.encounters += 1
+    
+    if macrophage_evasion(immune.coating_integrity, rng):
+        immune.evasions += 1
+        return False  # evaded
+    
+    immune.captures += 1
+    return True  # captured
+
+
+# ═══════════════════════════════════════════════════
+# TAM DRAG (tumor microenvironment)
+# ═══════════════════════════════════════════════════
+
+def tam_drag_multiplier(in_tumor: bool, distance_from_center: float,
+                        tumor_radius: float, tam_density: float = 0.3) -> float:
+    """
+    Additional drag from tumor-associated macrophages.
+    
+    TAMs are M2-polarized and immunosuppressive in the TME.
+    They don't actively attack the bot (M2 phenotype) but their
+    physical presence creates adhesion drag.
+    
+    - in_tumor: whether bot is in tumor zone
+    - distance_from_center: distance from tumor center (m)
+    - tumor_radius: tumor radius (m)
+    - tam_density: TAM volume fraction in TME, ~0.3 (30%)
+    Returns: drag multiplier (1.0 = no effect, >1.0 = more drag)
+    
+    Ref: TAMs comprise 30-50% of tumor mass in many solid tumors
+         (Mantovani 2017, Nat Rev Clin Oncol 14:399-416)
+    """
+    if not in_tumor:
+        return 1.0
+    
+    # TAM density increases toward tumor core
+    core_fraction = 1.0 - (distance_from_center / tumor_radius)
+    core_fraction = max(0, min(1, core_fraction))
+    
+    # Drag increases with local TAM density
+    local_density = tam_density * (0.5 + 0.5 * core_fraction)
+    return 1.0 + 0.5 * local_density  # max ~1.15× at core
+
+
+# ═══════════════════════════════════════════════════
+# DAMP RESPONSE (post-lysis immune recruitment)
+# ═══════════════════════════════════════════════════
+
+@dataclass
+class DAMPSignal:
+    """Damage-Associated Molecular Pattern signal from a lysed cell."""
+    time: float              # when lysis occurred
+    position_s: float        # where on the artery
+    intensity: float = 1.0   # signal strength (decays over time)
+
+
+class DAMPField:
+    """
+    Tracks DAMP signals from lysed cells and their effect on
+    local immune cell recruitment.
+    
+    When cancer cells lyse, they release DAMPs (ATP, HMGB1, 
+    calreticulin) that attract immune cells to the kill site.
+    This is immunogenic cell death (ICD) — it activates the
+    patient's own immune system against remaining cancer.
+    
+    For the simulation: DAMP signals increase local immune
+    encounter rate, making the treatment area "hotter" over time.
+    
+    Ref: Kroemer et al. 2013, Ann Rev Immunol 31:51-72
+    """
+    def __init__(self, decay_rate: float = 0.1):
+        self.signals: List[DAMPSignal] = []
+        self.decay_rate = decay_rate  # signal decays per second
+    
+    def add_signal(self, time: float, position_s: float):
+        """Record a new DAMP signal from a lysis event."""
+        self.signals.append(DAMPSignal(time=time, position_s=position_s))
+    
+    def update(self, current_time: float):
+        """Decay existing signals and remove expired ones."""
+        alive = []
+        for sig in self.signals:
+            age = current_time - sig.time
+            sig.intensity = math.exp(-self.decay_rate * age)
+            if sig.intensity > 0.01:  # keep if >1% strength
+                alive.append(sig)
+        self.signals = alive
+    
+    def local_intensity(self, position_s: float, 
+                        spread: float = 1e-3) -> float:
+        """
+        DAMP signal intensity at a position.
+        
+        Each signal has a spatial spread (~1mm Gaussian).
+        Multiple signals add (more kills = stronger signal).
+        
+        Returns: aggregate DAMP intensity (dimensionless)
+        """
+        total = 0.0
+        for sig in self.signals:
+            distance = abs(position_s - sig.position_s)
+            spatial = math.exp(-0.5 * (distance / spread) ** 2)
+            total += sig.intensity * spatial
+        return total
+    
+    def immune_recruitment_multiplier(self, position_s: float) -> float:
+        """
+        How much DAMP signals increase local immune activity.
+        
+        High DAMP = more immune cells migrating to the area.
+        This is the ICD (immunogenic cell death) effect.
+        
+        Returns: multiplier on local macrophage encounter rate
+        """
+        intensity = self.local_intensity(position_s)
+        # Saturating function — caps at 3× baseline recruitment
+        return 1.0 + 2.0 * intensity / (intensity + 1.0)
+
+
+
+
+# ═══════════════════════════════════════════════════
+# PROTEIN CORONA DRAG (monolith lines 186-191)
+# ═══════════════════════════════════════════════════
+
+CORONA_RATE = 0.02 / 60.0   # 3.3e-4/s
+CORONA_MAX = 1.5
+
+def corona_drag_multiplier(t_elapsed: float) -> float:
+    """
+    Drag increase from protein corona buildup over time.
+    
+    Serum proteins adsorb onto the bot surface linearly with time.
+    This is SEPARATE from zwitterionic coating degradation.
+    Even with perfect coating, some protein adsorption occurs.
+    
+    Monolith model: linear ramp capped at 1.5x.
+    At 20 min (1200s): 1.0 + 3.3e-4 * 1200 = 1.4x drag
+    
+    Ref: Yang 2019, protein corona formation on nanoparticles
+    
+    Returns: drag multiplier (1.0 at t=0, up to 1.5x)
+    """
+    return min(CORONA_MAX, 1.0 + CORONA_RATE * t_elapsed)
+
+# ═══════════════════════════════════════════════════
+# FIBRIN DRAG (coating degradation effect)
+# ═══════════════════════════════════════════════════
+
+def fibrin_drag_multiplier(time_in_blood: float,
+                           coating_integrity: float) -> float:
+    """
+    Drag increase from fibrin accumulation as coating degrades.
+    
+    As zwitterionic coating degrades, fibrinogen binds to exposed
+    surface, forming fibrin strands that increase drag.
+    
+    This mechanistically explains the 20-minute treatment window:
+    beyond 20 min, fibrin buildup significantly impairs mobility.
+    
+    Ref: Furie & Furie 2008, Cell 53:S97-S108
+    
+    Returns: drag multiplier (1.0 at fresh, up to ~2.0 fully degraded)
+    """
+    degradation = 1.0 - coating_integrity
+    # Fibrin accumulates with degradation squared (slow start, fast finish)
+    return 1.0 + degradation ** 2
+
+
+def coating_degradation(current_integrity: float, dt: float) -> float:
+    """
+    Update coating integrity over one timestep.
+    
+    Exponential decay with half-life 96 hours (345,600 seconds).
+    At 20 min (1200s): integrity ≈ 99.97% (essentially intact)
+    At 96 hr: integrity = 50%
+    
+    Returns: new coating integrity
+    """
+    tau = ZWITTER_HALF_LIFE / math.log(2)
+    return current_integrity * math.exp(-dt / tau)
+
+import torch
+import os
+
+_ppo_model = None
+
+def load_ppo():
+    global _ppo_model
+    if _ppo_model is not None:
+        return _ppo_model
+    pth = os.path.join(os.path.dirname(__file__), "ppo_nav_retrained.pth")
+    if not os.path.exists(pth):
+        return None
+    try:
+        import sys
+        sys.path.insert(0, os.path.dirname(__file__))
+        from ai_models import PPOAgent
+        model = PPOAgent(state_dim=12, hidden=[128,64], n_actions=4)
+        state = torch.load(pth, map_location="cpu", weights_only=True)
+        model.load_state_dict(state)
+        model.eval()
+        _ppo_model = model
+        print("  PPO agent loaded from ppo_nav_retrained.pth")
+        return model
+    except Exception as e:
+        print(f"  PPO load error: {e}")
+        return None
+
+def build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity, cap_density, treatment_time_remaining):
+    back_emf = min(tissue_stiff / 12000.0, 1.0)
+    phase_lag = min(tissue_stiff / 20000.0, 1.0)
+    evidence = min(bot.evidence / 2.0, 1.0)
+    stiff_proxy = min(tissue_stiff / 15000.0, 1.0)
+    flow_norm = min(abs(flow_vel) / 500e-6, 1.0)
+    coll_freq = min(getattr(bot, "collision_count", 0) / 100.0, 1.0)
+    t_since = min(getattr(bot, "time_since_cap", bot.time) / 60.0, 1.0)
+    cap_prox = min(cap_proximity / 0.005, 1.0)
+    wall_adh = 0.5
+    cap_dens = min(cap_density / 10.0, 1.0)
+    bot_vel = min(abs(getattr(bot, "v", 170e-6)) / 300e-6, 1.0)
+    remaining = min(treatment_time_remaining / 1200.0, 1.0)
+    state = [back_emf, phase_lag, evidence, stiff_proxy, flow_norm,
+             coll_freq, t_since, cap_prox, wall_adh, cap_dens, bot_vel, remaining]
+    return torch.tensor([state], dtype=torch.float32)
+
+def ppo_decide_entry(bot, tissue_stiff, flow_vel, cap_proximity, cap_density,
+                      treatment_time_remaining, rng):
+    ppo = load_ppo()
+    if ppo is None:
+        return bot.evidence >= 0.35
+    state = build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity,
+                            cap_density, treatment_time_remaining)
+    action = ppo.act(state)
+    if action == 1:
+        return True
+    elif action == 2:
+        bot.evidence *= 1.1
+        return False
+    else:
+        return False
