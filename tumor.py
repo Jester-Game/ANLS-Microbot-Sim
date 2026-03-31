@@ -92,18 +92,19 @@ def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, flo
     if not is_in_tumor(s, tumor):
         return ('healthy', 2000.0, 6.0e-6)
     
-    # Monolith tumor capillary cell mix (lines 2208-2212)
+    # Interstitial cell mix (post-fenestration exit into tumor ECM)
+    # NO RBCs or platelets — those are intravascular only
+    # Mix: 72% cancer, 20% healthy, 5% immune (macrophage/NK), 3% fibroblast
+    # Ref: Tumor microenvironment composition (Hanahan & Weinberg 2011)
     roll = rng.random()
-    if roll < 0.25:
+    if roll < 0.72:
         ct = 'cancer'
-    elif roll < 0.35:
+    elif roll < 0.92:
         ct = 'healthy'
-    elif roll < 0.355:
-        ct = 'wbc'
-    elif roll < 0.375:
-        ct = 'platelet'
+    elif roll < 0.97:
+        ct = 'wbc'  # tumor-infiltrating immune cells
     else:
-        ct = 'rbc'
+        ct = 'healthy'  # fibroblasts (use healthy stiffness)
     
     r, E = CELLS[ct]
     # Add variation (monolith uses uniform noise)

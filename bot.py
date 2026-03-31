@@ -161,12 +161,15 @@ def compute_wall_forces(bot: BotState, gap: float,
     F_edl = dlvo_electrostatic_force(max(gap, 1e-9), BOT_R,
                                       ZETA_BOT, ZETA_WALL, DEBYE_LENGTH)
     
-    # Brownian kick
-    F_brown_mag = brownian_force_magnitude(gamma_base, T_BODY, DT)
-    F_brownian = F_brown_mag * random.gauss(0, 1)
+    # Brownian noise applied separately in sim_engine (3-axis: s, r, θ)
+    # Removed from here to avoid double-counting (AUDIT S20)
+    F_brownian = 0.0
     
     # Net radial force (positive = toward wall)
-    F_net = F_grad + F_vdw + F_edl + F_brownian
+    # vdW is attractive (toward wall, +), DLVO is repulsive (away, -)
+    # vdW function returns negative → take abs for toward-wall
+    # DLVO function returns positive via abs() → negate for repulsive
+    F_net = F_grad + abs(F_vdw) - abs(F_edl) + F_brownian
     
     # Drag modifications
     gamma_eff = gamma_base

@@ -93,6 +93,7 @@ class FatigueField:
         }
 
 
+# DEPRECATED: check_lysis replaced by FatigueField — not called from sim_engine
 def check_lysis(stress, contact_time, cell_type):
     if cell_type == "cancer":
         return stress >= LYSIS_CANCER_PA and contact_time >= LYSIS_CANCER_TIME

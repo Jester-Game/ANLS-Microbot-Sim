@@ -96,7 +96,9 @@ def casson_viscosity(shear_rate, tau_y=4e-3, eta_inf=3.0e-3):
 
     Ref: Pries et al. 1992, Circ. Res. 75:904-915
     - shear_rate: γ̇ (1/s), typical 100-1000 in arterioles
-    - tau_y: yield stress (Pa), 4e-3 (Casson parameter, NOT whole blood yield)
+    - tau_y: yield stress (Pa), 4e-3 (model parameter, NOT measured value)
+    # Published whole-blood Casson yield stress: 13.8-14.4 mPa (Kim 2009)
+    # 4 mPa used as lower bound; sensitivity analysis at 14 mPa required
     - eta_inf: high-shear viscosity (Pa·s), 3.0e-3
     Returns: apparent viscosity (Pa·s)
 
@@ -139,8 +141,12 @@ def hertzian_contact_stress(E_bot, E_cell, R_bot, R_cell, overlap):
     E_star = 1.0 / ((1 - nu_bot**2) / E_bot + (1 - nu_cell**2) / E_cell)
     # Effective radius: 1/R* = 1/R1 + 1/R2
     R_star = 1.0 / (1.0/R_bot + 1.0/R_cell)
-    # Hertz: sigma ~ E* * sqrt(overlap / R*)
-    return E_star * math.sqrt(overlap / R_star)
+    # Full Hertz maximum contact stress:
+    # σ_max = (6·F·E*² / (π³·R*²))^(1/3)
+    # where F = (4/3)·E*·√R*·δ^(3/2)
+    F_hertz = (4.0/3.0) * E_star * math.sqrt(R_star) * overlap**1.5
+    sigma_max = (6.0 * F_hertz * E_star**2 / (math.pi**3 * R_star**2))**(1.0/3.0)
+    return sigma_max
 
 
 # ═══════════════════════════════════════════════════
@@ -336,7 +342,7 @@ def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
     - dt: timestep (s)
     Returns: RMS force magnitude (N)
 
-    Note: At 20μm scale, Brownian force is ~0.08 pN,
+    Note: At 20μm scale, Brownian force is ~0.65 pN (0.6% of F_grad),
     which is ~0.08% of the magnetic gradient force.
     Included for completeness; negligible for navigation.
     """

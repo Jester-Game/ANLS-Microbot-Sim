@@ -19,9 +19,12 @@ BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
 BOT_TURNS = 4               # number of helix turns
 BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
 WIRE_R = 0.5e-6             # 0.5 μm wire cross-section radius
-FILL_FRACTION = 0.30        # monolith line 152: V_MAG = V_SOLID*0.30        # solid volume fraction of helix
+FILL_FRACTION = 0.30        # solid volume fraction of helix
+# NOTE: Project summary states 0.35. Using 0.30 from monolith code.
+# This scales V_MAG and therefore MAG_MOM and F_GRAD by ~17%.
 V_SOLID = 4.95e-17          # solid volume (m³), from geometry
-BOT_MASS = 8.2e-14          # kg, from V_solid × density_composite
+BOT_MASS = V_SOLID * (0.70 * 1250 + 0.30 * 8900)  # 70% IP-Dip + 30% Ni80Fe20
+# = 4.95e-17 × 3545 = 1.75e-13 kg (monolith uses same formula)
 # Geometry ref: Standard helical microswimmer design
 # (Zhang et al. 2009, APL 94:064107; Tottori et al. 2012, Adv Mater 24:811)
 
@@ -68,10 +71,22 @@ GRAD_B = 8.875              # field gradient (T/m), from coil geometry
 F_GRAD = MAG_MOM * GRAD_B   # ~1.05e-10 N
 
 # Propulsion
-SLIP_WALL = 0.09            # slip coefficient near wall
-V_PROP_WALL = BOT_PITCH * FREQ * SLIP_WALL  # ~11.25 μm/s → but measured 118.75 μm/s
-# The 118.75 value includes rolling + corkscrew contributions
-V_PROP_WALL_FULL = 118.75e-6  # m/s, from simulation calibration
+# ── Propulsion from Resistive Force Theory (Lighthill 1976, Rodenborn 2013) ──
+# Helix angle: α = atan(pitch / (2π·R_helix)) = 28.0°
+_HELIX_ALPHA = math.atan(BOT_PITCH / (2 * math.pi * BOT_R))
+# Lighthill drag coefficients (per unit length)
+_LN_TERM = math.log(2 * BOT_PITCH / WIRE_R)  # ln(2λ/a) ≈ 3.0
+_C_T = 2 * math.pi * 3.5e-3 / (_LN_TERM - 0.5)  # tangential (η=3.5mPa·s)
+_C_N = 4 * math.pi * 3.5e-3 / (_LN_TERM + 0.5)  # normal (η=3.5mPa·s)
+# Free-swimming speed: V = (B/A)·ω where A=drag, B=coupling
+_A_RFT = _C_T * math.cos(_HELIX_ALPHA)**2 + _C_N * math.sin(_HELIX_ALPHA)**2
+_B_RFT = BOT_R * math.sin(_HELIX_ALPHA) * math.cos(_HELIX_ALPHA) * (_C_N - _C_T)
+V_PROP_FREE = (_B_RFT / _A_RFT) * OMEGA  # ~38.2 μm/s in unbounded fluid
+# Wall enhancement: 2-3× from no-slip boundary asymmetric drag
+# Ref: Lauga & Powers 2009, Rep Prog Phys; Felderhof 2010
+WALL_ENHANCEMENT = 2.5  # midpoint of 2-3× published range
+V_PROP_WALL_RFT = V_PROP_FREE * WALL_ENHANCEMENT  # ~95.4 μm/s
+V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibration
 
 # Ref: Nelson et al. 2010, Ann Rev Biomed Eng 12:55-85 (gradient)
 # Ref: Gervasoni et al. 2024, ETH Navion system — 30mT at 1 T/m
@@ -101,7 +116,8 @@ RBC_DIAMETER = 8e-6         # 8 μm
 # ════════════════════════════════════════════
 HEART_RATE_HZ = 1.2         # 72 bpm
 SYSTOLIC_RATIO = 1.6        # peak/mean velocity ratio
-COMPLIANCE_AMP = 0.04            # 4% wall displacement (monolith line 211)       # 3% wall displacement per beat
+COMPLIANCE_AMP = 0.04       # 4% wall displacement per beat
+# Ref: muscular arteries 3-5% compliance (Nichols & O'Rourke 2005)
 CARDIAC_PHASE_DEFAULT = 0.0
 
 # ════════════════════════════════════════════
@@ -120,8 +136,14 @@ V_CENTER = 250e-3           # 25 cm/s mean centerline velocity (monolith line 17
 TUMOR_RADIUS = 6e-3         # 6 mm (1.2 cm diameter sarcoma)
 TUMOR_STIFFNESS = 12000     # 12 kPa (Pa)
 HEALTHY_STIFFNESS = 500     # 500 Pa
-# Ref: Paszek et al. 2005, Cancer Cell 8:241-254
-ECM_RATIO = 24              # tumor/healthy stiffness ratio
+# Stiffness range for solid tumors: 4-20 kPa (breast 4kPa Paszek 2005,
+# liver 12kPa, colon 5-68kPa). 12 kPa is mid-range for sarcoma.
+# Paszek et al. 2005 (Cancer Cell 8:241) measured 4 kPa for breast in mice;
+# our 12 kPa is representative of denser sarcoma ECM.
+# LIMITATION: No published sarcoma-specific stiffness measurement.
+# Healthy 500 Pa = loose interstitial ECM (NOT muscle/connective tissue).
+# Sensitivity analysis at E_healthy = {500, 2000, 5000} Pa is required.
+ECM_RATIO = TUMOR_STIFFNESS / HEALTHY_STIFFNESS  # ~24× stiffness ratio
 
 # ════════════════════════════════════════════
 # LYSIS THRESHOLDS
@@ -193,9 +215,9 @@ F_GRAD_0 = 1.054e-10           # gradient pinning force (N) = 1.2nN × VOL_RATIO
 # VOL_RATIO = (1.5^2 × 20)/(4.0^2 × 32) = 0.0879 — scales from original 4μm bot
 PULSE_AMP = 0.30               # velocity pulsatility amplitude (NOT wall compliance)
 WOMERSLEY_PHASE_COEFF = 0.35   # phase lag coefficient for pulsatile flow
-SLIP_WALL = 0.95               # wall slip coefficient for helical propulsion
-SLIP_FREE = 0.83               # free-swimming slip coefficient
-V_PROP_FREE = BOT_PITCH * FREQ * SLIP_FREE  # free-swimming propulsion velocity
+# SLIP_WALL duplicate REMOVED (was 0.95, overwriting correct 0.09)
+# Wall propulsion now derived from RFT (see V_PROP_WALL_RFT below)
+# V_PROP_FREE now computed from RFT above (~38.2 μm/s)
 MU_K_BASE = 0.30               # base kinetic friction coefficient
 MU_K_STD = 0.08                # friction spatial variation
 MU_K_MIN = 0.10                # minimum friction
@@ -220,8 +242,8 @@ FATIGUE_DECAY = 0.97           # per-step cumulative fatigue decay
 # ════════════════════════════════════════════
 # DERIVED QUANTITIES
 # ════════════════════════════════════════════
-GAMMA_0 = 6 * math.pi * VISC_0 * BOT_R  # Stokes drag coefficient
-R_EFF = BOT_R               # effective hydrodynamic radius
+R_EFF = BOT_R * 1.2         # 1.2× correction for non-spherical helix shape
+GAMMA_0 = 6 * math.pi * VISC_0 * R_EFF  # Stokes drag with shape correction
 UM = 1e-6                   # micrometer shorthand
 PI = math.pi
 

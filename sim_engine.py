@@ -321,7 +321,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             # State transitions
             # When pinned, actively track wall (gradient force holds bot there)
             if bot.pinned:
-                bot.r = R_new - BOT_R - 0.1e-6  # touching wall, 0.1um gap            if bot.state == STATE_TRAVEL and stiffness > 3000:
+                bot.r = R_new - BOT_R - 0.1e-6  # touching wall, 0.1um gap
+            if bot.state == STATE_TRAVEL and stiffness > 3000:
                 bot.state = STATE_TUMOR
             
             if bot.state == STATE_TUMOR:
@@ -448,7 +449,10 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     # Healthy ECM (500Pa) → low stress → survives
                     E_combined = tissue_stiffness(bot.s, tumor)
                     if E_combined > 0 and R_eff > 0:
-                        overlap = (3*F_GRAD_0 / (4*E_combined*math.sqrt(R_eff)))**(2/3)
+                        # Compute E* first, then use for overlap (AUDIT S8)
+                            nu_bot, nu_tissue = 0.3, 0.4  # ECM is porous, not incompressible
+                            E_star_local = 1.0 / ((1-nu_bot**2)/E_DLC + (1-nu_tissue**2)/E_combined)
+                            overlap = (3*F_GRAD_0 / (4*E_star_local*math.sqrt(R_eff)))**(2/3)
                     else:
                         overlap = 0
                     
@@ -735,7 +739,7 @@ def run_swarm(config: SimConfig):
                         immune_captured[i] = True
                         active[i] = False
                 
-                coating[i] *= (1 - 1e-5)
+                coating[i] *= math.exp(-dt / (345600 / math.log(2)))  # proper 96hr half-life
                 
                 if s[i] >= artery_len:
                     active[i] = False
@@ -932,7 +936,7 @@ def run_swarm_fast(config):
                     active[caught_idx] = False
             
             # Coating decay (vectorized)
-            coating[art] *= (1 - 1e-5)
+            coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # proper 96hr half-life
             
             # Exit artery
             exited = s[art] >= artery_len

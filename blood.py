@@ -117,7 +117,8 @@ def reynolds_number(velocity: float, diameter: float,
     
     Re = ρ·v·D / η
     
-    For the ulnar artery: Re ≈ 0.1 (creeping flow regime)
+    For the ulnar artery: Re ≈ 239 (laminar flow, well below turbulent ~2000)
+    For the bot: Re ≈ 1e-5 (Stokes regime — Stokes drag is valid)
     For capillaries: Re ≈ 1e-4
     
     Returns: dimensionless Reynolds number
@@ -133,7 +134,7 @@ def womersley_number(R_vessel: float, viscosity: float = None) -> float:
     
     α = R·√(ω·ρ/η)
     
-    For ulnar artery (R=1.25mm): α ≈ 3.4
+    For ulnar artery (R=1.58mm): α ≈ 2.4 (validates simplified pulsatile model)
     For arterioles: α < 1
     For capillaries: α << 1 (Poiseuille is exact)
     
