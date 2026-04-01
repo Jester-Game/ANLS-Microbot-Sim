@@ -414,7 +414,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     
                     if not enter:
                         bot.evidence *= 0.9
-                        continue
+                        pass  # was continue — now falls through to trajectory recording
                     cap_idx = try_capillary_entry(
                         bot, cap_positions, cap_radii, rng)
                     if cap_idx is not None:

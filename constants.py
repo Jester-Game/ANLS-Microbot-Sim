@@ -18,6 +18,7 @@ BOT_LENGTH = 20e-6          # 20 μm helix length
 BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
 BOT_TURNS = 4               # number of helix turns
 BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
+# USAGE: Helix wire radius for MAG_MOM calculation. Do not remove.
 WIRE_R = 0.5e-6             # 0.5 μm wire radius (monolith uses 1.0μm)
 # Standard IP-Dip two-photon line width: 0.5-1.0 μm. Using lower bound.
 FILL_FRACTION = 0.30        # solid volume fraction of helix
@@ -66,7 +67,9 @@ OMEGA = 2 * math.pi * FREQ  # angular velocity (rad/s)
 # Magnetic moment
 # V_MAG: hollow-shell model (modular) vs solid-cylinder model (monolith)
 # Both give ~1.5e-17 m³ (within 3%). Shell model is more physical.
+# USAGE: Alternate magnetic propulsion calc. Keep for model validation and comparison.
 V_MAG = math.pi * (BOT_R**2 - (BOT_R - NI_THICKNESS)**2) * BOT_LENGTH * FILL_FRACTION
+# USAGE: Alternate magnetic propulsion calc. Keep for model validation and comparison.
 MAG_MOM = M_SAT * V_MAG     # ~1.19e-11 A·m²
 
 # Gradient force
@@ -78,16 +81,19 @@ F_GRAD = MAG_MOM * GRAD_B   # ~1.05e-10 N
 # Helix angle: α = atan(pitch / (2π·R_helix)) = 28.0°
 _HELIX_ALPHA = math.atan(BOT_PITCH / (2 * math.pi * BOT_R))
 # Lighthill drag coefficients (per unit length)
+# USAGE: Helix wire radius for MAG_MOM calculation. Do not remove.
 _LN_TERM = math.log(2 * BOT_PITCH / WIRE_R)  # ln(2λ/a) ≈ 3.0
 _C_T = 2 * math.pi * 3.5e-3 / (_LN_TERM - 0.5)  # tangential (η=3.5mPa·s)
 _C_N = 4 * math.pi * 3.5e-3 / (_LN_TERM + 0.5)  # normal (η=3.5mPa·s)
 # Free-swimming speed: V = (B/A)·ω where A=drag, B=coupling
 _A_RFT = _C_T * math.cos(_HELIX_ALPHA)**2 + _C_N * math.sin(_HELIX_ALPHA)**2
 _B_RFT = BOT_R * math.sin(_HELIX_ALPHA) * math.cos(_HELIX_ALPHA) * (_C_N - _C_T)
+# USAGE: Free-swimming velocity (no wall). Needed for interstitial navigation and detachment events.
 V_PROP_FREE = (_B_RFT / _A_RFT) * OMEGA  # ~38.2 μm/s in unbounded fluid
 # Wall enhancement: 2-3× from no-slip boundary asymmetric drag
 # Ref: Lauga & Powers 2009, Rep Prog Phys; Felderhof 2010
 WALL_ENHANCEMENT = 2.5  # midpoint of 2-3× published range
+# USAGE: Free-swimming velocity (no wall). Needed for interstitial navigation and detachment events.
 V_PROP_WALL_RFT = V_PROP_FREE * WALL_ENHANCEMENT  # ~95.4 μm/s
 V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibration
 

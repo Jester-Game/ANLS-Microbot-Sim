@@ -1,0 +1,160 @@
+{
+  "01_CancerCell": {
+    "real_diameter_um": 17.0,
+    "real_radius_um": 8.5,
+    "n_verts": 33660,
+    "n_faces": 94687,
+    "scale_factor": 6.81e-08,
+    "surface_area_um2": 985.98,
+    "volume_um3": 2451.99,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 1.7767,
+      "66": 3.5465,
+      "100": 5.3093,
+      "133": 7.0651,
+      "166": 8.8139,
+      "200": 10.5558,
+      "233": 12.2906,
+      "266": 14.0185,
+      "300": 15.7394
+    }
+  },
+  "02_NKCell": {
+    "real_diameter_um": 12.0,
+    "real_radius_um": 6.0,
+    "n_verts": 65531,
+    "n_faces": 166103,
+    "scale_factor": 5.3123e-06,
+    "surface_area_um2": 103.04,
+    "volume_um3": 194.72,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 1.2531,
+      "66": 2.4993,
+      "100": 3.7385,
+      "133": 4.9707,
+      "166": 6.1959,
+      "200": 7.4142,
+      "233": 8.6254,
+      "266": 9.8297,
+      "300": 11.027
+    }
+  },
+  "03_TCell_CAR": {
+    "real_diameter_um": 10.0,
+    "real_radius_um": 5.0,
+    "n_verts": 65531,
+    "n_faces": 181828,
+    "scale_factor": 4.5321e-06,
+    "surface_area_um2": 5.18,
+    "volume_um3": 286.46,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 1.0437,
+      "66": 2.0804,
+      "100": 3.1102,
+      "133": 4.1329,
+      "166": 5.1487,
+      "200": 6.1575,
+      "233": 7.1593,
+      "266": 8.1542,
+      "300": 9.142
+    }
+  },
+  "05_Lymphocyte": {
+    "real_diameter_um": 8.0,
+    "real_radius_um": 4.0,
+    "n_verts": 5979,
+    "n_faces": 14865,
+    "scale_factor": 1.177e-07,
+    "surface_area_um2": 175.26,
+    "volume_um3": 259.25,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 0.8343,
+      "66": 1.6616,
+      "100": 2.4819,
+      "133": 3.2952,
+      "166": 4.1015,
+      "200": 4.9009,
+      "233": 5.6933,
+      "266": 6.4787,
+      "300": 7.2571
+    }
+  },
+  "07_RBC": {
+    "real_diameter_um": 8.0,
+    "real_radius_um": 4.0,
+    "n_verts": 7902,
+    "n_faces": 16028,
+    "scale_factor": 1.188e-07,
+    "surface_area_um2": 137.55,
+    "volume_um3": 89.56,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 0.8343,
+      "66": 1.6616,
+      "100": 2.4819,
+      "133": 3.2952,
+      "166": 4.1015,
+      "200": 4.9009,
+      "233": 5.6933,
+      "266": 6.4787,
+      "300": 7.2571
+    }
+  },
+  "08_Fibroblast": {
+    "real_diameter_um": 15.0,
+    "real_radius_um": 7.5,
+    "n_verts": 23608,
+    "n_faces": 8277,
+    "scale_factor": 1.02912e-05,
+    "surface_area_um2": 268.06,
+    "volume_um3": 381.29,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 1.5673,
+      "66": 3.1276,
+      "100": 4.681,
+      "133": 6.2273,
+      "166": 7.7667,
+      "200": 9.2991,
+      "233": 10.8245,
+      "266": 12.343,
+      "300": 13.8544
+    }
+  },
+  "10_Pericyte": {
+    "real_diameter_um": 12.0,
+    "real_radius_um": 6.0,
+    "n_verts": 15601,
+    "n_faces": 46566,
+    "scale_factor": 1.2168e-06,
+    "surface_area_um2": 247.97,
+    "volume_um3": 388.97,
+    "contact_cross_section_um2_at_overlap_nm": {
+      "0": 0.0,
+      "33": 1.2531,
+      "66": 2.4993,
+      "100": 3.7385,
+      "133": 4.9707,
+      "166": 6.1959,
+      "200": 7.4142,
+      "233": 8.6254,
+      "266": 9.8297,
+      "300": 11.027
+    }
+  },
+  "00_Microbot": {
+    "real_diameter_um": 3.0,
+    "real_length_um": 20.0,
+    "n_turns": 4,
+    "pitch_um": 5.0,
+    "wire_radius_um": 0.5,
+    "surface_area_um2": 188.5,
+    "volume_um3": 49.5,
+    "DLC_asperity_radius_nm": 100,
+    "contact_area_nm2": 31415.9265
+  }
+}

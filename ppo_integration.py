@@ -1,3 +1,4 @@
+# NEEDS RETRAINING on interstitial model (23-dim state, 6 actions)
 
 import torch
 import os
