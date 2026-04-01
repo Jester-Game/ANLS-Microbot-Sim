@@ -275,6 +275,13 @@ def update_evidence(bot: BotState, tissue_stiffness: float, dt: float,
     """
     Physics-based evidence from back-EMF phase lag measurement.
     
+    NOTE: This is a simplified 1-channel model. The monolith used
+    a 5-channel weighted evidence accumulator (stiffness, gradient,
+    flow perturbation, vascular density, collision variance).
+    The single-channel model is adequate because the 24x stiffness
+    ratio produces an unambiguous signal. Multi-channel would add
+    robustness at lower stiffness ratios.
+    
     The helix rotates at ω in a B field. Tissue contact creates
     resistive torque τ_resist ∝ E_tissue × contact_area, which
     slows rotation and shifts the phase of the back-EMF signal.

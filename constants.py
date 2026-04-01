@@ -18,7 +18,8 @@ BOT_LENGTH = 20e-6          # 20 μm helix length
 BOT_R = 1.5e-6              # 1.5 μm helix radius (half of 3μm diameter)
 BOT_TURNS = 4               # number of helix turns
 BOT_PITCH = 5e-6            # 5 μm pitch (length / turns)
-WIRE_R = 0.5e-6             # 0.5 μm wire cross-section radius
+WIRE_R = 0.5e-6             # 0.5 μm wire radius (monolith uses 1.0μm)
+# Standard IP-Dip two-photon line width: 0.5-1.0 μm. Using lower bound.
 FILL_FRACTION = 0.30        # solid volume fraction of helix
 # NOTE: Project summary states 0.35. Using 0.30 from monolith code.
 # This scales V_MAG and therefore MAG_MOM and F_GRAD by ~17%.
@@ -63,6 +64,8 @@ FREQ = 25.0                 # 25 Hz rotation frequency
 OMEGA = 2 * math.pi * FREQ  # angular velocity (rad/s)
 
 # Magnetic moment
+# V_MAG: hollow-shell model (modular) vs solid-cylinder model (monolith)
+# Both give ~1.5e-17 m³ (within 3%). Shell model is more physical.
 V_MAG = math.pi * (BOT_R**2 - (BOT_R - NI_THICKNESS)**2) * BOT_LENGTH * FILL_FRACTION
 MAG_MOM = M_SAT * V_MAG     # ~1.19e-11 A·m²
 
@@ -125,7 +128,9 @@ CARDIAC_PHASE_DEFAULT = 0.0
 # ════════════════════════════════════════════
 ARTERY_RADIUS = 1.577e-3     # 1.577mm mean from mesh (min 1.08, max 2.00)
 ARTERY_LENGTH = 0.242       # 242 mm from mesh analysis
-V_CENTER = 250e-3           # 25 cm/s mean centerline velocity (monolith line 174)
+V_CENTER = 250e-3           # 25 cm/s mean centerline velocity
+# Near peak systolic. Time-averaged may be ~15 cm/s (conservative: fewer kills).
+# Ref: Defined from typical Doppler ulnar artery measurements.
 # Mesh: 1,921,805 vertices (blender/exports/Ulnar_Artery.glb)
 # Legacy: 502,678 vertices (meshes_v2/Ulnar_Artery_v2.glb) — used for 172K result
 # Radius 1.577mm measured from 502K centerline — needs re-extraction from 1.9M

@@ -35,7 +35,7 @@ def build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity, cap_density, tre
     coll_freq = min(getattr(bot, "collision_count", 0) / 100.0, 1.0)
     t_since = min(getattr(bot, "time_since_cap", bot.time) / 60.0, 1.0)
     cap_prox = min(cap_proximity / 0.005, 1.0)
-    wall_adh = 0.5
+    wall_adh = 0.5  # KNOWN ISSUE: constant, wastes 1 of 12 PPO dims
     cap_dens = min(cap_density / 10.0, 1.0)
     bot_vel = min(abs(getattr(bot, "v", 170e-6)) / 300e-6, 1.0)
     remaining = min(treatment_time_remaining / 1200.0, 1.0)
@@ -47,7 +47,8 @@ def ppo_decide_entry(bot, tissue_stiff, flow_vel, cap_proximity, cap_density,
                       treatment_time_remaining, rng):
     ppo = load_ppo()
     if ppo is None:
-        return bot.evidence >= 0.35
+        # Fallback matches evidence mode (not hard threshold)
+        return bot.evidence >= 0.35  # same as EVIDENCE_THRESHOLD
     state = build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity,
                             cap_density, treatment_time_remaining)
     action = ppo.act(state)

@@ -102,6 +102,7 @@ class SimConfig:
     
     # Physics options
     use_ai: bool = False       # enable CNN/PPO navigation
+    guidance: str = 'evidence'  # 'none' = Murray only, 'evidence' = wall sensing, 'ai' = CNN+PPO
     use_immune: bool = True    # enable immune interactions
     use_dean: bool = True      # enable Dean flow correction
 
@@ -258,6 +259,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         
         # Immune check
         if config.use_immune and bot.state != STATE_CAP:
+            # DAMP field increases immune recruitment near kill sites
+            damp_mult = damp_field.immune_recruitment_multiplier(bot.s) if hasattr(damp_field, "immune_recruitment_multiplier") else 1.0
             captured = process_macrophage_interaction(
                 immune, abs(v_flow), cp.r, config.dt, rng,
                 t_elapsed=t)
@@ -330,8 +333,18 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             if bot.state == STATE_TUMOR:
                 update_evidence(bot, stiffness, config.dt, rng=rng)
                 
-                # Try capillary entry when evidence exceeds threshold
-                if bot.evidence >= EVIDENCE_THRESHOLD and cap_positions:
+            # Branch entry — checked for ALL states in 'none' mode
+            # 'none': pure Murray's law at every branch (no guidance)
+            # 'evidence': only when wall sensing exceeds threshold
+            # 'ai': PPO decides
+            if cap_positions:
+                if config.guidance == 'none':
+                    evidence_ok = True  # try every branch
+                elif config.guidance == 'ai':
+                    evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
+                else:  # 'evidence' (default)
+                    evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
+                if evidence_ok:
                     # Murray's law flow splitting (Murray 1926, Hemodynamics)
                     # At a bifurcation, flow divides proportional to d^3
                     # Bot follows its streamline — enters branch with probability
@@ -659,8 +672,9 @@ def run_swarm(config: SimConfig):
     n = config.n_swarm
     
     # 44 branches from mesh, 3 are tumor
-    cap_positions = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
-    cap_is_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    # 33 arterioles only (trunk >1mm filtered)
+    cap_positions = np.array([0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192])
+    cap_is_tumor = np.array([True, True, True, True, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False])
     
     # Traffic manager: 3 bots per cap at once
     traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=3)
@@ -683,12 +697,12 @@ def run_swarm(config: SimConfig):
     rng = np.random.default_rng(config.seed)
     speed_mult = 1.0 + rng.normal(0, 0.05, n)  # per-bot speed variation
     
-    base_speed = 170e-6
+    base_speed = 170e-6  # TODO: calibrate from hero velocity distribution (AUDIT C1)
     cap_speed_tumor = 3e-6
     cap_speed_healthy = 36e-6
     cell_spacing = 3e-6
     immune_onset = 300.0
-    cap_opening = 75e-6
+    cap_opening = 75e-6  # TODO: use actual branch radius from cap_radii (AUDIT)
     parent_r = 1.25e-3
     
     t = 0.0

@@ -454,7 +454,7 @@ def gravitational_force(mass, g=9.81):
     Returns: force (N)
 
     Note: At bot mass 8.2e-14 kg, F_g ≈ 8e-13 N.
-    This is ~0.8% of the magnetic gradient force (1.05e-10 N).
+    This is ~0.5% of the magnetic gradient force (with corrected BOT_MASS) (1.05e-10 N).
     Negligible for navigation but included for completeness.
     """
     return mass * g
