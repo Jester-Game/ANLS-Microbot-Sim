@@ -363,7 +363,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     # Capillary opening radius at the artery wall
                     # Arterioles taper from ~200um trunk to ~5um terminal cap
                     # At the artery junction, opening is ~50-100um (Pries 1995)
-                    cap_opening_r = 75e-6  # 75um opening radius at artery wall
+                    cap_opening_r = cap_radii[nearest_cap] if nearest_cap < len(cap_radii) else 75e-6  # REAL branch radius
                     parent_r = 1.25e-3    # artery radius
                     # Murray law: flow fraction = (d_branch/d_parent)^3
                     flow_frac = (cap_opening_r / parent_r) ** 3
@@ -395,11 +395,15 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         # Physics-only: Murray's law + evidence
                         steer_factor = 1.0 + min(bot.evidence / EVIDENCE_THRESHOLD, 3.0) * 6.0
                         brownian_var = 1.0 + rng.gauss(0, 0.3)
-                        # Evidence-gated sigmoid (replaces x1000 fudge)
                         import math as _m
-                        x = (bot.evidence - EVIDENCE_THRESHOLD) / 0.1
-                        p_steer = 0.5 / (1.0 + _m.exp(-x)) if x > -10 else 0.0
-                        entry_prob = min(0.85, flow_frac + p_steer * brownian_var)
+                        if config.guidance == 'none':
+                            # Pure Murray's law — flow physics only, no steering
+                            entry_prob = min(0.5, flow_frac * brownian_var)
+                        else:
+                            # Evidence-gated sigmoid
+                            x = (bot.evidence - EVIDENCE_THRESHOLD) / 0.1
+                            p_steer = 0.5 / (1.0 + _m.exp(-x)) if x > -10 else 0.0
+                            entry_prob = min(0.85, flow_frac + p_steer * brownian_var)
                         enter = rng.random() < entry_prob
                     
                     if not enter:
