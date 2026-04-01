@@ -244,7 +244,13 @@ CAP_FLOW_TERMINAL = 0.8e-3     # 0.8 mm/s terminal capillary
 # ════════════════════════════════════════════
 # FATIGUE (monolith line 240)
 # ════════════════════════════════════════════
-FATIGUE_DECAY = 0.97           # per-step cumulative fatigue decay
+# FATIGUE_DECAY: fraction of fatigue retained per SECOND (not per step)
+# Cell membrane damage: measurable after 15-60 cycles (Qiang 2019 PNAS 116:19828)
+# Cell repair timescale: hours (not seconds) for membrane remodeling
+# 0.97/s means 3% elastic rebound per second — conservative, actual repair is slower
+# Per-step: 0.97^dt = 0.97^0.002 ≈ 0.99994 (applied each 2ms timestep)
+FATIGUE_DECAY_PER_SEC = 0.97
+FATIGUE_DECAY = FATIGUE_DECAY_PER_SEC ** DT  # ≈ 0.99994 per step           # per-step cumulative fatigue decay
 # ════════════════════════════════════════════
 # DERIVED QUANTITIES
 # ════════════════════════════════════════════
