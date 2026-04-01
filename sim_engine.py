@@ -224,6 +224,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
     # Bot starts pinned to wall (magnetic gradient pins it there)
     cp_start = interpolate_centerline(centerline, s_start)
     bot = BotState(s=s_start, r=cp_start.r - BOT_R - 0.1e-6, pinned=True)  # touching wall
+    bot.visited_caps = set()
+    bot.in_tissue = False
     immune = ImmuneState()
     lysis_tracker = LysisTracker()
     damp_field = DAMPField()
@@ -326,7 +328,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot.state = STATE_TUMOR
             
             if bot.state == STATE_TUMOR:
-                update_evidence(bot, stiffness, config.dt)
+                update_evidence(bot, stiffness, config.dt, rng=rng)
                 
                 # Try capillary entry when evidence exceeds threshold
                 if bot.evidence >= EVIDENCE_THRESHOLD and cap_positions:
@@ -368,6 +370,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     n_nearby = sum(1 for d in dists_to_caps if d < 0.01)
                     time_remaining = config.max_time - t
                     
+                    # Skip capillaries already visited
+                    if nearest_cap in bot.visited_caps:
+                        continue
                     if config.use_ai:
                         # PPO makes the steering decision
                         enter = ppo_decide_entry(
@@ -377,7 +382,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         # Physics-only: Murray's law + evidence
                         steer_factor = 1.0 + min(bot.evidence / EVIDENCE_THRESHOLD, 3.0) * 6.0
                         brownian_var = 1.0 + rng.gauss(0, 0.3)
-                        entry_prob = min(0.7, flow_frac * steer_factor * brownian_var * 1000)
+                        # Evidence-gated sigmoid (replaces x1000 fudge)
+                        import math as _m
+                        x = (bot.evidence - EVIDENCE_THRESHOLD) / 0.1
+                        p_steer = 0.5 / (1.0 + _m.exp(-x)) if x > -10 else 0.0
+                        entry_prob = min(0.85, flow_frac + p_steer * brownian_var)
                         enter = rng.random() < entry_prob
                     
                     if not enter:
@@ -484,15 +493,22 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # Decay fatigue on all tracked cells
                 lysis_tracker.fatigue_field.decay_all()
             
-            # Exit capillary after dwell time
+            # Exit capillary after dwell time (fenestration exit into tissue)
             if bot.cap_dwell > 30.0:  # max 30s in capillary
                 bot.state = STATE_TUMOR
+                # Mark cap as visited — physically cannot re-enter same fenestration
+                if bot.cap_idx is not None:
+                    bot.visited_caps.add(bot.cap_idx)
                 bot.in_cap = False
+                bot.in_tissue = True  # now in interstitial space
                 bot.cap_idx = None
                 bot.cap_progress = 0
                 bot.cap_dwell = 0
                 bot.n_contacts = 0
-                bot.evidence = 0.0  # reset evidence — must re-detect tumor
+                bot.evidence = 0.0  # reset evidence
+                # Bot continues along artery arc-length for position tracking
+                # but physically it has exited through fenestration
+                # It can enter OTHER capillaries but not ones already visited
         
         # Record trajectory
         if config.save_trajectory and step_i % config.trajectory_sample_rate == 0:
@@ -582,9 +598,13 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     cap_branch_ids = ['32','31','35','17','36','27','29','30','9','28','37','41','20','21','42','43','11','44','12','47','18','19','50','51','6','53','5','52','26','57','16','56','14','15','58','59','22','60','23','61','3','65','2','64']
     print(f"  Dijkstra paths: {sum(len(v) for v in dijkstra_3d.values())} loaded for {len(dijkstra_3d)} branches")
     
-    cap_positions = [    0.047, 0.047, 0.0517, 0.0517, 0.0517, 0.0517, 0.0557, 0.0557, 0.0661, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1496, 0.1646, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192, 0.192]  # 44 arteriole mouths from mesh
-    cap_radii = [0.00039, 0.00186, 0.00171, 0.00029, 0.00044, 0.00044, 0.00171, 0.00049, 0.00058, 0.00087, 0.00194, 0.00087, 0.00026, 0.0002, 0.00212, 0.00026, 0.00028, 0.00151, 0.00043, 0.00043, 0.00022, 0.00035, 0.00022, 0.00035, 0.00083, 0.00083, 0.00043, 0.00193, 0.00061, 0.00061, 0.00031, 0.00129, 0.00029, 0.00047, 0.00154, 0.00047, 0.0003, 0.0012, 0.00034, 0.00034, 0.00087, 0.00087, 0.00048, 0.00105]  # arteriole radii from mesh
-    cap_is_tumor = [False, True, True, False, False, False, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]  # True = tumor-feeding arteriole
+    # 33 ARTERIOLES ONLY (trunk r>1mm filtered out)
+    # Tumor arterioles: 32(s=47), 17,27,36(s=51.7), 30(s=55.7)
+    PARENT_R = 1.25e-3
+    cap_positions = [0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192]
+    cap_radii = [0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3]
+    print(f"  Branches: {len(cap_positions)} arterioles, 5 tumor-feeding")
+    cap_is_tumor = [True, True, True, True, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]
     print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
     
     print(f"╔══════════════════════════════════════╗")
