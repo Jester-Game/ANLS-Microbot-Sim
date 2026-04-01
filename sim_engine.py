@@ -461,7 +461,6 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     ifp = interstitial_fluid_pressure(dist_from_center, tumor.radius)
                     # IFP gradient force on bot: F_ifp = -∇P × V_bot
                     # Opposing velocity reduction: v_reduction = F_ifp × A_bot / (6πηr)
-                    from constants import GAMMA_0
                     import math as _m3
                     A_bot = _m3.pi * 1.5e-6**2  # bot cross-section
                     ifp_grad = 2 * 2000 * dist_from_center / (tumor.radius**2)  # Pa/m
