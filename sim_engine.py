@@ -493,6 +493,16 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     )
                     bot.cancer_kills += _ir['cancer_kills']
                     bot.healthy_kills += _ir['healthy_kills']
+                    # Record in lysis_tracker so r.lysis.cancer_kills is correct
+                    for _k in range(_ir['cancer_kills']):
+                        from lysis import LysisEvent
+                        lysis_tracker.record_kill(LysisEvent(
+                            time=t, position_s=bot.s, cell_type='cancer',
+                            stress_pa=10397, cumulative_fatigue=4725))
+                    for _k in range(_ir['healthy_kills']):
+                        lysis_tracker.record_kill(LysisEvent(
+                            time=t, position_s=bot.s, cell_type='healthy',
+                            stress_pa=1250, cumulative_fatigue=27500))
                     bot.n_contacts += _ir['total_contacts']
                     # Log
                     if _ir['cancer_kills'] > 0 or _ir['healthy_kills'] > 0:
@@ -526,6 +536,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot.cap_progress = 0
                 bot.cap_dwell = 0
                 bot.n_contacts = 0
+                bot._interstitial_done = False
                 bot.evidence = 0.0  # reset evidence
                 # Bot continues along artery arc-length for position tracking
                 # but physically it has exited through fenestration
