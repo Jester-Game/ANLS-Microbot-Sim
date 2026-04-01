@@ -65,11 +65,7 @@ from ppo_integration import load_ppo, ppo_decide_entry, build_ppo_state
 from immune import (
     ImmuneState, process_macrophage_interaction,
     tam_drag_multiplier, DAMPField, fibrin_drag_multiplier,
-            # Force #23: Protein corona drag (Yang 2019)
-            # Serum proteins adsorb → drag increases ~0.3% per minute
-            from immune import corona_drag_multiplier
-            gamma_eff *= corona_drag_multiplier(t)
-    coating_degradation,
+    coating_degradation, corona_drag_multiplier,
 )
 
 
@@ -288,6 +284,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             
             # Fibrin drag
             gamma_eff *= fibrin_drag_multiplier(t, bot.coating_integrity)
+            # Force #23: Protein corona drag (Yang 2019)
+            gamma_eff *= corona_drag_multiplier(t)
             
             # Radial update
             dr = F_net / gamma_eff * config.dt
