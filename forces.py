@@ -220,6 +220,7 @@ def fahraeus_lindqvist_ratio(vessel_diameter_um):
     if d < 5:
         d = 5  # clamp to avoid singularity
     # Pries 1992 empirical fit
+    # Pries 1992 empirical fit (reference only — simplified model used below)
     eta_45 = 220 * math.exp(-1.3 * d) + 3.2 - 2.44 * math.exp(-0.06 * d ** 0.645)
     eta_rel = (1 + (eta_45 - 1) * ((1 - 0.45) ** (-1) - 1) /
                ((1 - 0.45) ** (-1) - 1))
@@ -353,6 +354,9 @@ def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
 # ═══════════════════════════════════════════════════
 # FORCE 15: RBC Train Blocking
 # ═══════════════════════════════════════════════════
+# NOTE: This force is defined but not called in the hero loop.
+# It SHOULD be called during capillary traversal for realism.
+# Integration point: sim_engine.py capillary section.
 def rbc_train_blocking(cap_radius, progress, velocity, dt, rng,
                        rbc_diameter=8e-6):
     """
@@ -387,6 +391,8 @@ def rbc_train_blocking(cap_radius, progress, velocity, dt, rng,
 # ═══════════════════════════════════════════════════
 # FORCE 16: Blood Cell Collision Force
 # ═══════════════════════════════════════════════════
+# NOTE: Defined but not called in hero loop. Would add stochastic
+# velocity perturbation during artery traversal.
 def blood_cell_collision_force(velocity, rbc_density=0.45,
                                 cell_radius=4e-6, bot_radius=1.5e-6):
     """
@@ -463,6 +469,9 @@ def gravitational_force(mass, g=9.81):
 # ═══════════════════════════════════════════════════
 # FORCE 19: Interstitial Fluid Pressure
 # ═══════════════════════════════════════════════════
+# NOTE: Defined but not connected to hero loop.
+# Should oppose bot entry into tumor (IFP gradient).
+# Ref: Jain 2005 Science 307:58-62
 def interstitial_fluid_pressure(distance_from_tumor_center,
                                  tumor_radius, P_center=2000.0):
     """
@@ -566,6 +575,8 @@ def lubrication_drag_multiplier(gap, radius):
 # ═══════════════════════════════════════════════════
 # FORCE 23: Protein Corona Drag
 # ═══════════════════════════════════════════════════
+# NOTE: Defined but not called. immune.py has corona_drag_multiplier()
+# which is also not called in hero loop. One should be wired in.
 def protein_corona_drag(base_drag, time_in_blood, half_life=345600):
     """
     Increasing drag from protein corona formation on bot surface.

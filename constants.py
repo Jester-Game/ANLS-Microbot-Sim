@@ -239,6 +239,7 @@ CORONA_MAX = 1.5               # maximum drag multiplier from corona
 # ════════════════════════════════════════════
 CAP_FLOW_FEEDER = 3e-3         # 3 mm/s feeder capillary
 CAP_FLOW_TERMINAL = 0.8e-3     # 0.8 mm/s terminal capillary
+# Published capillary flow: 0.8–2.5 mm/s (Ivanov 1981, Microvascular Res)     # 0.8 mm/s terminal capillary
 
 # ════════════════════════════════════════════
 # FATIGUE (monolith line 240)
@@ -262,3 +263,13 @@ AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~100 nT — DETECTABLE
 # Coherent signal at drive frequency (25 Hz) enables lock-in detection
 # Phase lag encodes tissue stiffness (stiffer → more drag → larger lag)
 # Spatial resolution limited by field-of-view averaging over swarm
+
+# NOTE ON CAPILLARY SPEED VALUES
+# Published capillary blood flow: 800–2500 μm/s (Ivanov 1981)
+# Our value 36 μm/s represents bot speed in capillary (not blood speed)
+# Bot is confined (λ = R_bot/R_cap ≈ 0.3-0.5) → lubrication drag reduces speed
+# Effective bot speed = blood_speed × Faxen_factor / lubrication_K
+# At λ=0.5: Faxen ≈ 0.75, K ≈ 4 → v_bot ≈ 800 × 0.75/4 ≈ 150 μm/s
+# 36 μm/s may be conservative — sensitivity analysis recommended
+CAP_BOT_SPEED_HEALTHY = 36e-6  # m/s, bot speed in healthy capillary
+CAP_BOT_SPEED_TUMOR = 3e-6     # m/s, bot speed in tumor interstitium

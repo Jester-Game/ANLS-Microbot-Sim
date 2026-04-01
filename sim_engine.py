@@ -65,6 +65,10 @@ from ppo_integration import load_ppo, ppo_decide_entry, build_ppo_state
 from immune import (
     ImmuneState, process_macrophage_interaction,
     tam_drag_multiplier, DAMPField, fibrin_drag_multiplier,
+            # Force #23: Protein corona drag (Yang 2019)
+            # Serum proteins adsorb → drag increases ~0.3% per minute
+            from immune import corona_drag_multiplier
+            gamma_eff *= corona_drag_multiplier(t)
     coating_degradation,
 )
 
@@ -305,6 +309,10 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             F_brown = brownian_force_magnitude(gamma_eff, temperature=310.15, dt=config.dt)
             # Axial Brownian displacement
             brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
+            # Force #16: Blood cell collision kicks (Leverett 1972)
+            from forces import blood_cell_collision_force
+            F_collision = blood_cell_collision_force(abs(v_ax) if "v_ax" in dir() else 170e-6)
+            brown_ds += (F_collision * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Radial Brownian displacement  
             brown_dr = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Angular Brownian displacement
@@ -438,8 +446,35 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # In capillary tube: 36 um/s (blood flow)
                 # After fenestration exit into tumor ECM: ~3 um/s (tissue resistance)
                 # Bot is pushing through dense collagen matrix, not flowing in blood
-                cap_speed = 3e-6 if is_in_tumor(bot.s, tumor) else 36e-6
-                bot.cap_progress += cap_speed * config.dt
+                # Force #7: Fahraeus-Lindqvist viscosity correction in capillary
+                # Pries 1992: apparent viscosity drops in vessels < 300μm
+                from forces import fahraeus_lindqvist_ratio
+                cap_r_local = cap_radii[bot.cap_idx] if bot.cap_idx is not None and bot.cap_idx < len(cap_radii) else 5e-6
+                fl_ratio = fahraeus_lindqvist_ratio(cap_r_local * 2e6)  # diameter in μm
+                base_cap_speed = 3e-6 if is_in_tumor(bot.s, tumor) else 36e-6
+                # Lower viscosity → faster flow → faster bot
+                cap_speed = base_cap_speed / max(fl_ratio, 0.5)
+                # Force #19: Interstitial fluid pressure opposes bot in tumor
+                # Jain 2005: IFP elevated at tumor center, drives fluid outward
+                # This OPPOSES bot entry and slows traversal
+                from forces import interstitial_fluid_pressure
+                if is_in_tumor(bot.s, tumor):
+                    dist_from_center = abs(bot.s - tumor.center_s)
+                    ifp = interstitial_fluid_pressure(dist_from_center, tumor.radius)
+                    # IFP gradient force on bot: F_ifp = -∇P × V_bot
+                    # Opposing velocity reduction: v_reduction = F_ifp × A_bot / (6πηr)
+                    from constants import GAMMA_0
+                    import math as _m3
+                    A_bot = _m3.pi * 1.5e-6**2  # bot cross-section
+                    ifp_grad = 2 * 2000 * dist_from_center / (tumor.radius**2)  # Pa/m
+                    v_ifp = ifp_grad * A_bot / GAMMA_0  # opposing velocity
+                    cap_speed = max(cap_speed * 0.1, cap_speed - v_ifp)  # floor at 10%
+                # Force #15: RBC train blocking (Secomb 1987)
+                from forces import rbc_train_blocking
+                cap_r_blocking = cap_radii[bot.cap_idx] if bot.cap_idx is not None and bot.cap_idx < len(cap_radii) else 5e-6
+                rbc_mult = rbc_train_blocking(cap_r_blocking, bot.cap_progress, cap_speed, config.dt, rng)
+                cap_speed_effective = cap_speed * rbc_mult
+                bot.cap_progress += cap_speed_effective * config.dt
                 cell_spacing = 3e-6  # 3um between cells (monolith line 281)
                 
                 # Check if bot reached a new cell
@@ -491,9 +526,23 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         # Every cell in interstitial space gets contacted
                         # (no contact_probability — bot is actively propelling through tissue)
                         cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
-                        contact_dt = cell_spacing / cap_speed
+                        contact_dt = cell_spacing / max(cap_speed_effective if 'cap_speed_effective' in dir() else cap_speed, 1e-9)
+                        # Force #20: Viscoelastic stress relaxation (Verdier 2003)
+                        # Cell deforms under sustained contact → stress drops exponentially
+                        # σ(t) = σ₀ × exp(-t/τ_relax), τ_relax ≈ 0.5s for cells
+                        # This makes single-contact kills require higher initial stress
+                        # and makes cumulative fatigue from multiple contacts meaningful
+                        from forces import viscoelastic_stress_decay
+                        tau_relax = 0.5  # seconds (Verdier 2003, J Theor Med)
+                        # Effective stress = time-averaged stress over contact
+                        # ∫₀ᵗ σ₀·exp(-s/τ) ds / t = σ₀·τ·(1-exp(-t/τ))/t
+                        if contact_dt > 0 and tau_relax > 0:
+                            import math as _m4
+                            avg_factor = tau_relax * (1 - _m4.exp(-contact_dt/tau_relax)) / contact_dt
+                        else:
+                            avg_factor = 1.0
                         killed = lysis_tracker.fatigue_field.accumulate(
-                            cell_id, stress, contact_dt)
+                            cell_id, stress * avg_factor, contact_dt)  # viscoelastic-corrected
                         
                         if killed:
                             event = LysisEvent(
@@ -706,7 +755,8 @@ def run_swarm(config: SimConfig):
     cap_speed_healthy = 36e-6
     cell_spacing = 3e-6
     immune_onset = 300.0
-    cap_opening = 75e-6  # TODO: use actual branch radius from cap_radii (AUDIT)
+    # TODO: Use real branch radii like hero loop (cap_radii[nearest])
+    cap_opening = 75e-6  # PLACEHOLDER — hero uses real radii  # TODO: use actual branch radius from cap_radii (AUDIT)
     parent_r = 1.25e-3
     
     t = 0.0
@@ -737,7 +787,8 @@ def run_swarm(config: SimConfig):
             for i in idxs:
                 stiff = tissue_stiffness(s[i], tumor)
                 if stiff > 1000:
-                    evidence[i] = min(evidence[i] + stiff/12000 * dt * 0.5, 2.0)
+                    # Evidence: same model as hero (EVIDENCE_RATE_TUMOR per second)
+                    evidence[i] = min(evidence[i] + 0.08 * dt, 2.0)  # 0.08/s, matches hero
                 else:
                     evidence[i] *= 0.999
                 
@@ -749,7 +800,11 @@ def run_swarm(config: SimConfig):
                         flow_frac = (cap_opening / parent_r) ** 3
                         steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
                         brown = 1.0 + rng.normal(0, 0.3)
-                        p = min(0.7, flow_frac * steer * brown * 1000)
+                        # Evidence-gated sigmoid (matches hero entry model)
+                        import math as _m2
+                        x2 = (evidence[i] - EVIDENCE_THRESHOLD) / 0.1
+                        p_steer2 = 0.5 / (1.0 + _m2.exp(-x2)) if x2 > -10 else 0.0
+                        p = min(0.85, flow_frac + p_steer2 * brown)
                         if rng.random() < p:
                             # Ask traffic manager
                             if traffic.request_entry(i, nearest):
@@ -901,7 +956,7 @@ def run_swarm_fast(config):
     immune_onset = 300.0
     cap_opening = 75e-6
     parent_r = 1.25e-3
-    flow_frac_base = (cap_opening / parent_r) ** 3
+    flow_frac_base = (cap_opening / parent_r) ** 3  # TODO: per-branch radii like hero
     
     t = 0.0
     steps = int(config.max_time / dt)

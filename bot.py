@@ -171,7 +171,7 @@ def compute_wall_forces(bot: BotState, gap: float,
     # vdW is attractive (toward wall, +), DLVO is repulsive (away, -)
     # vdW function returns negative → take abs for toward-wall
     # DLVO function returns positive via abs() → negate for repulsive
-    F_net = F_grad + abs(F_vdw) - abs(F_edl) + F_brownian
+    F_net = F_grad + abs(F_vdw) - abs(F_edl)
     
     # Drag modifications
     gamma_eff = gamma_base

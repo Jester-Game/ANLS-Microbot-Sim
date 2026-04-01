@@ -10,6 +10,15 @@ in stiff ECM (~12 kPa from collagen crosslinking). Healthy tissue
 surrounding the tumor is ~500 Pa.
 
 Ref: Paszek et al. 2005, Cancer Cell 8:241-254
+
+
+Kill mechanism: Bot traverses capillary lumen. DLC nano-asperities
+(100nm) protrude through tumor endothelial fenestrations (200nm–1.2μm,
+J. Pers. Med. 2021;11:124). Bot does NOT exit through fenestrations —
+the 3μm bot diameter exceeds fenestration pore size. Contact stress is
+transmitted through the fenestration to perivascular cells embedded in
+stiff tumor ECM (12 kPa). Healthy endothelium has smaller/fewer
+fenestrations and softer ECM (500 Pa), producing insufficient stress.
 """
 import math
 from dataclasses import dataclass
