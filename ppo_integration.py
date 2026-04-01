@@ -8,7 +8,7 @@ def load_ppo():
     global _ppo_model
     if _ppo_model is not None:
         return _ppo_model
-    pth = os.path.join(os.path.dirname(__file__), "ppo_nav_retrained.pth")
+    pth = os.path.join(os.path.dirname(__file__), "ppo_bc_pretrained.pth")
     if not os.path.exists(pth):
         return None
     try:
@@ -20,7 +20,7 @@ def load_ppo():
         model.load_state_dict(state)
         model.eval()
         _ppo_model = model
-        print("  PPO agent loaded from ppo_nav_retrained.pth")
+        print("  PPO agent loaded from ppo_bc_pretrained.pth")
         return model
     except Exception as e:
         print(f"  PPO load error: {e}")

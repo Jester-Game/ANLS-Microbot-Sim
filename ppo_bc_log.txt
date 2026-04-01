@@ -1,0 +1,30 @@
+==================================================
+STAGE 1: Collecting demos (optimized)
+==================================================
+  16500 demos in 0.1s
+  ENTER: 2500, CONTINUE: 14000
+
+Training BC...
+  Epoch 0: loss=1.3959 acc=0.152
+  Epoch 50: loss=0.8898 acc=0.848
+  Epoch 100: loss=0.7488 acc=1.000
+  Epoch 150: loss=0.7449 acc=1.000
+BC done. Accuracy: 1.000
+
+==================================================
+STAGE 2: PPO fine-tuning (300 epochs × 20 trials)
+==================================================
+  Epoch 0/300: 96.5 kills/bot, 101 caps
+  Epoch 25/300: 97.8 kills/bot, 99 caps
+  Epoch 50/300: 98.5 kills/bot, 97 caps
+  Epoch 75/300: 4.3 kills/bot, 4 caps
+  Epoch 100/300: 8.0 kills/bot, 8 caps
+  Epoch 125/300: 0.0 kills/bot, 0 caps
+  Epoch 150/300: 0.0 kills/bot, 0 caps
+  Epoch 175/300: 0.0 kills/bot, 0 caps
+  Epoch 200/300: 0.0 kills/bot, 0 caps
+  Epoch 225/300: 0.0 kills/bot, 0 caps
+  Epoch 250/300: 0.0 kills/bot, 0 caps
+  Epoch 275/300: 0.0 kills/bot, 0 caps
+
+Done. Best: 104.5 kills/bot
