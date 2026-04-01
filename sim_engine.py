@@ -210,7 +210,7 @@ def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
 # ════════════════════════════════════════
 
 def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
-                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None) -> TrialResult:
+                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None, voxel_grid=None) -> TrialResult:
     """
     Run a single hero bot with full 23-force physics.
     
@@ -494,6 +494,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         guidance=config.guidance,
                         fatigue_decay_per_sec=0.97,
                     )
+                    if voxel_grid is not None and hasattr(bot, "pos_3d"):
+                        voxel_grid.record_lysis(bot.pos_3d, "cancer", 1)
                     bot.cancer_kills += _ir['cancer_kills']
                     bot.healthy_kills += _ir['healthy_kills']
                     # Record in lysis_tracker so r.lysis.cancer_kills is correct
@@ -655,7 +657,13 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     for i in range(config.n_heroes):
         hero_seed = config.seed + i
         print(f"\n  Hero {i+1}/{config.n_heroes} (seed={hero_seed})...", end=" ", flush=True)
-        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii)
+        # Create VoxelTumorGrid for hero trials
+        if not hasattr(run_trial, "_voxel_grid"):
+            from tumor import VoxelTumorGrid
+            tumor_3d_center = [0.005, -0.052, -0.004]
+            run_trial._voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
+        voxel_grid = run_trial._voxel_grid
+        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii, voxel_grid=voxel_grid)
         s = result.summary()
         print(f"kills={s['cancer_kills']}c/{s['healthy_kills']}h, "
               f"state={s['final_state']}, "
@@ -683,7 +691,7 @@ def run_swarm(config: SimConfig):
     import random
     import math
     from artery import load_centerline_from_csv
-    from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position
+    from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position, VoxelTumorGrid
     from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
     from forces import hertzian_contact_stress, dlc_amplified_stress
     from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
@@ -691,6 +699,10 @@ def run_swarm(config: SimConfig):
     
     centerline = load_centerline_from_csv(config.centerline_csv)
     tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
+    # Tumor center in 3D: offset from artery at tumor arc-length position
+    tumor_3d_center = [0.005, -0.052, -0.004]  # approximate from Blender coords
+    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
     n = config.n_swarm
     
     # 44 branches from mesh, 3 are tumor
@@ -884,6 +896,10 @@ def run_swarm_fast(config):
     
     centerline = load_centerline_from_csv(config.centerline_csv)
     tumor = TumorConfig(center_s=config.tumor_s_absolute)
+    # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
+    # Tumor center in 3D: offset from artery at tumor arc-length position
+    tumor_3d_center = [0.005, -0.052, -0.004]  # approximate from Blender coords
+    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
     n = config.n_swarm
     dt = config.dt
     artery_len = centerline[-1].s
