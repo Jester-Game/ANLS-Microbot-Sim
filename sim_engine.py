@@ -478,8 +478,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # Bot traverses arteriole (cap_progress tracks distance)
                 # When it reaches terminal end (~0.5mm), exits into interstitial space
                 # and navigates among cells in 3D (replaces linear cell-by-cell pass)
-                ARTERIOLE_LENGTH = 0.5e-3  # 0.5mm to terminal capillary bed
-                if bot.cap_progress >= ARTERIOLE_LENGTH and not getattr(bot, '_interstitial_done', False):
+                INTERSTITIAL_ENTRY_TIME = 5.0  # seconds of vascular traversal before interstitial exit
+                if bot.cap_dwell >= INTERSTITIAL_ENTRY_TIME and not getattr(bot, '_interstitial_done', False):
                     bot._interstitial_done = True
                     from interstitial import InterstitialSpace, simulate_interstitial
                     _is_tumor_zone = is_in_tumor(bot.s, tumor)
@@ -504,7 +504,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # Legacy path: if interstitial already done, skip cell contacts
                 if getattr(bot, '_interstitial_done', False):
                     pass
-                elif bot.cap_progress < ARTERIOLE_LENGTH if 'ARTERIOLE_LENGTH' in dir() else True:
+                elif bot.cap_dwell < INTERSTITIAL_ENTRY_TIME if 'INTERSTITIAL_ENTRY_TIME' in dir() else True:
                     cell_spacing = 3e-6
                     cells_passed = int(bot.cap_progress / cell_spacing)
                     # Vascular traversal phase — no cell contacts yet
