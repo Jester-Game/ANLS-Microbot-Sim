@@ -1,0 +1,10 @@
+Loading VoxelTumorGrid...
+    Populating 1,536,448 voxels inside tumor (blob shape)...
+  VoxelTumorGrid: 120³ voxels, 48.4 MB
+    Total: 2,217,435,700 cells (781,992,486 cancer, 724,683,202 healthy)
+BC transferred
+REAL PPO: 23-dim, 6 actions, 2,217,435,700 cells
+============================================================
+  Ep    0:   6.9c 0h caps=117 rv=3482 lr=5.0e-05 [0.0h]
+  Ep   50:   6.2c 0h caps=103 rv=3484 lr=5.0e-05 [0.0h]
+  Ep  100:   6.5c 0h caps=116 rv=3421 lr=4.9e-05 [0.0h]
