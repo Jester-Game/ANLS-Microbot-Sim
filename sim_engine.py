@@ -474,85 +474,43 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot.cap_progress += cap_speed_effective * config.dt
                 cell_spacing = 3e-6  # 3um between cells (monolith line 281)
                 
-                # Check if bot reached a new cell
-                cells_passed = int(bot.cap_progress / cell_spacing)
-                if cells_passed > bot.n_contacts:
-                    # New cell contact — bot has exited through fenestration
-                    # into tumor interstitial space. Contact is with cells
-                    # embedded in ECM, not inside the capillary tube.
+                # INTERSTITIAL NAVIGATION MODEL
+                # Bot traverses arteriole (cap_progress tracks distance)
+                # When it reaches terminal end (~0.5mm), exits into interstitial space
+                # and navigates among cells in 3D (replaces linear cell-by-cell pass)
+                ARTERIOLE_LENGTH = 0.5e-3  # 0.5mm to terminal capillary bed
+                if bot.cap_progress >= ARTERIOLE_LENGTH and not getattr(bot, '_interstitial_done', False):
+                    bot._interstitial_done = True
+                    from interstitial import InterstitialSpace, simulate_interstitial
+                    _is_tumor_zone = is_in_tumor(bot.s, tumor)
+                    _space = InterstitialSpace(is_tumor=_is_tumor_zone)
+                    _space.populate(rng, n_cells=40)
+                    _ir = simulate_interstitial(
+                        _space, rng,
+                        dwell_time=25.0,  # seconds in interstitial space
+                        guidance=config.guidance,
+                        fatigue_decay_per_sec=0.97,
+                    )
+                    bot.cancer_kills += _ir['cancer_kills']
+                    bot.healthy_kills += _ir['healthy_kills']
+                    bot.n_contacts += _ir['total_contacts']
+                    # Log
+                    if _ir['cancer_kills'] > 0 or _ir['healthy_kills'] > 0:
+                        print(f'      Interstitial: {_ir["cancer_kills"]}c/{_ir["healthy_kills"]}h '
+                              f'({_ir["total_contacts"]} contacts in {_ir["cells_cancer"]} cancer cells)')
+                    # After interstitial, trigger cap exit
+                    bot.cap_dwell = 999  # forces exit on next iteration
+
+                # Legacy path: if interstitial already done, skip cell contacts
+                if getattr(bot, '_interstitial_done', False):
+                    pass
+                elif bot.cap_progress < ARTERIOLE_LENGTH if 'ARTERIOLE_LENGTH' in dir() else True:
+                    cell_spacing = 3e-6
+                    cells_passed = int(bot.cap_progress / cell_spacing)
+                    # Vascular traversal phase — no cell contacts yet
                     bot.n_contacts = cells_passed
-                    cell_type, cell_stiff, cell_r = cell_at_position(
-                        bot.s, tumor, rng)
                     
-                    # Fenestration exit model:
-                    # Bot squeezes through gaps in tumor capillary endothelium
-                    # (100nm - 2um fenestrations from defective angiogenesis)
-                    # Tapered CAD front enables passage through nm-scale gaps
-                    # Once in interstitial space, bot contacts cells in stiff ECM
-                    
-                    # Contact stress from DLC surface against cell in ECM
-                    # ECM stiffness determines compression: tumor=12kPa, healthy=500Pa
-                    # Bot propulsion force presses DLC asperities into cell
-                    from forces import hertzian_contact_stress, dlc_amplified_stress
-                    from constants import F_GRAD_0, DLC_AMPLIFICATION
-                    
-                    # Hertz contact: F_grad presses bot against cell
-                    # overlap from force balance: F = (4/3)*E*sqrt(R)*overlap^(3/2)
-                    from constants import E_DLC
-                    R_eff = (BOT_R * cell_r) / (BOT_R + cell_r)
-                    import math
-                    # Use TISSUE stiffness, not cell stiffness
-                    # Cell is embedded in ECM — can't move away
-                    # Tumor ECM (12kPa) → high stress → kills
-                    # Healthy ECM (500Pa) → low stress → survives
-                    E_combined = tissue_stiffness(bot.s, tumor)
-                    if E_combined > 0 and R_eff > 0:
-                        # Compute E* first, then use for overlap (AUDIT S8)
-                            nu_bot, nu_tissue = 0.3, 0.4  # ECM is porous, not incompressible
-                            E_star_local = 1.0 / ((1-nu_bot**2)/E_DLC + (1-nu_tissue**2)/E_combined)
-                            overlap = (3*F_GRAD_0 / (4*E_star_local*math.sqrt(R_eff)))**(2/3)
-                    else:
-                        overlap = 0
-                    
-                    if overlap > 0:
-                        # Base Hertz stress: E_bot=DLC, E_cell=tissue stiffness
-                        base_stress = hertzian_contact_stress(E_DLC, E_combined, BOT_R, cell_r, overlap)
-                        # DLC nano-asperity amplification (7.5x, bounded 5-10x)
-                        stress = dlc_amplified_stress(base_stress)
-                        
-                        # Every cell in interstitial space gets contacted
-                        # (no contact_probability — bot is actively propelling through tissue)
-                        cell_id = lysis_tracker.fatigue_field.get_or_create(cell_type)
-                        contact_dt = cell_spacing / max(cap_speed_effective if 'cap_speed_effective' in dir() else cap_speed, 1e-9)
-                        # Force #20: Viscoelastic stress relaxation (Verdier 2003)
-                        # Cell deforms under sustained contact → stress drops exponentially
-                        # σ(t) = σ₀ × exp(-t/τ_relax), τ_relax ≈ 0.5s for cells
-                        # This makes single-contact kills require higher initial stress
-                        # and makes cumulative fatigue from multiple contacts meaningful
-                        from forces import viscoelastic_stress_decay
-                        tau_relax = 0.5  # seconds (Verdier 2003, J Theor Med)
-                        # Effective stress = time-averaged stress over contact
-                        # ∫₀ᵗ σ₀·exp(-s/τ) ds / t = σ₀·τ·(1-exp(-t/τ))/t
-                        if contact_dt > 0 and tau_relax > 0:
-                            import math as _m4
-                            avg_factor = tau_relax * (1 - _m4.exp(-contact_dt/tau_relax)) / contact_dt
-                        else:
-                            avg_factor = 1.0
-                        killed = lysis_tracker.fatigue_field.accumulate(
-                            cell_id, stress * avg_factor, contact_dt)  # viscoelastic-corrected
-                        
-                        if killed:
-                            event = LysisEvent(
-                                time=t, position_s=bot.s,
-                                cell_type=cell_type, stress_pa=stress,
-                                cumulative_fatigue=lysis_tracker.fatigue_field.cells[cell_id].cumulative)
-                            lysis_tracker.record_kill(event)
-                            if cell_type == 'cancer':
-                                bot.cancer_kills += 1
-                            else:
-                                bot.healthy_kills += 1
-                            damp_field.add_signal(t, bot.s)
-                
+
                 # Decay fatigue on all tracked cells
                 lysis_tracker.fatigue_field.decay_all()
             
