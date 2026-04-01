@@ -1,0 +1,381 @@
+"""
+ANLS Interstitial Navigation Model
+===================================
+Replaces the 1D linear capillary traversal with a 3D interstitial space model.
+
+The bot enters an arteriole, travels through the vascular tree, exits through
+fenestrations into the tumor interstitial space, and NAVIGATES among cells.
+
+Key difference from old model:
+  OLD: Linear pass, each cell contacted exactly once, most survive
+  NEW: 3D navigation, bot can revisit cells, 2 contacts = kill
+
+Usage: from interstitial import InterstitialSpace, simulate_interstitial
+"""
+import math
+import random
+from dataclasses import dataclass, field
+from typing import List, Tuple, Optional
+
+
+@dataclass
+class InterstitialCell:
+    """A single cell in the interstitial space."""
+    x: float           # position in μm (local coords, relative to exit point)
+    y: float
+    z: float
+    cell_type: str      # 'cancer', 'healthy', 'stromal'
+    radius: float       # μm
+    stiffness: float    # Pa (ECM stiffness around this cell)
+    fatigue: float = 0.0        # accumulated fatigue (Pa·s)
+    n_contacts: int = 0         # number of bot contacts
+    alive: bool = True
+    
+    # Mesh-derived physics (if available, otherwise sphere defaults)
+    effective_radius_at_overlap: Optional[list] = None  # R*(δ) from OBJ mesh
+    contact_area_at_overlap: Optional[list] = None      # A(δ) from OBJ mesh
+
+
+@dataclass  
+class InterstitialSpace:
+    """
+    3D interstitial tissue volume around an arteriole exit point.
+    
+    The space is modeled as a cylindrical volume (radius ~50μm, depth ~100μm)
+    extending from the vessel wall into the surrounding tissue.
+    Cells are distributed within this volume based on tissue type.
+    
+    Ref: Jain 2005, tumor interstitial space structure
+    """
+    cells: List[InterstitialCell] = field(default_factory=list)
+    radius_um: float = 50.0     # μm, lateral extent
+    depth_um: float = 100.0     # μm, depth into tissue
+    is_tumor: bool = True
+    
+    # Bot position (local coordinates, μm)
+    bot_x: float = 0.0
+    bot_y: float = 0.0
+    bot_z: float = 0.0          # depth from vessel wall
+    
+    def populate(self, rng: random.Random, n_cells: int = 40):
+        """
+        Place cells in the interstitial space.
+        
+        Tumor zone: 72% cancer, 20% healthy, 8% stromal
+        Healthy zone: 95% healthy, 5% stromal
+        
+        Cell spacing ~15μm (2 cell diameters + ECM gap)
+        """
+        self.cells = []
+        
+        for _ in range(n_cells):
+            # Random position in cylindrical volume
+            r = self.radius_um * math.sqrt(rng.random())
+            theta = rng.uniform(0, 2 * math.pi)
+            x = r * math.cos(theta)
+            y = r * math.sin(theta)
+            z = rng.uniform(5, self.depth_um)  # 5μm from vessel wall minimum
+            
+            if self.is_tumor:
+                roll = rng.random()
+                if roll < 0.72:
+                    ct = 'cancer'
+                    cr = rng.uniform(6.0, 9.0)   # cancer cells: 6-9μm radius
+                    stiff = 12000                  # tumor ECM stiffness
+                elif roll < 0.92:
+                    ct = 'healthy'
+                    cr = rng.uniform(5.0, 7.0)
+                    stiff = 12000                  # still in tumor ECM
+                else:
+                    ct = 'stromal'
+                    cr = rng.uniform(4.0, 6.0)
+                    stiff = 12000
+            else:
+                roll = rng.random()
+                if roll < 0.95:
+                    ct = 'healthy'
+                    cr = rng.uniform(5.0, 7.0)
+                    stiff = 500                    # healthy ECM
+                else:
+                    ct = 'stromal'
+                    cr = rng.uniform(4.0, 6.0)
+                    stiff = 500
+            
+            self.cells.append(InterstitialCell(
+                x=x, y=y, z=z,
+                cell_type=ct, radius=cr,
+                stiffness=stiff,
+            ))
+    
+    def nearest_cancer(self) -> Tuple[Optional[int], float]:
+        """Find nearest living cancer cell to bot. Returns (index, distance_um)."""
+        best_idx = None
+        best_dist = float('inf')
+        for i, cell in enumerate(self.cells):
+            if cell.cell_type == 'cancer' and cell.alive:
+                dx = cell.x - self.bot_x
+                dy = cell.y - self.bot_y
+                dz = cell.z - self.bot_z
+                dist = math.sqrt(dx*dx + dy*dy + dz*dz)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_idx = i
+        return best_idx, best_dist
+    
+    def nearest_cell(self) -> Tuple[Optional[int], float]:
+        """Find nearest living cell of any type."""
+        best_idx = None
+        best_dist = float('inf')
+        for i, cell in enumerate(self.cells):
+            if cell.alive:
+                dx = cell.x - self.bot_x
+                dy = cell.y - self.bot_y
+                dz = cell.z - self.bot_z
+                dist = math.sqrt(dx*dx + dy*dy + dz*dz)
+                if dist < best_dist:
+                    best_dist = dist
+                    best_idx = i
+        return best_idx, best_dist
+
+
+def compute_contact_stress(bot_r_m, cell_r_um, stiffness_pa, f_grad,
+                           dlc_amp=7.5, e_dlc=170e9):
+    """
+    Hertz contact stress with DLC amplification.
+    
+    Args:
+        bot_r_m: bot radius in meters (1.5e-6)
+        cell_r_um: cell radius in micrometers
+        stiffness_pa: ECM stiffness in Pa
+        f_grad: gradient force in N
+        dlc_amp: DLC amplification factor
+        e_dlc: DLC Young's modulus in Pa
+    
+    Returns:
+        (stress_dlc_pa, fatigue_per_contact_pas)
+    """
+    cell_r_m = cell_r_um * 1e-6
+    nu_bot, nu_tissue = 0.3, 0.4
+    
+    E_star = 1.0 / ((1 - nu_bot**2) / e_dlc + (1 - nu_tissue**2) / stiffness_pa)
+    R_star = (bot_r_m * cell_r_m) / (bot_r_m + cell_r_m)
+    
+    if E_star <= 0 or R_star <= 0:
+        return 0.0, 0.0
+    
+    overlap = (3 * f_grad / (4 * E_star * math.sqrt(R_star))) ** (2/3)
+    F_hertz = (4/3) * E_star * math.sqrt(R_star) * overlap ** 1.5
+    sigma = (6 * F_hertz * E_star**2 / (math.pi**3 * R_star**2)) ** (1/3)
+    stress_dlc = sigma * dlc_amp
+    
+    # Viscoelastic relaxation (Verdier 2003)
+    # Contact time ≈ cell_diameter / bot_speed = 2*cell_r / 3μm/s
+    contact_time = 2 * cell_r_m / 3e-6  # seconds
+    tau_relax = 0.5  # seconds
+    if contact_time > 0 and tau_relax > 0:
+        avg_factor = tau_relax * (1 - math.exp(-contact_time / tau_relax)) / contact_time
+    else:
+        avg_factor = 1.0
+    
+    effective_stress = stress_dlc * avg_factor
+    fatigue = effective_stress * contact_time
+    
+    return stress_dlc, fatigue
+
+
+def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
+                          dwell_time: float = 45.0,
+                          bot_speed_um_s: float = 3.0,
+                          f_grad: float = 1.054e-10,
+                          guidance: str = 'evidence',
+                          fatigue_thresh_cancer: float = 4725.0,
+                          fatigue_thresh_healthy: float = 27500.0,
+                          fatigue_decay_per_sec: float = 0.97,
+                          dt: float = 0.1) -> dict:
+    """
+    Simulate bot navigation through interstitial space.
+    
+    The bot starts at the vessel wall (z=0) and navigates among cells.
+    In 'evidence' or 'ai' mode, it steers toward cancer cells (stiffer).
+    In 'none' mode, it moves randomly.
+    
+    Bot can contact cells within 1.5μm (bot radius). Each contact adds
+    fatigue to that specific cell. 2 contacts on same cancer cell = kill.
+    
+    Args:
+        space: populated InterstitialSpace
+        rng: random number generator
+        dwell_time: seconds the bot spends in interstitial space
+        bot_speed_um_s: bot speed in μm/s (3 μm/s in tumor ECM)
+        guidance: 'none', 'evidence', or 'ai'
+        
+    Returns:
+        dict with cancer_kills, healthy_kills, contacts, trajectory
+    """
+    BOT_R_UM = 1.5  # μm
+    CONTACT_DIST = BOT_R_UM + 2.0  # within 3.5μm = contact possible
+    
+    cancer_kills = 0
+    healthy_kills = 0
+    total_contacts = 0
+    trajectory = []
+    
+    # Bot starts at vessel wall center
+    space.bot_x = 0.0
+    space.bot_y = 0.0
+    space.bot_z = 3.0  # just past the vessel wall
+    
+    t = 0.0
+    steps = int(dwell_time / dt)
+    
+    last_target_idx = None
+    
+    for step in range(steps):
+        t += dt
+        
+        # Decay fatigue on all cells (per-second rate, applied per dt)
+        decay_per_step = fatigue_decay_per_sec ** dt
+        for cell in space.cells:
+            if cell.alive and cell.fatigue > 0:
+                cell.fatigue *= decay_per_step
+        
+        # Navigation decision
+        if guidance == 'none':
+            # Random walk — pure Brownian in 3D
+            dx = rng.gauss(0, 1)
+            dy = rng.gauss(0, 1)
+            dz = rng.gauss(0, 1)
+        elif guidance in ('evidence', 'ai'):
+            # Steer toward nearest cancer cell (stiffness-guided)
+            target_idx, target_dist = space.nearest_cancer()
+            
+            if target_idx is not None and target_dist < space.radius_um:
+                # Move toward target
+                cell = space.cells[target_idx]
+                dx = cell.x - space.bot_x
+                dy = cell.y - space.bot_y
+                dz = cell.z - space.bot_z
+                last_target_idx = target_idx
+            else:
+                # No cancer nearby — explore
+                dx = rng.gauss(0, 1)
+                dy = rng.gauss(0, 1)
+                dz = rng.gauss(0, 1)
+        else:
+            dx = rng.gauss(0, 1)
+            dy = rng.gauss(0, 1)
+            dz = rng.gauss(0, 1)
+        
+        # Normalize and apply speed
+        mag = math.sqrt(dx*dx + dy*dy + dz*dz)
+        if mag > 0:
+            step_um = bot_speed_um_s * dt
+            # Add Brownian noise (±20% of step)
+            step_um *= (1 + rng.gauss(0, 0.2))
+            space.bot_x += dx / mag * step_um
+            space.bot_y += dy / mag * step_um
+            space.bot_z += dz / mag * step_um
+        
+        # Boundary: keep bot in interstitial volume
+        r = math.sqrt(space.bot_x**2 + space.bot_y**2)
+        if r > space.radius_um:
+            space.bot_x *= space.radius_um / r
+            space.bot_y *= space.radius_um / r
+        space.bot_z = max(2.0, min(space.bot_z, space.depth_um))
+        
+        # Record trajectory (every 10 steps)
+        if step % 10 == 0:
+            trajectory.append((space.bot_x, space.bot_y, space.bot_z))
+        
+        # Check contact with nearby cells
+        for i, cell in enumerate(space.cells):
+            if not cell.alive:
+                continue
+            
+            dx_c = cell.x - space.bot_x
+            dy_c = cell.y - space.bot_y
+            dz_c = cell.z - space.bot_z
+            dist = math.sqrt(dx_c*dx_c + dy_c*dy_c + dz_c*dz_c)
+            
+            if dist < CONTACT_DIST:
+                # Contact! Compute stress and accumulate fatigue
+                stress, fatigue_add = compute_contact_stress(
+                    1.5e-6, cell.radius, cell.stiffness, f_grad)
+                
+                cell.fatigue += fatigue_add
+                cell.n_contacts += 1
+                total_contacts += 1
+                
+                # Check kill threshold
+                if cell.cell_type == 'cancer' and cell.fatigue >= fatigue_thresh_cancer:
+                    cell.alive = False
+                    cancer_kills += 1
+                elif cell.cell_type == 'healthy' and cell.fatigue >= fatigue_thresh_healthy:
+                    cell.alive = False
+                    healthy_kills += 1
+                
+                # After contact, move slightly past the cell
+                if mag > 0:
+                    nudge = cell.radius * 0.5
+                    space.bot_x += dx / mag * nudge
+                    space.bot_y += dy / mag * nudge
+                    space.bot_z += dz / mag * nudge
+    
+    return {
+        'cancer_kills': cancer_kills,
+        'healthy_kills': healthy_kills,
+        'total_contacts': total_contacts,
+        'cells_total': len(space.cells),
+        'cells_cancer': sum(1 for c in space.cells if c.cell_type == 'cancer'),
+        'cells_healthy': sum(1 for c in space.cells if c.cell_type == 'healthy'),
+        'dwell_time': dwell_time,
+        'trajectory_points': len(trajectory),
+    }
+
+
+# ════════════════════════════════════════════════════════════════
+# STANDALONE TEST
+# ════════════════════════════════════════════════════════════════
+if __name__ == '__main__':
+    print("INTERSTITIAL NAVIGATION MODEL — Test")
+    print("=" * 50)
+    
+    for mode in ['none', 'evidence']:
+        kills_all = []
+        healthy_all = []
+        contacts_all = []
+        
+        for seed in range(5):
+            rng = random.Random(seed * 100 + 42)
+            
+            # Create and populate tumor interstitial space
+            space = InterstitialSpace(is_tumor=True)
+            space.populate(rng, n_cells=40)
+            
+            result = simulate_interstitial(space, rng, guidance=mode)
+            kills_all.append(result['cancer_kills'])
+            healthy_all.append(result['healthy_kills'])
+            contacts_all.append(result['total_contacts'])
+        
+        mean_k = sum(kills_all) / len(kills_all)
+        mean_h = sum(healthy_all) / len(healthy_all)
+        mean_c = sum(contacts_all) / len(contacts_all)
+        
+        print(f"\n  {mode.upper()} mode (5 seeds, tumor zone):")
+        print(f"    Cancer kills: {kills_all} → mean {mean_k:.1f}")
+        print(f"    Healthy kills: {healthy_all} → mean {mean_h:.1f}")
+        print(f"    Contacts: {contacts_all} → mean {mean_c:.1f}")
+        print(f"    Selectivity: {mean_k/(mean_k+mean_h)*100:.1f}%" if mean_k+mean_h > 0 else "    Selectivity: N/A")
+    
+    # Healthy zone test (should produce 0 kills)
+    print(f"\n  HEALTHY ZONE TEST (evidence mode, 5 seeds):")
+    for seed in range(5):
+        rng = random.Random(seed * 100 + 99)
+        space = InterstitialSpace(is_tumor=False)
+        space.populate(rng, n_cells=40)
+        result = simulate_interstitial(space, rng, guidance='evidence')
+        print(f"    Seed {seed}: {result['cancer_kills']}c/{result['healthy_kills']}h "
+              f"contacts={result['total_contacts']}")
+    
+    print("\n  If cancer kills ~5-10 per arteriole visit (×3 arterioles = 15-30 per hero)")
+    print("  and healthy kills = 0, the model is working correctly.")
