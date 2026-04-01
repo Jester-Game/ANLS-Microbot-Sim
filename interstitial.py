@@ -1,3 +1,5 @@
+# NOTE: compute_contact_stress duplicates forces.hertzian_contact_stress
+# TODO: consolidate to single implementation
 """
 ANLS Interstitial Navigation Model
 ===================================

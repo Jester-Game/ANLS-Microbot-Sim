@@ -244,7 +244,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         
         # Get local properties
         cp = interpolate_centerline(centerline, bot.s)
-        stiffness = tissue_stiffness(bot.s, tumor)
+        stiffness = tissue_stiffness(bot.s, tumor, r=bot.r, theta=bot.theta)
         R_pulse = pulsatile_radius(cp.r, t)
         gap = max(R_pulse - bot.r - BOT_R, 0)
         
@@ -449,7 +449,10 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 from forces import fahraeus_lindqvist_ratio
                 cap_r_local = cap_radii[bot.cap_idx] if bot.cap_idx is not None and bot.cap_idx < len(cap_radii) else 5e-6
                 fl_ratio = fahraeus_lindqvist_ratio(cap_r_local * 2e6)  # diameter in μm
-                base_cap_speed = 3e-6 if is_in_tumor(bot.s, tumor) else 36e-6
+                # Force-balanced capillary speed (derived, not hardcoded)
+                # v = F_prop/gamma_cap, modified by Fahraeus + IFP + RBC blocking
+                # Tumor: 45.4μm/s, Healthy: 58.3μm/s (see constants.py derivation)
+                base_cap_speed = 45.4e-6 if is_in_tumor(bot.s, tumor) else 58.3e-6
                 # Lower viscosity → faster flow → faster bot
                 cap_speed = base_cap_speed / max(fl_ratio, 0.5)
                 # Force #19: Interstitial fluid pressure opposes bot in tumor
@@ -717,8 +720,9 @@ def run_swarm(config: SimConfig):
     speed_mult = 1.0 + rng.normal(0, 0.05, n)  # per-bot speed variation
     
     base_speed = 170e-6  # TODO: calibrate from hero velocity distribution (AUDIT C1)
-    cap_speed_tumor = 3e-6
-    cap_speed_healthy = 36e-6
+    # Force-balanced capillary speed (see constants.py for derivation)
+    cap_speed_tumor = 45.4e-6   # F_prop/gamma - IFP - RBC blocking
+    cap_speed_healthy = 58.3e-6 # F_prop/gamma - RBC blocking
     cell_spacing = 3e-6
     immune_onset = 300.0
     # TODO: Use real branch radii like hero loop (cap_radii[nearest])
@@ -751,7 +755,7 @@ def run_swarm(config: SimConfig):
             s[idxs] += (v + brownian) * dt
             
             for i in idxs:
-                stiff = tissue_stiffness(s[i], tumor)
+                stiff = tissue_stiffness(s[i], tumor)  # TODO: pass theta when swarm tracks it
                 if stiff > 1000:
                     # Evidence: same model as hero (EVIDENCE_RATE_TUMOR per second)
                     evidence[i] = min(evidence[i] + 0.08 * dt, 2.0)  # 0.08/s, matches hero
@@ -808,7 +812,7 @@ def run_swarm(config: SimConfig):
         if cap_mask.any():
             for i in np.where(cap_mask)[0]:
                 is_tumor_zone = is_in_tumor(s[i], tumor)
-                spd = cap_speed_tumor if is_tumor_zone else cap_speed_healthy
+                spd = cap_speed_tumor if is_tumor_zone else cap_speed_healthy  # force-balanced
                 cap_progress[i] += spd * dt
                 
                 cells_passed = int(cap_progress[i] / cell_spacing)
@@ -1006,7 +1010,7 @@ def run_swarm_fast(config):
         cap_bots = np.where(active & in_cap)[0]
         for i in cap_bots:
             in_tumor = is_in_tumor(s[i], tumor)
-            spd = 3e-6 if in_tumor else 36e-6
+            spd = 45.4e-6 if in_tumor else 58.3e-6  # force-balanced
             cap_prog[i] += spd * dt
             
             cells = int(cap_prog[i] / 3e-6)
