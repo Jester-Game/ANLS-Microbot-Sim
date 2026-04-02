@@ -418,6 +418,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     cap_idx = try_capillary_entry(
                         bot, cap_positions, cap_radii, rng)
                     if cap_idx is not None:
+                        # DEBUG: evidence at tumor branches
                         print(f"    → Entered capillary {cap_idx} at s={bot.s*1e3:.1f}mm (evidence={bot.evidence:.2f})")
                         # Assign real 3D Dijkstra path for this capillary
                         bot.cap_path_3d = None

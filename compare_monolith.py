@@ -80,7 +80,7 @@ print(DLINE)
 
 # Read monolith
 mono_path = None
-for p in ['anls_v34.py', '../anls_v34.py', '/mnt/project/anls_v34.py']:
+for p in ['anls_v34.py', '../anls_v34.py', '../ANLS_Mechanical_Lysis/anls_v34.py', os.path.expanduser('~/Downloads/ANLS_Mechanical_Lysis/anls_v34.py')]:
     if os.path.exists(p):
         mono_path = p
         break

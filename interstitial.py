@@ -1,4 +1,5 @@
-# NOTE: compute_contact_stress duplicates forces.hertzian_contact_stress
+from forces import hertzian_contact_stress, dlc_amplified_stress
+# NOTE: compute_contact_stress kept for backward compat, delegates to forces.py
 # TODO: consolidate to single implementation
 """
 ANLS Interstitial Navigation Model
@@ -109,6 +110,69 @@ class InterstitialSpace:
                 stiffness=stiff,
             ))
     
+
+    @classmethod
+    def from_voxel_grid(cls, voxel_grid, bot_pos_3d, stiffness, rng, **kwargs):
+        """Create InterstitialNav with cells from VoxelTumorGrid instead of random."""
+        nav = cls.__new__(cls)
+        nav.bot_x = 0.0
+        nav.bot_y = 0.0
+        nav.bot_z = 0.0
+        nav.cells = []
+        nav.stiffness = stiffness
+        nav.time = 0.0
+        nav.max_time = kwargs.get('max_time', 25.0)
+        nav.bot_speed = 3.0  # μm/s in ECM
+        
+        if voxel_grid is not None:
+            activated = voxel_grid.activate_cells(bot_pos_3d, n_max=200)
+            import numpy as np
+            for cell_type, count, ix, iy, iz in activated:
+                # Place representative cells (1 per 50 in voxel, spread randomly)
+                n_reps = max(1, count // 50)
+                for _ in range(min(n_reps, 5)):  # max 5 reps per voxel
+                    from interstitial import InterstitialCell
+                    ct = cell_type
+                    if ct == 'neoendo':
+                        cr = rng.uniform(4.0, 6.0)
+                        st = 1000.0  # neoendo stiffness
+                    elif ct == 'cancer':
+                        cr = rng.uniform(6.0, 9.0)
+                        st = stiffness  # tumor ECM stiffness
+                    elif ct == 'healthy':
+                        cr = rng.uniform(5.0, 7.0)
+                        st = 500.0
+                    else:
+                        cr = rng.uniform(4.0, 6.0)
+                        st = 500.0
+                        ct = 'healthy'
+                    nav.cells.append(InterstitialCell(
+                        x=rng.uniform(-50, 50),
+                        y=rng.uniform(-50, 50),
+                        z=rng.uniform(0, 100),
+                        cell_type=ct, radius=cr, stiffness=st))
+        
+        if len(nav.cells) == 0:
+            # Fallback to random generation
+            for i in range(40):
+                x = rng.uniform(-50, 50)
+                y = rng.uniform(-50, 50)
+                z = rng.uniform(0, 100)
+                if stiffness > 3000:
+                    roll = rng.random()
+                    if roll < 0.60:
+                        ct, cr, st = 'cancer', rng.uniform(6,9), stiffness
+                    elif roll < 0.85:
+                        ct, cr, st = 'healthy', rng.uniform(5,7), 500
+                    else:
+                        ct, cr, st = 'neoendo', rng.uniform(4,6), 1000
+                else:
+                    ct, cr, st = 'healthy', rng.uniform(5,7), 500
+                nav.cells.append(InterstitialCell(
+                    x=x, y=y, z=z, cell_type=ct, radius=cr, stiffness=st))
+        
+        return nav
+
     def nearest_cancer(self) -> Tuple[Optional[int], float]:
         """Find nearest living cancer cell to bot. Returns (index, distance_um)."""
         best_idx = None

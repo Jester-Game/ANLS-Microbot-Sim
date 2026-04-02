@@ -243,11 +243,14 @@ class VoxelTumorGrid:
         n_cells[core] *= 0.6  # fewer cells in hypoxic core
         
         # Zone fractions: [cancer, healthy, TAM, neoendo, fibroblast]
+        # Zone fractions: [cancer, healthy, TAM, neoendo, fibroblast]
+        # Realistic: ~2-3:1 healthy:cancer overall (sarcoma histology)
+        # Cancer concentrated in viable zone, healthy throughout
         zone_fracs = {
-            'core':   [0.40, 0.08, 0.15, 0.05, 0.10],
-            'viable': [0.65, 0.06, 0.10, 0.07, 0.07],
-            'periph': [0.45, 0.20, 0.10, 0.08, 0.15],
-            'margin': [0.12, 0.55, 0.05, 0.03, 0.25],
+            'core':   [0.25, 0.15, 0.20, 0.03, 0.07],  # necrotic, TAM-rich
+            'viable': [0.40, 0.20, 0.12, 0.08, 0.10],   # cancer-rich but 20% healthy stroma
+            'periph': [0.25, 0.35, 0.10, 0.05, 0.20],   # invasion front, lots of healthy
+            'margin': [0.05, 0.65, 0.05, 0.02, 0.20],   # mostly normal tissue
         }
         for zone_name, mask, fracs in [
             ('core', core, zone_fracs['core']),
@@ -269,6 +272,10 @@ class VoxelTumorGrid:
     
     def activate_cells(self, bot_pos_3d, n_max=500):
         """Return cell list within activation radius of bot. Targeted loading."""
+        # Return empty if outside tumor
+        dist = np.linalg.norm(np.array(bot_pos_3d) - self.center)
+        if dist > self.radius * 1.5:
+            return []
         vox = self._pos_to_voxel(bot_pos_3d)
         r_vox = max(1, int(self.ACTIVATION_RADIUS / self.VOXEL_SIZE))
         cells = []
