@@ -35,7 +35,7 @@ from constants import (
 class TumorConfig:
     """Configuration for the tumor environment."""
     center_s: float = 0.0      # arc-length position of tumor center on artery
-    center_r_offset: float = 3.6e-3  # tumor center offset from artery wall (60% of 6mm radius)
+    center_r_offset: float = 2.0e-3  # tumor center 2mm from wall — tumor wraps around artery
     center_theta: float = 0.0  # angular position of tumor center
     radius: float = TUMOR_RADIUS
     stiffness_core: float = TUMOR_STIFFNESS   # 12 kPa
