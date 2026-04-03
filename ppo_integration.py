@@ -62,6 +62,9 @@ def ppo_decide_entry(bot, tissue_stiff, flow_vel, cap_proximity, cap_density,
         return False
 
 # ═══ REAL PPO (23-dim, trained on VoxelTumorGrid physics) ═══
+import torch
+import torch.nn as nn
+
 class RealPPO(nn.Module):
     """23-dim state, 6 actions, trained with actual Hertz+DLC+viscoelastic feedback."""
     def __init__(self):

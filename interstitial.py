@@ -131,7 +131,7 @@ class InterstitialSpace:
                 # Place representative cells (1 per 50 in voxel, spread randomly)
                 n_reps = max(1, count // 50)
                 for _ in range(min(n_reps, 5)):  # max 5 reps per voxel
-                    from interstitial import InterstitialCell
+                    
                     ct = cell_type
                     if ct == 'neoendo':
                         cr = rng.uniform(4.0, 6.0)
@@ -239,7 +239,11 @@ def compute_contact_stress(bot_r_m, cell_r_um, stiffness_pa, f_grad,
     contact_time = 2 * cell_r_m / 3e-6  # seconds
     tau_relax = 0.5  # seconds
     if contact_time > 0 and tau_relax > 0:
-        avg_factor = tau_relax * (1 - math.exp(-contact_time / tau_relax)) / contact_time
+        # SLS Viscoelastic: σ(t) = σ_0 × (1 - β × (1 - exp(-t/τ)))
+        # Fung 1993, τ=0.3s, β=0.4 (retains 60% at steady state)
+        sls_tau = 0.3   # tissue relaxation time
+        sls_beta = 0.4  # fractional relaxation
+        avg_factor = 1.0 - sls_beta * (1.0 - math.exp(-contact_time / sls_tau))
     else:
         avg_factor = 1.0
     

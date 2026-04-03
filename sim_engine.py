@@ -487,8 +487,16 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     bot._interstitial_done = True
                     from interstitial import InterstitialSpace, simulate_interstitial
                     _is_tumor_zone = is_in_tumor(bot.s, tumor)
-                    _space = InterstitialSpace(is_tumor=_is_tumor_zone)
-                    _space.populate(rng, n_cells=40)
+                    # Use VoxelTumorGrid if available
+                    if voxel_grid is not None and is_in_tumor(bot.s, tumor):
+                        import numpy as np
+                        _bot_3d = [0.005, -0.052 + bot.s, -0.004]
+                        from interstitial import InterstitialSpace
+                        _space = InterstitialSpace.from_voxel_grid(
+                            voxel_grid, _bot_3d, stiffness, rng, max_time=25.0)
+                    else:
+                        _space = InterstitialSpace(is_tumor=_is_tumor_zone)
+                        _space.populate(rng, n_cells=40)
                     _ir = simulate_interstitial(
                         _space, rng,
                         dwell_time=25.0,  # seconds in interstitial space
