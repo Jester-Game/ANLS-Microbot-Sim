@@ -298,3 +298,5 @@ T_TUMOR_EXCESS = 2.0       # tumor is 1-2°C warmer
 CAP_SQUEEZE_FORCE = 2e-9   # N, from monolith L263
 CAP_STALL_TIME = 120.0     # max seconds in capillary
 CAP_MIN_DIA = 6e-6         # minimum cap diameter bot can enter
+
+CELL_SPACING = 3e-6  # 3μm between cells (Freitas 1999)

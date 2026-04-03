@@ -309,7 +309,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Force #16: Blood cell collision kicks (Leverett 1972)
             from forces import blood_cell_collision_force
-            F_collision = blood_cell_collision_force(abs(v_ax) if "v_ax" in dir() else 170e-6)
+            F_collision = blood_cell_collision_force(abs(v_ax) if "v_ax" in dir() else V_PROP_WALL_FULL)
             brown_ds += (F_collision * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Radial Brownian displacement  
             brown_dr = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
@@ -395,7 +395,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     if config.use_ai:
                         # PPO makes the steering decision
                         enter = ppo_decide_entry(
-                            bot, local_stiff, bot.v if hasattr(bot,'v') else 170e-6,
+                            bot, local_stiff, bot.v if hasattr(bot,'v') else V_PROP_WALL_FULL,
                             cap_proximity, n_nearby, time_remaining, rng)
                     else:
                         # Physics-only: Murray's law + evidence
@@ -669,7 +669,7 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
         # Create VoxelTumorGrid for hero trials
         if not hasattr(run_trial, "_voxel_grid"):
             from tumor import VoxelTumorGrid
-            tumor_3d_center = [0.005, -0.052, -0.004]
+            tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000
             run_trial._voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
         voxel_grid = run_trial._voxel_grid
         result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii, voxel_grid=voxel_grid)
@@ -710,7 +710,7 @@ def run_swarm(config: SimConfig):
     tumor = TumorConfig(center_s=config.tumor_s_absolute)
     # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
     # Tumor center in 3D: offset from artery at tumor arc-length position
-    tumor_3d_center = [0.005, -0.052, -0.004]  # approximate from Blender coords
+    tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000  # approximate from Blender coords
     voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
     n = config.n_swarm
     
@@ -740,7 +740,7 @@ def run_swarm(config: SimConfig):
     rng = np.random.default_rng(config.seed)
     speed_mult = 1.0 + rng.normal(0, 0.05, n)  # per-bot speed variation
     
-    base_speed = 170e-6  # TODO: calibrate from hero velocity distribution (AUDIT C1)
+    base_speed = V_PROP_WALL_FULL  # From RFT propulsion (was hardcoded 170e-6))
     # Force-balanced capillary speed (see constants.py for derivation)
     cap_speed_tumor = 45.4e-6   # F_prop/gamma - IFP - RBC blocking
     cap_speed_healthy = 58.3e-6 # F_prop/gamma - RBC blocking
@@ -907,7 +907,7 @@ def run_swarm_fast(config):
     tumor = TumorConfig(center_s=config.tumor_s_absolute)
     # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
     # Tumor center in 3D: offset from artery at tumor arc-length position
-    tumor_3d_center = [0.005, -0.052, -0.004]  # approximate from Blender coords
+    tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000  # approximate from Blender coords
     voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
     n = config.n_swarm
     dt = config.dt
@@ -947,7 +947,7 @@ def run_swarm_fast(config):
     rng = np.random.default_rng(config.seed)
     speed_var = 1.0 + rng.normal(0, 0.05, n)
     
-    base_speed = 170e-6
+    base_speed = V_PROP_WALL_FULL  # RFT-derived
     immune_onset = 300.0
     cap_opening = 75e-6
     parent_r = 1.25e-3
@@ -1038,7 +1038,7 @@ def run_swarm_fast(config):
             spd = 45.4e-6 if in_tumor else 58.3e-6  # force-balanced
             cap_prog[i] += spd * dt
             
-            cells = int(cap_prog[i] / 3e-6)
+            cells = int(cap_prog[i] / CELL_SPACING)  # 3μm cell spacing
             new = cells - cap_contacts[i]
             if new > 0 and in_tumor:
                 cap_contacts[i] = cells
