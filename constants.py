@@ -285,3 +285,16 @@ AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~100 nT — DETECTABLE
 # 36 μm/s may be conservative — sensitivity analysis recommended
 CAP_BOT_SPEED_HEALTHY = 36e-6  # m/s, bot speed in healthy capillary
 CAP_BOT_SPEED_TUMOR = 3e-6     # m/s, bot speed in tumor interstitium
+
+# SLS Viscoelastic model (Fung 1993, ported from monolith)
+# Standard Linear Solid: σ(t) = σ_0 × (1 - β × (1 - exp(-t/τ)))
+# At steady state: retains (1-β) = 60% of elastic stress
+TISSUE_RELAX_TAU = 0.3    # seconds (monolith value)
+TISSUE_RELAX_BETA = 0.4   # fractional relaxation (60% retained)
+# Temperature gradient (Stefanadis 2001, J Clin Oncol)
+T_BODY = 310.15            # 37°C baseline
+T_TUMOR_EXCESS = 2.0       # tumor is 1-2°C warmer
+# Capillary confinement
+CAP_SQUEEZE_FORCE = 2e-9   # N, from monolith L263
+CAP_STALL_TIME = 120.0     # max seconds in capillary
+CAP_MIN_DIA = 6e-6         # minimum cap diameter bot can enter

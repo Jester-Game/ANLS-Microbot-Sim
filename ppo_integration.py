@@ -60,3 +60,30 @@ def ppo_decide_entry(bot, tissue_stiff, flow_vel, cap_proximity, cap_density,
         return False
     else:
         return False
+
+# ═══ REAL PPO (23-dim, trained on VoxelTumorGrid physics) ═══
+class RealPPO(nn.Module):
+    """23-dim state, 6 actions, trained with actual Hertz+DLC+viscoelastic feedback."""
+    def __init__(self):
+        super().__init__()
+        self.shared = nn.Sequential(
+            nn.Linear(23, 256), nn.ReLU(),
+            nn.Linear(256, 128), nn.ReLU(),
+            nn.Linear(128, 64), nn.ReLU())
+        self.actor = nn.Linear(64, 6)
+        self.critic = nn.Linear(64, 1)
+    def forward(self, x):
+        s = self.shared(x)
+        return torch.softmax(self.actor(s) + 1e-8, dim=-1), self.critic(s)
+
+def load_real_ppo(path="ppo_real_best.pth"):
+    """Load the 23-dim RealPPO model."""
+    model = RealPPO()
+    try:
+        model.load_state_dict(torch.load(path, map_location="cpu", weights_only=True))
+        model.eval()
+        print(f"  ✅ RealPPO loaded from {path}")
+        return model
+    except Exception as e:
+        print(f"  ❌ RealPPO load failed: {e}")
+        return None

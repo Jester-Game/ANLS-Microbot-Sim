@@ -165,22 +165,34 @@ class VoxelTumorGrid:
     Ref: Freitas 1999 Nanomedicine (cell density ~1.5e15/m³)
          Thomlinson & Gray 1955 (perivascular niche <200μm from vessel)
     """
-    VOXEL_SIZE = 100e-6    # 100μm per voxel edge
-    TUMOR_DIAMETER = 12e-3  # 1.2cm
+    # Adaptive: voxel size scales with tumor + 10mm healthy margin
+    # Grid always 120³ for consistent RAM (~48MB)
+    GRID_N = 120
+    HEALTHY_MARGIN = 10e-3  # 10mm of healthy tissue around tumor
     ACTIVATION_RADIUS = 150e-6  # 150μm around bot
     CELLS_PER_M3 = 1.5e15  # Freitas 1999
-    CELLS_PER_VOXEL = int(CELLS_PER_M3 * VOXEL_SIZE**3)  # ~150
+    CELLS_PER_VOXEL = 150  # default, recomputed in __init__ for adaptive grid
 
-    def __init__(self, center_3d, radius, capillary_positions=None, seed=42):
+    def __init__(self, center_3d, radius, capillary_positions=None, seed=42,
+                 cell_density=None, zone_fractions=None, blob_noise_range=(0.70, 1.30)):
         self.center = np.array(center_3d, dtype=np.float64)
         self.radius = radius
         self.rng = np.random.RandomState(seed)
         
-        n = int(self.TUMOR_DIAMETER / self.VOXEL_SIZE)  # ~120
+        # Adaptive grid: covers tumor + healthy margin
+        self.total_diameter = 2 * radius + self.HEALTHY_MARGIN
+        self.VOXEL_SIZE = self.total_diameter / self.GRID_N
+        self.CELLS_PER_VOXEL = int(self.CELLS_PER_M3 * self.VOXEL_SIZE**3)
+        n = self.GRID_N
         self.grid_n = n
         # [cancer, healthy, TAM, neoendo, fibroblast, lysed_cancer, lysed_healthy]
         self.grid = np.zeros((n, n, n, 7), dtype=np.int32)
         self.cap_positions = capillary_positions or []
+        self.blob_range = blob_noise_range
+        if cell_density is not None:
+            self.CELLS_PER_M3 = cell_density
+            self.CELLS_PER_VOXEL = int(cell_density * self.VOXEL_SIZE**3)
+        self.custom_zone_fracs = zone_fractions
         self._populate()
         
         self.total_cancer = int(self.grid[:,:,:,0].sum())
@@ -198,7 +210,7 @@ class VoxelTumorGrid:
         """Fill grid with cell counts based on zone + capillary proximity.
         Blob geometry with irregular boundary, zone-based density,
         capillary-clustered cancer cells. Vectorized (~5s for 120³)."""
-        half = self.TUMOR_DIAMETER / 2
+        half = self.total_diameter / 2
         coords = np.arange(self.grid_n)
         ix, iy, iz = np.meshgrid(coords, coords, coords, indexing='ij')
         pos_x = (ix + 0.5) * self.VOXEL_SIZE - half
@@ -207,14 +219,16 @@ class VoxelTumorGrid:
         dist = np.sqrt(pos_x**2 + pos_y**2 + pos_z**2)
         
         # Blob shape: irregular boundary (real sarcomas are lobulated)
-        blob_noise = self.rng.uniform(0.85, 1.15, (self.grid_n, self.grid_n, self.grid_n))
+        blob_noise = self.rng.uniform(self.blob_range[0], self.blob_range[1], (self.grid_n, self.grid_n, self.grid_n))
         for _ in range(3):
             blob_noise = 0.5 * blob_noise + 0.5 * np.roll(blob_noise, 1, axis=0)
-        effective_radius = self.radius * blob_noise
+        effective_radius = np.maximum(self.radius * blob_noise, self.VOXEL_SIZE)
         dist_norm = dist / effective_radius
         
-        inside = dist_norm <= 1.3
-        n_inside = inside.sum()
+        inside_tumor = dist_norm <= 1.3  # tumor + infiltrating margin
+        inside = np.ones_like(dist_norm, dtype=bool)  # ALL voxels get cells
+        # Everything outside tumor gets healthy tissue
+        n_inside = inside_tumor.sum()
         print(f"    Populating {n_inside:,} voxels inside tumor (blob shape)...")
         
         # Capillary proximity: cancer clusters near blood supply
@@ -235,12 +249,14 @@ class VoxelTumorGrid:
                    self.rng.uniform(0.7, 1.3, (self.grid_n, self.grid_n, self.grid_n)))
         
         # Zone masks
-        core = inside & (dist_norm <= 0.4)      # necrotic core
-        viable = inside & (dist_norm > 0.4) & (dist_norm <= 0.7)
-        periph = inside & (dist_norm > 0.7) & (dist_norm <= 1.0)
-        margin = inside & (dist_norm > 1.0)
+        core = inside_tumor & (dist_norm <= 0.4)      # necrotic core
+        viable = inside_tumor & (dist_norm > 0.4) & (dist_norm <= 0.7)
+        periph = inside_tumor & (dist_norm > 0.7) & (dist_norm <= 1.0)
+        margin = inside_tumor & (dist_norm > 1.0)
+        # NEW: healthy tissue zone outside tumor entirely
+        healthy_zone = ~inside_tumor
         
-        n_cells[core] *= 0.6  # fewer cells in hypoxic core
+        n_cells[core] *= 0.6  # necrotic core has fewer cells  # fewer cells in hypoxic core
         
         # Zone fractions: [cancer, healthy, TAM, neoendo, fibroblast]
         # Zone fractions: [cancer, healthy, TAM, neoendo, fibroblast]
@@ -257,6 +273,7 @@ class VoxelTumorGrid:
             ('viable', viable, zone_fracs['viable']),
             ('periph', periph, zone_fracs['periph']),
             ('margin', margin, zone_fracs['margin']),
+            ('healthy', healthy_zone, [0.00, 0.85, 0.02, 0.00, 0.13]),  # pure healthy tissue
         ]:
             for ci, frac in enumerate(fracs):
                 base_count = (n_cells[mask] * frac)
@@ -266,7 +283,7 @@ class VoxelTumorGrid:
     
     def _pos_to_voxel(self, world_pos):
         """Convert world 3D position to voxel indices."""
-        local = np.array(world_pos) - self.center + self.TUMOR_DIAMETER / 2
+        local = np.array(world_pos) - self.center + self.total_diameter / 2
         idx = (local / self.VOXEL_SIZE).astype(int)
         return np.clip(idx, 0, self.grid_n - 1)
     
