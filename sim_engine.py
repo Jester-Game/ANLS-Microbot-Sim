@@ -349,24 +349,39 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 if config.guidance == 'none':
                     evidence_ok = True  # try every branch (no evidence gating)
                 elif config.guidance == 'ai':
-                    # PPO at branch decision points only
+                    # PPO coil control — REAL decisions, no fallback
                     bot.emf_signal = stiffness * 1e-9
                     bot.phase_lag = 7.4 if stiffness < 3000 else 30.0
-                    # PPO coil model (23D) — runs at branch proximity only
-                    evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
-                    # Log PPO decision for paper (no runtime cost)
-                    if not hasattr(run_hero_trial, '_ppo_logged'):
-                        try:
-                            import torch
-                            from train_ppo_real_coil import RealPPONet
-                            m = RealPPONet(23, 6)
-                            m.load_state_dict(torch.load('ppo_coil_best.pth', map_location='cpu'))
-                            m.eval()
-                            run_hero_trial._ppo_coil = m
-                            run_hero_trial._ppo_logged = True
-                            print('  ✅ PPO Coil loaded (23D, 6 actions) — logging mode')
-                        except:
-                            run_hero_trial._ppo_logged = True
+                    import torch
+                    if not hasattr(run_hero_trial, '_ppo_coil'):
+                        from train_ppo_real_coil import RealPPONet
+                        m = RealPPONet(23, 6)
+                        m.load_state_dict(torch.load('ppo_coil_best.pth', map_location='cpu'))
+                        m.eval()
+                        run_hero_trial._ppo_coil = m
+                        print('  ✅ PPO Coil (23D, 6 actions) — ACTIVE')
+                    _p_tumor = min(1, max(0, (stiffness-3000)/9000))
+                    _st23 = torch.tensor([[
+                        min(abs(bot.emf_signal)*1e11, 1),
+                        bot.phase_lag/50,
+                        0.05 + 0.15*min(1, stiffness/12000),
+                        0.0,
+                        _p_tumor, 1-_p_tumor, 0.1, 0.05,
+                        min(bot.s/0.2505, 1), max(0, 1-bot.s/0.2505),
+                        min(bot.evidence/2, 1), (bot.theta/(2*3.14159))%1,
+                        0.5, 0.8,
+                        0.0, 25/50, 0.5,
+                        1.0 if stiffness > 3000 else 0.0,
+                        1.0 if cap_positions else 0.0,
+                        min(bot.cap_entries/5, 1),
+                        max(0, 1-t/config.max_time),
+                        getattr(bot, 'coating_integrity', 1.0),
+                        0.0
+                    ]], dtype=torch.float32)
+                    with torch.no_grad():
+                        p, _ = run_hero_trial._ppo_coil(_st23)
+                    action = p.argmax().item()
+                    evidence_ok = (action == 1)  # action 1 = ENTER
                     # Use trained RealPPO (23-dim, 6 actions)
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
