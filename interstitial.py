@@ -51,7 +51,7 @@ class InterstitialSpace:
     Ref: Jain 2005, tumor interstitial space structure
     """
     cells: List[InterstitialCell] = field(default_factory=list)
-    radius_um: float = 50.0     # μm, lateral extent
+    radius_um: float = 20  # 20μm from vessel exit.0     # μm, lateral extent
     depth_um: float = 100.0     # μm, depth into tissue
     is_tumor: bool = True
     
@@ -98,11 +98,11 @@ class InterstitialSpace:
                 if roll < 0.95:
                     ct = 'healthy'
                     cr = rng.uniform(5.0, 7.0)
-                    stiff = 500                    # healthy ECM
+                    stiff = 5000  # healthy ECM (Discher 2005)                    # healthy ECM
                 else:
                     ct = 'stromal'
                     cr = rng.uniform(4.0, 6.0)
-                    stiff = 500
+                    stiff = 5000  # healthy ECM (Discher 2005)
             
             self.cells.append(InterstitialCell(
                 x=x, y=y, z=z,
@@ -122,7 +122,7 @@ class InterstitialSpace:
         nav.stiffness = stiffness
         nav.time = 0.0
         nav.max_time = kwargs.get('max_time', 25.0)
-        nav.bot_speed = 3.0  # μm/s in ECM
+        nav.bot_speed = 1.5  # μm/s in ECM (accounts for collagen between cells)  # μm/s in ECM
         
         if voxel_grid is not None:
             activated = voxel_grid.activate_cells(bot_pos_3d, n_max=200)

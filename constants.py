@@ -146,7 +146,7 @@ V_CENTER = 250e-3           # 25 cm/s mean centerline velocity
 # ════════════════════════════════════════════
 TUMOR_RADIUS = 6e-3         # 6 mm (1.2 cm diameter sarcoma)
 TUMOR_STIFFNESS = 12000     # 12 kPa (Pa)
-HEALTHY_STIFFNESS = 500     # 500 Pa
+HEALTHY_STIFFNESS = 5000  # Discher 2005, forearm muscle ECM     # 500 Pa
 # Stiffness range for solid tumors: 4-20 kPa (breast 4kPa Paszek 2005,
 # liver 12kPa, colon 5-68kPa). 12 kPa is mid-range for sarcoma.
 # Paszek et al. 2005 (Cancer Cell 8:241) measured 4 kPa for breast in mice;

@@ -345,7 +345,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             # 'ai': PPO decides
             if cap_positions:
                 if config.guidance == 'none':
-                    evidence_ok = True  # try every branch
+                    evidence_ok = True  # try every branch (no evidence gating)
                 elif config.guidance == 'ai':
                     # Use trained RealPPO (23-dim, 6 actions)
                     try:
@@ -514,7 +514,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         _space.populate(rng, n_cells=40)
                     _ir = simulate_interstitial(
                         _space, rng,
-                        dwell_time=25.0,  # seconds in interstitial space
+                        dwell_time=20.0,  # 20s in 20μm zone at 1.5μm/s
                         guidance=config.guidance,
                         fatigue_decay_per_sec=0.97,
                     )
