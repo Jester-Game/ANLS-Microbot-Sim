@@ -153,21 +153,23 @@ class InterstitialSpace:
                         cell_type=ct, radius=cr, stiffness=st))
         
         if len(nav.cells) == 0:
-            # Fallback to random generation
-            for i in range(40):
-                x = rng.uniform(-50, 50)
-                y = rng.uniform(-50, 50)
-                z = rng.uniform(0, 100)
+            # Fallback: dense cell field in 20μm perivascular zone
+            # Real tumor tissue: ~150 cells per 20μm cube
+            n_fallback = 120  # dense packing
+            for i in range(n_fallback):
+                x = rng.uniform(-20, 20)
+                y = rng.uniform(-20, 20)
+                z = rng.uniform(0, 20)  # 20μm perivascular zone
                 if stiffness > 3000:
                     roll = rng.random()
-                    if roll < 0.60:
+                    if roll < 0.72:  # match tumor zone fractions
                         ct, cr, st = 'cancer', rng.uniform(6,9), stiffness
                     elif roll < 0.85:
-                        ct, cr, st = 'healthy', rng.uniform(5,7), 500
+                        ct, cr, st = 'healthy', rng.uniform(5,7), 5000  # Discher 2005
                     else:
                         ct, cr, st = 'neoendo', rng.uniform(4,6), 1000
                 else:
-                    ct, cr, st = 'healthy', rng.uniform(5,7), 500
+                    ct, cr, st = 'healthy', rng.uniform(5,7), 5000  # Discher 2005
                 nav.cells.append(InterstitialCell(
                     x=x, y=y, z=z, cell_type=ct, radius=cr, stiffness=st))
         

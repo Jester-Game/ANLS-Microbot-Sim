@@ -952,6 +952,8 @@ def run_swarm(config: SimConfig):
 
 
 def run_swarm_fast(config):
+    from tumor import VoxelTumorGrid, TumorConfig, tissue_stiffness, is_in_tumor
+    from constants import CELL_SPACING, EVIDENCE_THRESHOLD, V_PROP_WALL_FULL
     """Vectorized 20K swarm — same physics, numpy speed."""
     import numpy as np
     import math, random
