@@ -304,3 +304,13 @@ CELL_SPACING = 3e-6  # 3μm between cells (Freitas 1999)
 # Cell effective radii from Blender OBJ surface area (SA/(4π))^0.5
 CANCER_CELL_R_EFF = 7.95e-6  # 8.0μm from CancerCell_Template_1
 HEALTHY_CELL_R_EFF = 5.55e-6  # 5.6μm from HealthyCell_Template_1
+
+# ═══ MICROCATHETER PHYSICS (Arepally 2005) ═══
+CATHETER_OD = 1.33e-3
+CATHETER_TIP_S = 5e-3
+CATHETER_FLOW_REDUCTION = 0.67
+
+# ═══ CAPILLARY WALL DEFORMATION (Mathur 2001) ═══
+CAP_WALL_E = 2000
+CAP_WALL_THICK = 0.5e-6
+MAX_WALL_STRAIN = 0.30

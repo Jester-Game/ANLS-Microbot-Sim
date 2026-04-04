@@ -91,7 +91,7 @@ mat_branch.diffuse_color = (1, 0.6, 0, 1)
 all_csvs = []
 for f in sorted(os.listdir(REBUILD_DIR)):
     if not f.endswith('.csv'): continue
-    if f.startswith('dijkstra_') or f.startswith('branch_path_') or f.startswith('capillary_path_') or f.startswith('wall_path'):
+    if f.startswith('dijkstra_') or f.startswith('branch_path_') or f.startswith('capillary_path_') or f.startswith('wall_path') or f.startswith('gap_path_'):
         all_csvs.append(f)
 
 print(f"  Found {len(all_csvs)} path CSVs")
@@ -116,12 +116,18 @@ for fname in all_csvs:
     # Determine type and color
     m_dijk = re.match(r'dijkstra_(\d+)_tip', fname)
     m_branch = re.match(r'branch_path_(\d+)', fname)
+    m_gap = re.match(r'gap_path_(\d+)_to_tip', fname)
     
     if m_dijk:
         bid = int(m_dijk.group(1))
         is_tumor = bid in tumor_bids
         mat = mat_tumor if is_tumor else mat_healthy_path
         bevel = 0.00004 if is_tumor else 0.00002
+    elif m_gap:
+        bid = int(m_gap.group(1))
+        is_tumor = bid in tumor_bids
+        mat = mat_tumor if is_tumor else mat_healthy_path
+        bevel = 0.00003
     elif m_branch:
         bid = int(m_branch.group(1))
         is_tumor = bid in tumor_bids
