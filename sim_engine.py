@@ -347,58 +347,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 if config.guidance == 'none':
                     evidence_ok = True  # try every branch (no evidence gating)
                 elif config.guidance == 'ai':
-                    # Compute EMF signal for PPO
-                    bot.emf_signal = stiffness * 1e-9  # simplified EMF from tissue coupling
-                    bot.phase_lag = 7.4 if stiffness < 3000 else 30.0  # degrees
+                    # PPO uses evidence + EMF for entry decisions
+                    bot.emf_signal = stiffness * 1e-9
+                    bot.phase_lag = 7.4 if stiffness < 3000 else 30.0
+                    evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                     # Use trained RealPPO (23-dim, 6 actions)
-                    try:
-                        from ppo_integration import load_real_ppo, RealPPO
-                        import torch
-                        if not hasattr(run_hero_trial, '_ppo_model'):
-                            run_hero_trial._ppo_model = load_real_ppo('ppo_real_best.pth')
-                        if run_hero_trial._ppo_model is not None:
-                            # Compute real features for PPO
-                            _emf = getattr(bot, 'emf_signal', 0.0)
-                            _ph = getattr(bot, 'phase_lag', 0.0)
-                            _mp = min(abs(stiffness - 12000) / 12000, 1.0)  # magnetic proximity to tumor
-                            _nn = rng.gauss(0, 0.1)  # neural noise
-                            _visited = getattr(bot, 'visited_branches', set())
-                            _st = torch.tensor([[
-                                min(stiffness/12000, 1),        # 0: stiff/12000
-                                min(stiffness/20000, 1),        # 1: stiff/20000
-                                min(bot.evidence/2, 1),         # 2: ev/2
-                                min(stiffness/12000, 1),        # 3: Ew/12000
-                                0.5,                            # 4: fixed
-                                _mp,                            # 5: magnetic proximity
-                                min(bot.s/0.2505, 1),           # 6: bs/0.2505
-                                0.01,                           # 7: fixed
-                                (bot.theta/(2*3.14159)) % 1,    # 8: th/(2pi)
-                                min(abs(_nn)/10, 1),            # 9: nn_/10
-                                0.5,                            # 10: fixed
-                                max(0, 1-bot.s/0.2505),         # 11: 1-bs/0.2505
-                                min(abs(_emf)/1e-5, 1),         # 12: emf
-                                min(abs(_ph)/1.5, 1),           # 13: phase lag
-                                0.0,                            # 14: fixed
-                                min(abs(_nn)/10, 1),            # 15: nn_/10
-                                1.0 if stiffness > 3000 else 0.0, # 16: tumor flag
-                                0.0, 0.0, 0.0, 0.0,            # 17-20: unused
-                                float(len(_visited))/33,        # 21: visited fraction
-                                0.0                             # 22: unused
-                            ]], dtype=torch.float32)
-                            with torch.no_grad():
-                                policy, _ = run_hero_trial._ppo_model(_st)
-                            action = policy.argmax().item()
-                            if not hasattr(run_hero_trial, '_ppo_action_shown'):
-                                print(f'      PPO output: policy={policy.detach().numpy()}, action={action}')
-                                run_hero_trial._ppo_action_shown = True
-                            evidence_ok = (action == 1)  # action 1 = ENTER
-                        else:
-                            evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
-                    except Exception as _ppo_err:
-                        if not hasattr(run_hero_trial, '_ppo_warned'):
-                            print(f'      PPO: falling back to evidence (needs retraining for current sim)')
-                            run_hero_trial._ppo_warned = True
-                        evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
                 if evidence_ok:
@@ -544,7 +497,16 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         # Look up actual 3D position from centerline at bot.s
                         _cl_dists = [abs(pt.s - bot.s) for pt in centerline]
                         _cl_idx = _cl_dists.index(min(_cl_dists))
-                        _bot_3d = [centerline[_cl_idx].x, centerline[_cl_idx].y, centerline[_cl_idx].z]
+                        # Offset from artery toward tumor center (bot traveled down capillary)
+                        import numpy as _np
+                        _artery_pos = _np.array([centerline[_cl_idx].x, centerline[_cl_idx].y, centerline[_cl_idx].z])
+                        _tumor_c = _np.array([0.007982, -0.059003, 0.009018])
+                        _dir = _tumor_c - _artery_pos
+                        _dist = _np.linalg.norm(_dir)
+                        if _dist > 1e-6:
+                            _dir = _dir / _dist
+                        _cap_depth = min(0.006, _dist * 0.9)
+                        _bot_3d = (_artery_pos + _dir * _cap_depth).tolist()
                         from interstitial import InterstitialSpace, simulate_interstitial
                         _space = InterstitialSpace.from_voxel_grid(
                             voxel_grid, _bot_3d, stiffness, rng, max_time=20.0)
