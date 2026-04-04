@@ -254,8 +254,8 @@ def compute_contact_stress(bot_r_m, cell_r_um, stiffness_pa, f_grad,
 
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
-                          dwell_time: float = 45.0,
-                          bot_speed_um_s: float = 3.0,
+                          dwell_time: float = 20.0,  # 20s in perivascular zone
+                          bot_speed_um_s: float = 1.5,  # ECM-corrected speed
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
                           fatigue_thresh_cancer: float = 4725.0,
