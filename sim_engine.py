@@ -354,27 +354,33 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         if not hasattr(run_hero_trial, '_ppo_model'):
                             run_hero_trial._ppo_model = load_real_ppo('ppo_real_best.pth')
                         if run_hero_trial._ppo_model is not None:
+                            # Compute real features for PPO
+                            _emf = getattr(bot, 'emf_signal', 0.0)
+                            _ph = getattr(bot, 'phase_lag', 0.0)
+                            _mp = min(abs(stiffness - 12000) / 12000, 1.0)  # magnetic proximity to tumor
+                            _nn = rng.gauss(0, 0.1)  # neural noise
+                            _visited = getattr(bot, 'visited_branches', set())
                             _st = torch.tensor([[
-                                min(stiffness/12000,1),     # 0: local stiffness norm
-                                min(stiffness/20000,1),     # 1: stiffness broad norm
-                                min(bot.evidence/2,1),      # 2: evidence level
-                                min(stiffness/12000,1),     # 3: wall stiffness
-                                0.5,                        # 4: placeholder
-                                0.01,                       # 5: magnetic proximity
-                                min(bot.s/0.2505,1),        # 6: position along artery
-                                0.01,                       # 7: placeholder
-                                (bot.theta/(2*3.14159))%1,  # 8: angular position
-                                0.0,                        # 9: neural noise (zero)
-                                0.5,                        # 10: placeholder
-                                max(0,1-bot.s/0.2505),      # 11: remaining distance
-                                0.0,                        # 12: emf signal
-                                0.0,                        # 13: phase lag
-                                0.0,                        # 14: placeholder
-                                0.0,                        # 15: neural noise 2
-                                1.0 if stiffness>3000 else 0.0, # 16: tumor flag
-                                0.0, 0.0, 0.0, 0.0,        # 17-20: unused
-                                0.0,                        # 21: visited fraction
-                                0.0                         # 22: unused
+                                min(stiffness/12000, 1),        # 0: stiff/12000
+                                min(stiffness/20000, 1),        # 1: stiff/20000
+                                min(bot.evidence/2, 1),         # 2: ev/2
+                                min(stiffness/12000, 1),        # 3: Ew/12000
+                                0.5,                            # 4: fixed
+                                _mp,                            # 5: magnetic proximity
+                                min(bot.s/0.2505, 1),           # 6: bs/0.2505
+                                0.01,                           # 7: fixed
+                                (bot.theta/(2*3.14159)) % 1,    # 8: th/(2pi)
+                                min(abs(_nn)/10, 1),            # 9: nn_/10
+                                0.5,                            # 10: fixed
+                                max(0, 1-bot.s/0.2505),         # 11: 1-bs/0.2505
+                                min(abs(_emf)/1e-5, 1),         # 12: emf
+                                min(abs(_ph)/1.5, 1),           # 13: phase lag
+                                0.0,                            # 14: fixed
+                                min(abs(_nn)/10, 1),            # 15: nn_/10
+                                1.0 if stiffness > 3000 else 0.0, # 16: tumor flag
+                                0.0, 0.0, 0.0, 0.0,            # 17-20: unused
+                                float(len(_visited))/33,        # 21: visited fraction
+                                0.0                             # 22: unused
                             ]], dtype=torch.float32)
                             with torch.no_grad():
                                 policy, _ = run_hero_trial._ppo_model(_st)
@@ -546,7 +552,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                             print(f'      RandomCells: {len(_space.cells)} cells ({_nc} cancer) [fallback]')
                     _ir = simulate_interstitial(
                         _space, rng,
-                        dwell_time=20.0,  # 20s in 20μm zone at 1.5μm/s
+                        dwell_time=25.0,  # 25s in 20μm perivascular zone
                         guidance=config.guidance,
                         fatigue_decay_per_sec=0.97,
                     )
