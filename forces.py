@@ -137,7 +137,7 @@ def hertzian_contact_stress(E_bot, E_cell, R_bot, R_cell, overlap):
         return 0.0
     # Effective modulus: 1/E* = (1-v1²)/E1 + (1-v2²)/E2
     # Assume v=0.3 for DLC, v=0.5 for cell (incompressible)
-    nu_bot, nu_cell = 0.3, 0.4  # ECM is porous, not incompressible (Charras 2005)
+    nu_bot, nu_cell = 0.3, 0.5  # DLC: 0.3, cell: 0.5 (nearly incompressible, Fung 1993)
     E_star = 1.0 / ((1 - nu_bot**2) / E_bot + (1 - nu_cell**2) / E_cell)
     # Effective radius: 1/R* = 1/R1 + 1/R2
     R_star = 1.0 / (1.0/R_bot + 1.0/R_cell)

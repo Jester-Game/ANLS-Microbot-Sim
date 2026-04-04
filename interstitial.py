@@ -52,7 +52,7 @@ class InterstitialSpace:
     """
     cells: List[InterstitialCell] = field(default_factory=list)
     radius_um: float = 20  # 20μm from vessel exit.0     # μm, lateral extent
-    depth_um: float = 100.0     # μm, depth into tissue
+    depth_um: float = 20.0      # μm, 20μm perivascular lysis zone
     is_tumor: bool = True
     
     # Bot position (local coordinates, μm)
@@ -164,13 +164,13 @@ class InterstitialSpace:
                 if stiffness > 3000:
                     roll = rng.random()
                     if roll < 0.72:  # match tumor zone fractions
-                        ct, cr, st = 'cancer', rng.uniform(6,9), stiffness
+                        ct, cr, st = 'cancer', rng.uniform(7,9), 1500  # cell modulus (Cross 2007)
                     elif roll < 0.85:
-                        ct, cr, st = 'healthy', rng.uniform(5,7), 5000  # Discher 2005
+                        ct, cr, st = 'healthy', rng.uniform(4.5,6.5), 8000  # cell modulus (Discher 2005)
                     else:
                         ct, cr, st = 'neoendo', rng.uniform(4,6), 1000
                 else:
-                    ct, cr, st = 'healthy', rng.uniform(5,7), 5000  # Discher 2005
+                    ct, cr, st = 'healthy', rng.uniform(4.5,6.5), 8000  # cell modulus (Discher 2005)
                 nav.cells.append(InterstitialCell(
                     x=x, y=y, z=z, cell_type=ct, radius=cr, stiffness=st))
         
