@@ -354,7 +354,28 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         if not hasattr(run_hero_trial, '_ppo_model'):
                             run_hero_trial._ppo_model = load_real_ppo('ppo_real_best.pth')
                         if run_hero_trial._ppo_model is not None:
-                            _st = torch.tensor([[min(stiff/12000,1),min(stiff/20000,1),min(ev/2,1),min(Ew/12000,1),0.5,mp,min(bs/0.2505,1),0.01,th/(2*math.pi),min(nn_/10,1),0.5,max(0,1-bs/0.2505),min(abs(emf)/1e-5,1),min(ph/1.5,1),0.0,min(nn_/10,1),1.0 if stiff>3000 else 0.0,0.0,0.0,0.0,0.0,float(len(visited))/33,0.0]], dtype=torch.float32)
+                            _st = torch.tensor([[
+                                min(stiffness/12000,1),     # 0: local stiffness norm
+                                min(stiffness/20000,1),     # 1: stiffness broad norm
+                                min(bot.evidence/2,1),      # 2: evidence level
+                                min(stiffness/12000,1),     # 3: wall stiffness
+                                0.5,                        # 4: placeholder
+                                0.01,                       # 5: magnetic proximity
+                                min(bot.s/0.2505,1),        # 6: position along artery
+                                0.01,                       # 7: placeholder
+                                (bot.theta/(2*3.14159))%1,  # 8: angular position
+                                0.0,                        # 9: neural noise (zero)
+                                0.5,                        # 10: placeholder
+                                max(0,1-bot.s/0.2505),      # 11: remaining distance
+                                0.0,                        # 12: emf signal
+                                0.0,                        # 13: phase lag
+                                0.0,                        # 14: placeholder
+                                0.0,                        # 15: neural noise 2
+                                1.0 if stiffness>3000 else 0.0, # 16: tumor flag
+                                0.0, 0.0, 0.0, 0.0,        # 17-20: unused
+                                0.0,                        # 21: visited fraction
+                                0.0                         # 22: unused
+                            ]], dtype=torch.float32)
                             with torch.no_grad():
                                 policy, _ = run_hero_trial._ppo_model(_st)
                             action = policy.argmax().item()
@@ -362,7 +383,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         else:
                             evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                     except Exception as _ppo_err:
-                        print(f'      PPO error: {_ppo_err}')
+                        if not hasattr(run_hero_trial, '_ppo_warned'): print(f'      PPO error: {_ppo_err}'); run_hero_trial._ppo_warned = True
                         evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
