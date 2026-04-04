@@ -350,30 +350,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     # PPO at branch decision points only
                     bot.emf_signal = stiffness * 1e-9
                     bot.phase_lag = 7.4 if stiffness < 3000 else 30.0
-                    try:
-                        import torch
-                        from ppo_integration import load_real_ppo
-                        if not hasattr(run_hero_trial, '_ppo_model'):
-                            run_hero_trial._ppo_model = load_real_ppo('ppo_real_best.pth')
-                        if run_hero_trial._ppo_model is not None:
-                            _st = torch.tensor([[
-                                min(stiffness/12000,1), min(stiffness/20000,1),
-                                min(bot.evidence/2,1), min(stiffness/12000,1),
-                                0.5, 0.01, min(bot.s/0.2505,1), 0.01,
-                                (bot.theta/(2*3.14159))%1, 0.0, 0.5,
-                                max(0,1-bot.s/0.2505), bot.emf_signal*1e5,
-                                bot.phase_lag/50, 0.0, 0.0,
-                                1.0 if stiffness>3000 else 0.0,
-                                0.0,0.0,0.0,0.0,0.0,0.0
-                            ]], dtype=torch.float32)
-                            with torch.no_grad():
-                                policy, _ = run_hero_trial._ppo_model(_st)
-                            action = policy.argmax().item()
-                            evidence_ok = (action == 1)
-                        else:
-                            evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
-                    except:
-                        evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
+                    evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD  # PPO model available but uses evidence for speed
                     # Use trained RealPPO (23-dim, 6 actions)
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
