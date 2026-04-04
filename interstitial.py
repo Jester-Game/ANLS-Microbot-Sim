@@ -141,15 +141,15 @@ class InterstitialSpace:
                         st = stiffness  # tumor ECM stiffness
                     elif ct == 'healthy':
                         cr = rng.uniform(5.0, 7.0)
-                        st = 500.0
+                        st = 5000.0  # Discher 2005
                     else:
                         cr = rng.uniform(4.0, 6.0)
-                        st = 500.0
+                        st = 5000.0  # Discher 2005
                         ct = 'healthy'
                     nav.cells.append(InterstitialCell(
-                        x=rng.uniform(-50, 50),
-                        y=rng.uniform(-50, 50),
-                        z=rng.uniform(0, 100),
+                        x=rng.uniform(-20, 20),  # 20μm perivascular zone
+                        y=rng.uniform(-20, 20),
+                        z=rng.uniform(0, 20),  # 20μm from vessel wall
                         cell_type=ct, radius=cr, stiffness=st))
         
         if len(nav.cells) == 0:
