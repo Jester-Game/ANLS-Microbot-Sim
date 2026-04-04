@@ -300,3 +300,7 @@ CAP_STALL_TIME = 120.0     # max seconds in capillary
 CAP_MIN_DIA = 6e-6         # minimum cap diameter bot can enter
 
 CELL_SPACING = 3e-6  # 3μm between cells (Freitas 1999)
+
+# Cell effective radii from Blender OBJ surface area (SA/(4π))^0.5
+CANCER_CELL_R_EFF = 7.95e-6  # 8.0μm from CancerCell_Template_1
+HEALTHY_CELL_R_EFF = 5.55e-6  # 5.6μm from HealthyCell_Template_1

@@ -361,7 +361,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                             evidence_ok = (action == 1)  # action 1 = ENTER
                         else:
                             evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
-                    except:
+                    except Exception as _ppo_err:
+                        print(f'      PPO error: {_ppo_err}')
                         evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
@@ -509,9 +510,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         _cl_dists = [abs(pt.s - bot.s) for pt in centerline]
                         _cl_idx = _cl_dists.index(min(_cl_dists))
                         _bot_3d = [centerline[_cl_idx].x, centerline[_cl_idx].y, centerline[_cl_idx].z]
-                        from interstitial import InterstitialSpace
+                        from interstitial import InterstitialSpace, simulate_interstitial
                         _space = InterstitialSpace.from_voxel_grid(
-                            voxel_grid, _bot_3d, stiffness, rng, max_time=25.0)
+                            voxel_grid, _bot_3d, stiffness, rng, max_time=20.0)
+                        _nc = sum(1 for c in _space.cells if c.cell_type == 'cancer')
+                        print(f'      VoxelGrid→Interstitial: {len(_space.cells)} cells ({_nc} cancer) at pos {[round(x,4) for x in _bot_3d]}')
                     else:
                         _space = InterstitialSpace(is_tumor=_is_tumor_zone)
                         _space.populate(rng, n_cells=40)
