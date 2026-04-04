@@ -383,7 +383,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         else:
                             evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                     except Exception as _ppo_err:
-                        if not hasattr(run_hero_trial, '_ppo_warned'): print(f'      PPO error: {_ppo_err}'); run_hero_trial._ppo_warned = True
+                        if not hasattr(run_hero_trial, '_ppo_warned'):
+                            print(f'      PPO: falling back to evidence (needs retraining for current sim)')
+                            run_hero_trial._ppo_warned = True
                         evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
                 else:  # 'evidence' (default)
                     evidence_ok = bot.state == STATE_TUMOR and bot.evidence >= EVIDENCE_THRESHOLD
@@ -539,6 +541,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     else:
                         _space = InterstitialSpace(is_tumor=_is_tumor_zone)
                         _space.populate(rng, n_cells=40)
+                        if _is_tumor_zone:
+                            _nc = sum(1 for c in _space.cells if c.cell_type=='cancer')
+                            print(f'      RandomCells: {len(_space.cells)} cells ({_nc} cancer) [fallback]')
                     _ir = simulate_interstitial(
                         _space, rng,
                         dwell_time=20.0,  # 20s in 20μm zone at 1.5μm/s
