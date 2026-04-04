@@ -84,15 +84,15 @@ class InterstitialSpace:
                 if roll < 0.72:
                     ct = 'cancer'
                     cr = rng.uniform(7.0, 9.0)   # cancer cells from OBJ: ~8μm effective radius
-                    stiff = 12000                  # tumor ECM stiffness
+                    stiff = 1500                   # cancer cell modulus (Suresh 2007)
                 elif roll < 0.92:
                     ct = 'healthy'
                     cr = rng.uniform(4.5, 6.5)   # healthy cells from OBJ: ~5.6μm effective radius
-                    stiff = 12000                  # still in tumor ECM
+                    stiff = 8000                   # healthy cell in tumor ECM
                 else:
                     ct = 'stromal'
                     cr = rng.uniform(4.0, 6.0)
-                    stiff = 12000
+                    stiff = 4000                   # stromal cell modulus
             else:
                 roll = rng.random()
                 if roll < 0.95:
@@ -130,7 +130,8 @@ class InterstitialSpace:
             for cell_type, count, ix, iy, iz in activated:
                 # Place representative cells (1 per 50 in voxel, spread randomly)
                 n_reps = max(1, count // 50)
-                for _ in range(min(n_reps, 10)):  # max 10 reps per voxel for denser contacts
+                for _ in range(min(n_reps, 10)):  # max 10 reps per voxel
+                    if len(nav.cells) >= 120: break  # total cell cap
                     
                     ct = cell_type
                     if ct == 'neoendo':
@@ -138,13 +139,13 @@ class InterstitialSpace:
                         st = 1000.0  # neoendo stiffness
                     elif ct == 'cancer':
                         cr = rng.uniform(6.0, 9.0)
-                        st = stiffness  # tumor ECM stiffness
+                        st = 1500  # cancer CELL modulus 0.5-2kPa (Suresh 2007, Cross 2007)
                     elif ct == 'healthy':
                         cr = rng.uniform(5.0, 7.0)
-                        st = 5000.0  # Discher 2005
+                        st = 8000.0  # healthy cell modulus (Discher 2005)
                     else:
                         cr = rng.uniform(4.0, 6.0)
-                        st = 5000.0  # Discher 2005
+                        st = 8000.0  # healthy cell modulus (Discher 2005)
                         ct = 'healthy'
                     nav.cells.append(InterstitialCell(
                         x=rng.uniform(-20, 20),  # 20μm perivascular zone
@@ -375,9 +376,6 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                     1.5e-6, cell.radius, cell.stiffness, f_grad)
                 
                 cell.fatigue += fatigue_add
-                # Single-hit kill if extreme stress
-                if fatigue_add > fatigue_thresh_cancer * 1.5 and cell.cell_type == 'cancer':
-                    cell.fatigue = fatigue_thresh_cancer + 1
                 cell.n_contacts += 1
                 total_contacts += 1
                 
