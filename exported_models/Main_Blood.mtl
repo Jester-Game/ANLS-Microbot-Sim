@@ -1,0 +1,12 @@
+# Blender 5.0.0 MTL File: 'ANLS FINAL NEW FINAL CAP ARTERI ART.blend'
+# www.blender.org
+
+newmtl Material.001
+Ka 0.100000 0.100000 0.100000
+Kd 0.258183 0.000000 0.000000
+Ks 0.500000 0.500000 0.500000
+Ke 0.000000 0.000000 0.000000
+Ni 1.650000
+d 1.000000
+illum 3
+map_Ns /Users/sid/Downloads/red-blood-cells-erythrocytes/textures/Rough_Painted_Wall_001_NORM.jpeg

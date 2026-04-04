@@ -1,0 +1,102 @@
+{
+  "CancerCell_Template_1": {
+    "vertices": 642,
+    "faces": 1280,
+    "real_diameter_um": 17,
+    "surface_area_um2": 795.1329707330216,
+    "volume_um3": 1872.4425600000368,
+    "watertight": true,
+    "cross_sections": [],
+    "scale_factor": 0.68
+  },
+  "HealthyCell_Template_1": {
+    "vertices": 640,
+    "faces": 1280,
+    "real_diameter_um": 10,
+    "surface_area_um2": 387.64497908370873,
+    "volume_um3": 532.8074129725736,
+    "watertight": true,
+    "cross_sections": [],
+    "scale_factor": 0.90909090909086
+  },
+  "Macrophage_2_Bake_w_modifiers_001": {
+    "vertices": 1852,
+    "faces": 3704,
+    "real_diameter_um": 15,
+    "surface_area_um2": 273.24243338694555,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 1.2500000000000147
+  },
+  "Main_Blood": {
+    "vertices": 530,
+    "faces": 1056,
+    "real_diameter_um": 8,
+    "surface_area_um2": 202.90901233632636,
+    "volume_um3": 99.76287657896661,
+    "watertight": true,
+    "cross_sections": [],
+    "scale_factor": 1.142857142856
+  },
+  "Microbot_Asy": {
+    "vertices": 63244,
+    "faces": 128076,
+    "real_diameter_um": 3,
+    "surface_area_um2": 139.76103693661898,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 0.7692307692307697
+  },
+  "Platelet": {
+    "vertices": 364,
+    "faces": 736,
+    "real_diameter_um": 2.5,
+    "surface_area_um2": 9.94691469341454,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 1.249999999999834
+  },
+  "WBlood_cells_001": {
+    "vertices": 11268,
+    "faces": 22538,
+    "real_diameter_um": 12,
+    "surface_area_um2": 933.0550367836792,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 0.9999999999998673
+  },
+  "WBlood_cells_002": {
+    "vertices": 13572,
+    "faces": 27062,
+    "real_diameter_um": 13,
+    "surface_area_um2": 1018.2241808069068,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 1.0000000000000007
+  },
+  "WBlood_cells_003": {
+    "vertices": 7626,
+    "faces": 15360,
+    "real_diameter_um": 12,
+    "surface_area_um2": 938.3172625534238,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 0.923076923076
+  },
+  "WBlood_cells_004": {
+    "vertices": 13807,
+    "faces": 27586,
+    "real_diameter_um": 12,
+    "surface_area_um2": 872.9138720960851,
+    "volume_um3": 0.0,
+    "watertight": false,
+    "cross_sections": [],
+    "scale_factor": 1.0000000000000118
+  }
+}

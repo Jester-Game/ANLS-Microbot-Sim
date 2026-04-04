@@ -354,15 +354,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         if not hasattr(run_hero_trial, '_ppo_model'):
                             run_hero_trial._ppo_model = load_real_ppo('ppo_real_best.pth')
                         if run_hero_trial._ppo_model is not None:
-                            _st = torch.tensor([[
-                                min(stiffness/12000,1), min(stiffness/20000,1),
-                                min(bot.evidence/2,1), min(stiffness/12000,1),
-                                0.5, 0.01, min(bot.s/0.2505,1), 0.01,
-                                (bot.theta/(2*3.14159))%1, 0.5, 0.5,
-                                max(0,1-bot.s/0.2505), 0.0, 0.0, 0.0,
-                                0.5, 1.0 if stiffness>3000 else 0.0,
-                                0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-                            ]], dtype=torch.float32)
+                            _st = torch.tensor([[min(stiff/12000,1),min(stiff/20000,1),min(ev/2,1),min(Ew/12000,1),0.5,mp,min(bs/0.2505,1),0.01,th/(2*math.pi),min(nn_/10,1),0.5,max(0,1-bs/0.2505),min(abs(emf)/1e-5,1),min(ph/1.5,1),0.0,min(nn_/10,1),1.0 if stiff>3000 else 0.0,0.0,0.0,0.0,0.0,float(len(visited))/33,0.0]], dtype=torch.float32)
                             with torch.no_grad():
                                 policy, _ = run_hero_trial._ppo_model(_st)
                             action = policy.argmax().item()

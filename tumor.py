@@ -264,7 +264,7 @@ class VoxelTumorGrid:
         # Cancer concentrated in viable zone, healthy throughout
         zone_fracs = {
             'core':   [0.25, 0.15, 0.20, 0.03, 0.07],  # necrotic, TAM-rich
-            'viable': [0.40, 0.20, 0.12, 0.08, 0.10],   # cancer-rich but 20% healthy stroma
+            'viable': [0.55, 0.15, 0.10, 0.08, 0.07],   # cancer-dominant viable zone
             'periph': [0.25, 0.35, 0.10, 0.05, 0.20],   # invasion front, lots of healthy
             'margin': [0.05, 0.65, 0.05, 0.02, 0.20],   # mostly normal tissue
         }

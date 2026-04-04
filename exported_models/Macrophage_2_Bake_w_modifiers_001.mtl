@@ -1,0 +1,13 @@
+# Blender 5.0.0 MTL File: 'ANLS FINAL NEW FINAL CAP ARTERI ART.blend'
+# www.blender.org
+
+newmtl Macrophage_body_bake
+Ns 39.999996
+Ka 1.000000 1.000000 1.000000
+Ks 0.200000 0.200000 0.200000
+Ke 0.000000 0.000000 0.000000
+Ni 1.500000
+d 1.000000
+illum 2
+map_Kd Macrophage body, color, 1k.png
+map_Bump -bm 1.000000 Macrophage body, normal, 1k.png
