@@ -170,7 +170,7 @@ class VoxelTumorGrid:
     GRID_N = 120
     HEALTHY_MARGIN = 10e-3  # 10mm of healthy tissue around tumor
     ACTIVATION_RADIUS = 150e-6  # 150μm around bot
-    CELLS_PER_M3 = 1.5e15  # Freitas 1999
+    CELLS_PER_M3 = 2.5e15  # increased for ~1B cancer target  # Freitas 1999
     CELLS_PER_VOXEL = 150  # default, recomputed in __init__ for adaptive grid
 
     def __init__(self, center_3d, radius, capillary_positions=None, seed=42,

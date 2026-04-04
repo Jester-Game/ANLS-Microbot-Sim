@@ -60,7 +60,7 @@ class InterstitialSpace:
     bot_y: float = 0.0
     bot_z: float = 0.0          # depth from vessel wall
     
-    def populate(self, rng: random.Random, n_cells: int = 40):
+    def populate(self, rng: random.Random, n_cells: int = 80):
         """
         Place cells in the interstitial space.
         
@@ -83,11 +83,11 @@ class InterstitialSpace:
                 roll = rng.random()
                 if roll < 0.72:
                     ct = 'cancer'
-                    cr = rng.uniform(6.0, 9.0)   # cancer cells: 6-9μm radius
+                    cr = rng.uniform(7.0, 9.0)   # cancer cells from OBJ: ~8μm effective radius
                     stiff = 12000                  # tumor ECM stiffness
                 elif roll < 0.92:
                     ct = 'healthy'
-                    cr = rng.uniform(5.0, 7.0)
+                    cr = rng.uniform(4.5, 6.5)   # healthy cells from OBJ: ~5.6μm effective radius
                     stiff = 12000                  # still in tumor ECM
                 else:
                     ct = 'stromal'
@@ -97,7 +97,7 @@ class InterstitialSpace:
                 roll = rng.random()
                 if roll < 0.95:
                     ct = 'healthy'
-                    cr = rng.uniform(5.0, 7.0)
+                    cr = rng.uniform(4.5, 6.5)   # healthy cells from OBJ: ~5.6μm effective radius
                     stiff = 5000  # healthy ECM (Discher 2005)                    # healthy ECM
                 else:
                     ct = 'stromal'
@@ -125,12 +125,12 @@ class InterstitialSpace:
         nav.bot_speed = 1.5  # μm/s in ECM (accounts for collagen between cells)  # μm/s in ECM
         
         if voxel_grid is not None:
-            activated = voxel_grid.activate_cells(bot_pos_3d, n_max=200)
+            activated = voxel_grid.activate_cells(bot_pos_3d, n_max=400)
             import numpy as np
             for cell_type, count, ix, iy, iz in activated:
                 # Place representative cells (1 per 50 in voxel, spread randomly)
                 n_reps = max(1, count // 50)
-                for _ in range(min(n_reps, 5)):  # max 5 reps per voxel
+                for _ in range(min(n_reps, 10)):  # max 10 reps per voxel for denser contacts
                     
                     ct = cell_type
                     if ct == 'neoendo':
@@ -373,6 +373,9 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                     1.5e-6, cell.radius, cell.stiffness, f_grad)
                 
                 cell.fatigue += fatigue_add
+                # Single-hit kill if extreme stress
+                if fatigue_add > fatigue_thresh_cancer * 1.5 and cell.cell_type == 'cancer':
+                    cell.fatigue = fatigue_thresh_cancer + 1
                 cell.n_contacts += 1
                 total_contacts += 1
                 
@@ -420,7 +423,7 @@ if __name__ == '__main__':
             
             # Create and populate tumor interstitial space
             space = InterstitialSpace(is_tumor=True)
-            space.populate(rng, n_cells=40)
+            space.populate(rng, n_cells=80)  # denser cell field
             
             result = simulate_interstitial(space, rng, guidance=mode)
             kills_all.append(result['cancer_kills'])
@@ -442,7 +445,7 @@ if __name__ == '__main__':
     for seed in range(5):
         rng = random.Random(seed * 100 + 99)
         space = InterstitialSpace(is_tumor=False)
-        space.populate(rng, n_cells=40)
+        space.populate(rng, n_cells=80)  # denser cell field
         result = simulate_interstitial(space, rng, guidance='evidence')
         print(f"    Seed {seed}: {result['cancer_kills']}c/{result['healthy_kills']}h "
               f"contacts={result['total_contacts']}")

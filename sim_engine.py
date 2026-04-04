@@ -347,6 +347,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 if config.guidance == 'none':
                     evidence_ok = True  # try every branch (no evidence gating)
                 elif config.guidance == 'ai':
+                    # Compute EMF signal for PPO
+                    bot.emf_signal = stiffness * 1e-9  # simplified EMF from tissue coupling
+                    bot.phase_lag = 7.4 if stiffness < 3000 else 30.0  # degrees
                     # Use trained RealPPO (23-dim, 6 actions)
                     try:
                         from ppo_integration import load_real_ppo, RealPPO
@@ -385,6 +388,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                             with torch.no_grad():
                                 policy, _ = run_hero_trial._ppo_model(_st)
                             action = policy.argmax().item()
+                            if not hasattr(run_hero_trial, '_ppo_action_shown'):
+                                print(f'      PPO output: policy={policy.detach().numpy()}, action={action}')
+                                run_hero_trial._ppo_action_shown = True
                             evidence_ok = (action == 1)  # action 1 = ENTER
                         else:
                             evidence_ok = bot.evidence >= EVIDENCE_THRESHOLD
