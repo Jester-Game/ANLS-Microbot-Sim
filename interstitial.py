@@ -207,54 +207,78 @@ class InterstitialSpace:
         return best_idx, best_dist
 
 
-def compute_contact_stress(bot_r_m, cell_r_um, stiffness_pa, f_grad,
-                           dlc_amp=7.5, e_dlc=170e9):
+def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
     """
-    Hertz contact stress with DLC amplification.
+    Hertz contact + DLC amplification + SLS viscoelastic.
     
-    Args:
-        bot_r_m: bot radius in meters (1.5e-6)
-        cell_r_um: cell radius in micrometers
-        stiffness_pa: ECM stiffness in Pa
-        f_grad: gradient force in N
-        dlc_amp: DLC amplification factor
-        e_dlc: DLC Young's modulus in Pa
+    DERIVED from first principles:
+      E* = 1/((1-ν_bot²)/E_bot + (1-ν_cell²)/E_cell)
+      R* = (R_bot·R_cell)/(R_bot+R_cell)
+      F = (4/3)·E*·√R*·δ^(3/2)
+      σ = F/(π·a²) where a = √(R*·δ)
+      σ_DLC = σ × 7.5 (Persson 2023)
+      σ_eff = σ_DLC × SLS(t_contact) (Fung 1993)
+      fatigue = σ_eff × t_contact
     
-    Returns:
-        (stress_dlc_pa, fatigue_per_contact_pas)
+    Parameters match forces.py exactly (ν_bot=0.3, ν_cell=0.5).
     """
-    cell_r_m = cell_r_um * 1e-6
-    nu_bot, nu_tissue = 0.3, 0.4
+    import math
+    from constants import E_DLC, DLC_AMPLIFICATION, BOT_R
     
-    E_star = 1.0 / ((1 - nu_bot**2) / e_dlc + (1 - nu_tissue**2) / stiffness_pa)
+    # Convert to meters
+    bot_r_m = bot_r_um * 1e-6 if bot_r_um > 1e-3 else bot_r_um
+    cell_r_m = cell_r_um * 1e-6 if cell_r_um > 1e-3 else cell_r_um
+    
+    # Step 1: E* with correct Poisson ratios
+    nu_bot, nu_cell = 0.3, 0.5  # DLC: 0.3, cell: ~incompressible (Fung 1993)
+    E_star = 1.0 / ((1 - nu_bot**2) / E_DLC + (1 - nu_cell**2) / max(cell_stiffness_pa, 1))
+    
+    # Step 2: R*
     R_star = (bot_r_m * cell_r_m) / (bot_r_m + cell_r_m)
     
-    if E_star <= 0 or R_star <= 0:
+    # Step 3: Overlap from gradient force balance
+    # F_grad pushes bot into cell. Overlap δ from F = (4/3)E*√R*·δ^1.5
+    # δ = (3F/(4E*√R*))^(2/3)
+    if f_grad <= 0 or E_star <= 0 or R_star <= 0:
         return 0.0, 0.0
     
     overlap = (3 * f_grad / (4 * E_star * math.sqrt(R_star))) ** (2/3)
-    F_hertz = (4/3) * E_star * math.sqrt(R_star) * overlap ** 1.5
-    sigma = (6 * F_hertz * E_star**2 / (math.pi**3 * R_star**2)) ** (1/3)
-    stress_dlc = sigma * dlc_amp
+    overlap = min(overlap, 2e-6)  # cap at 2μm (Johnson 1985)
     
-    # Viscoelastic relaxation (Verdier 2003)
-    # Contact time ≈ cell_diameter / bot_speed = 2*cell_r / 3μm/s
-    contact_time = 2 * cell_r_m / 3e-6  # seconds
-    tau_relax = 0.5  # seconds
-    if contact_time > 0 and tau_relax > 0:
-        # SLS Viscoelastic: σ(t) = σ_0 × (1 - β × (1 - exp(-t/τ)))
-        # Fung 1993, τ=0.3s, β=0.4 (retains 60% at steady state)
-        sls_tau = 0.3   # tissue relaxation time
-        sls_beta = 0.4  # fractional relaxation
+    if overlap <= 0:
+        return 0.0, 0.0
+    
+    # Step 4: Contact area and stress
+    a = math.sqrt(R_star * overlap)
+    A = math.pi * a * a
+    F_hertz = (4/3) * E_star * math.sqrt(R_star) * overlap ** 1.5
+    
+    if A < 1e-30:
+        return 0.0, 0.0
+    
+    stress_base = F_hertz / A
+    
+    # Step 5: DLC nano-asperity amplification (Persson 2023, 5-10× midpoint)
+    stress_dlc = stress_base * DLC_AMPLIFICATION
+    
+    # Step 6: Contact time = cell diameter / bot speed in ECM
+    # Bot speed in interstitial: 1.5 μm/s (perivascular zone)
+    bot_speed = 1.5e-6  # m/s
+    contact_time = 2 * cell_r_m / bot_speed  # full traversal
+    
+    # Step 7: SLS viscoelastic relaxation (Fung 1993)
+    sls_tau = 0.3    # s, relaxation time constant
+    sls_beta = 0.4   # fraction that relaxes
+    if contact_time > 0 and sls_tau > 0:
         avg_factor = 1.0 - sls_beta * (1.0 - math.exp(-contact_time / sls_tau))
     else:
         avg_factor = 1.0
-    
     effective_stress = stress_dlc * avg_factor
+    
+    # Step 8: Fatigue = stress × time
     fatigue = effective_stress * contact_time
     
     return stress_dlc, fatigue
-
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           dwell_time: float = 25.0,  # 25s in perivascular zone

@@ -314,3 +314,32 @@ CATHETER_FLOW_REDUCTION = 0.67
 CAP_WALL_E = 2000
 CAP_WALL_THICK = 0.5e-6
 MAX_WALL_STRAIN = 0.30
+
+# ══════════════════════════════════════════════════════════════
+# BLOOD CELL PHYSICS (from monolith, Freitas 1999)
+# ══════════════════════════════════════════════════════════════
+# Cell radii
+R_RBC = 4e-6          # m, red blood cell radius (biconcave ~8μm diameter)
+R_WBC = 6e-6          # m, white blood cell radius
+R_PLT = 1.5e-6        # m, platelet radius
+R_CANCER = 8.5e-6     # m, cancer cell (sarcoma, larger than blood cells)
+R_HEALTHY_CELL = 6e-6 # m, healthy tissue cell
+
+# Cell Young's moduli (AFM measurements)
+E_RBC = 26e3          # Pa (Dao 2003 J Mech Phys Solids)
+E_WBC = 30e3          # Pa (Tsai 1993 Biophys J)
+E_PLT = 5e3           # Pa (Lam 2011 Nat Mater)
+E_CANCER_CELL = 1500  # Pa (Cross 2007 Nat Nanotech — AFM, cancer softer)
+E_HEALTHY_CELL = 8000 # Pa (Discher 2005 Science — healthy stiffer)
+
+# Physiological densities (per μL blood)
+D_RBC = 5_000_000     # /μL (standard hematocrit)
+D_WBC = 7_500         # /μL
+D_PLT = 250_000       # /μL
+
+# Cell-free layer (Fahraeus-Lindqvist effect)
+CFL_THICKNESS = 4e-6  # m, cell-free layer near vessel wall
+
+# Contact cooldown (prevent double-counting)
+CONTACT_COOLDOWN = 3e-3  # s, minimum time between contacts on same cell
+COL_DT = 2e-3            # s, collision check timestep
