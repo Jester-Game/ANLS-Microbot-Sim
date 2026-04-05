@@ -27,57 +27,6 @@ def load_ppo():
         print(f"  PPO load error: {e}")
         return None
 
-def build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity, cap_density, treatment_time_remaining):
-    back_emf = min(tissue_stiff / 12000.0, 1.0)
-    phase_lag = min(tissue_stiff / 20000.0, 1.0)
-    evidence = min(bot.evidence / 2.0, 1.0)
-    stiff_proxy = min(tissue_stiff / 15000.0, 1.0)
-    flow_norm = min(abs(flow_vel) / 500e-6, 1.0)
-    coll_freq = min(getattr(bot, "collision_count", 0) / 100.0, 1.0)
-    t_since = min(getattr(bot, "time_since_cap", bot.time) / 60.0, 1.0)
-    cap_prox = min(cap_proximity / 0.005, 1.0)
-    wall_adh = 0.5  # KNOWN ISSUE: constant, wastes 1 of 12 PPO dims
-    cap_dens = min(cap_density / 10.0, 1.0)
-    bot_vel = min(abs(getattr(bot, "v", 170e-6)) / 300e-6, 1.0)
-    remaining = min(treatment_time_remaining / 1200.0, 1.0)
-    state = [back_emf, phase_lag, evidence, stiff_proxy, flow_norm,
-             coll_freq, t_since, cap_prox, wall_adh, cap_dens, bot_vel, remaining]
-    return torch.tensor([state], dtype=torch.float32)
-
-def ppo_decide_entry(bot, tissue_stiff, flow_vel, cap_proximity, cap_density,
-                      treatment_time_remaining, rng):
-    ppo = load_ppo()
-    if ppo is None:
-        # Fallback matches evidence mode (not hard threshold)
-        return bot.evidence >= 0.35  # same as EVIDENCE_THRESHOLD
-    state = build_ppo_state(bot, tissue_stiff, flow_vel, cap_proximity,
-                            cap_density, treatment_time_remaining)
-    action = ppo.act(state)
-    if action == 1:
-        return True
-    elif action == 2:
-        bot.evidence *= 1.1
-        return False
-    else:
-        return False
-
-# ═══ REAL PPO (23-dim, trained on VoxelTumorGrid physics) ═══
-import torch
-import torch.nn as nn
-
-class RealPPO(nn.Module):
-    """23-dim state, 6 actions, trained with actual Hertz+DLC+viscoelastic feedback."""
-    def __init__(self):
-        super().__init__()
-        self.shared = nn.Sequential(
-            nn.Linear(23, 256), nn.ReLU(),
-            nn.Linear(256, 128), nn.ReLU(),
-            nn.Linear(128, 64), nn.ReLU())
-        self.actor = nn.Linear(64, 6)
-        self.critic = nn.Linear(64, 1)
-    def forward(self, x):
-        s = self.shared(x)
-        return torch.softmax(self.actor(s) + 1e-8, dim=-1), self.critic(s)
 
 def load_real_ppo(path="ppo_real_best.pth"):
     """Load the 23-dim RealPPO model."""
@@ -90,3 +39,112 @@ def load_real_ppo(path="ppo_real_best.pth"):
     except Exception as e:
         print(f"  ❌ RealPPO load failed: {e}")
         return None
+
+
+# ═══ CONTINUOUS COIL CONTROL ═══
+# PPO runs at 2Hz control rate — adjusts field continuously
+# NOT just at branch points. The coil is ALWAYS active.
+CONTROL_DT = 0.5  # 2 Hz control rate
+
+_coil_model = None
+_coil_loaded = False
+
+def build_ppo_state(bot, stiffness, cap_proximity, n_nearby, time_remaining, rng):
+    """Build 23D state from raw sensor data."""
+    import numpy as np
+    emf_mag = stiffness * 2.5e-12
+    emf_phase = 7.4 if stiffness < 3000 else (7.4 + 22.6 * min(1, (stiffness-3000)/9000))
+    emf_harm = 0.05 + 0.15 * min(1, stiffness/12000)
+    emf_deriv = 0.0
+    p_tumor = min(1, max(0, (stiffness-3000)/9000))
+    return np.array([
+        min(emf_mag*1e11, 1), emf_phase/50, emf_harm, emf_deriv,
+        p_tumor, 1-p_tumor, 0.1, 0.05,
+        min(bot.s/0.2505, 1), max(0, 1-bot.s/0.2505),
+        min(bot.evidence/2, 1), (bot.theta/(2*3.14159))%1,
+        min(getattr(bot,'v',95e-6)/200e-6, 1), 0.8,
+        getattr(bot,'field_angle',0.0)/(2*3.14159),
+        getattr(bot,'frequency',25)/50,
+        getattr(bot,'gradient',0.5),
+        1.0 if stiffness>3000 else 0.0,
+        min(cap_proximity/0.002, 1) if cap_proximity < 0.01 else 0.0,
+        min(bot.cap_entries/5, 1),
+        max(0, time_remaining/1200),
+        getattr(bot,'coating_integrity',1.0),
+        0.0,
+    ], dtype=np.float32)
+
+def load_coil_ppo():
+    """Load coil PPO model once."""
+    global _coil_model, _coil_loaded
+    if _coil_loaded:
+        return _coil_model
+    _coil_loaded = True
+    try:
+        import torch
+        from train_ppo_real_coil import RealPPONet
+        _coil_model = RealPPONet(23, 6)
+        _coil_model.load_state_dict(torch.load('ppo_coil_best.pth', map_location='cpu'))
+        _coil_model.eval()
+        print('  ✅ PPO Coil active (23D, 6 actions, 2Hz continuous)')
+    except Exception as e:
+        print(f'  ⚠️ PPO Coil load failed: {e}')
+        _coil_model = None
+    return _coil_model
+
+def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng):
+    """Continuous coil control — runs at 2Hz, adjusts field/freq/gradient.
+    Returns: steer_bias (float) — lateral force bias toward/away from wall.
+    Also modifies bot.frequency, bot.gradient, bot.field_angle."""
+    import torch, math
+    
+    model = load_coil_ppo()
+    if model is None:
+        return 0.0  # no steering bias
+    
+    # Compute branch proximity
+    cap_prox = min((abs(bot.s - cp) for cp in cap_positions), default=999) if cap_positions else 999
+    n_nearby = sum(1 for cp in cap_positions if abs(bot.s - cp) < 0.01) if cap_positions else 0
+    time_remaining = config.max_time - t
+    
+    state = build_ppo_state(bot, stiffness, cap_prox, n_nearby, time_remaining, rng)
+    st = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
+    
+    with torch.no_grad():
+        probs, value = model(st)
+    action = probs.argmax().item()
+    
+    # Apply coil adjustments
+    steer_bias = 0.0
+    if action == 0:    # MAINTAIN
+        pass
+    elif action == 1:  # ENTER — steer toward wall + nearest branch
+        steer_bias = 1.0
+        bot.gradient = min(1.0, getattr(bot, 'gradient', 0.5) + 0.05)
+    elif action == 2:  # INCREASE_FREQ — more thrust
+        bot.frequency = min(50, getattr(bot, 'frequency', 25) + 1)
+    elif action == 3:  # DECREASE_FREQ — less drag
+        bot.frequency = max(5, getattr(bot, 'frequency', 25) - 1)
+    elif action == 4:  # STEER_WALL — push toward wall for branch entry
+        steer_bias = 0.5
+        bot.gradient = min(1.0, getattr(bot, 'gradient', 0.5) + 0.1)
+    elif action == 5:  # STEER_CENTER — avoid wall, stay in flow
+        steer_bias = -0.5
+        bot.gradient = max(0.0, getattr(bot, 'gradient', 0.5) - 0.1)
+    
+    # Track last action for logging
+    bot._last_ppo_action = action
+    bot._last_ppo_value = value.item()
+    
+    return steer_bias
+
+def ppo_decide_entry(bot, stiffness, velocity, cap_proximity, n_nearby, time_remaining, rng):
+    """At branch point: does PPO want to enter?
+    Checks last continuous action — if action==1 (ENTER), return True."""
+    last_action = getattr(bot, '_last_ppo_action', -1)
+    if last_action == 1:  # ENTER was the continuous action
+        return True
+    # Also check if gradient is high (PPO was steering toward wall)
+    if getattr(bot, 'gradient', 0.5) > 0.7 and bot.evidence >= 0.35:
+        return True
+    return False

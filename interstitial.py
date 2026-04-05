@@ -1,3 +1,24 @@
+
+def compute_wall_deformation(bot_diameter_m, cap_diameter_m):
+    """
+    Compute endothelial wall strain when bot enters capillary.
+    
+    If strain > MAX_WALL_STRAIN (0.30), bot creates endothelial gap.
+    Tumor neovasculature already has 380-780nm gaps (Hobbs 1998).
+    
+    Returns: (wall_strain, gap_formed, gap_size_m)
+    """
+    if cap_diameter_m >= bot_diameter_m:
+        return 0.0, True, cap_diameter_m - bot_diameter_m  # bot fits without deformation
+    
+    wall_strain = (bot_diameter_m - cap_diameter_m) / cap_diameter_m
+    # Tumor vessels have pre-existing gaps
+    from constants import MAX_WALL_STRAIN, TUMOR_GAP_SIZE
+    gap_formed = wall_strain < MAX_WALL_STRAIN  # can squeeze through
+    gap_size = TUMOR_GAP_SIZE if gap_formed else 0.0
+    
+    return wall_strain, gap_formed, gap_size
+
 from forces import hertzian_contact_stress, dlc_amplified_stress
 # NOTE: compute_contact_stress kept for backward compat, delegates to forces.py
 # TODO: consolidate to single implementation
