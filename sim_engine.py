@@ -212,7 +212,7 @@ def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
 # ════════════════════════════════════════
 
 def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
-                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None, voxel_grid=None) -> TrialResult:
+                   tumor: TumorConfig, seed: int, cap_positions: list = None, cap_radii: list = None, voxel_grid=None, dijkstra_3d=None, cap_branch_ids=None) -> TrialResult:
     """
     Run a single hero bot with full 23-force physics.
     
@@ -220,6 +220,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
     Every force is computed every timestep.
     Full trajectory is recorded.
     """
+    if dijkstra_3d is None: dijkstra_3d = {}
+    if cap_branch_ids is None: cap_branch_ids = []
     rng = random.Random(seed)
     
     # Initialize bot at artery entrance
@@ -446,12 +448,19 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         bot.n_contacts = 0
                         bot._interstitial_done = False
                         bot.cap_path_3d = None
-                        try:
-                            bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
-                            if bid and bid in dijkstra_3d and dijkstra_3d[bid]:
-                                import random as _rmod
-                                bot.cap_path_3d = _rmod.Random(cap_idx).choice(dijkstra_3d[bid])
-                        except: pass
+                        bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
+                        # Try string AND int keys
+                        if bid is not None:
+                            bid_str = str(bid)
+                            bid_int = int(bid) if str(bid).isdigit() else None
+                            for k in [bid, bid_str, bid_int]:
+                                if k in dijkstra_3d and dijkstra_3d[k]:
+                                    import random as _rmod
+                                    bot.cap_path_3d = _rmod.Random(cap_idx).choice(dijkstra_3d[k])
+                                    print(f"        3D path: {len(bot.cap_path_3d)} pts for bid={k}")
+                                    break
+                        if bot.cap_path_3d is None:
+                            print(f"        ⚠️ No 3D path for cap {cap_idx} bid={bid}")
             
             # Check if overshot artery
             if bot.s >= centerline[-1].s:
@@ -713,7 +722,7 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
             tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000
             run_trial._voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
         voxel_grid = run_trial._voxel_grid
-        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii, voxel_grid=voxel_grid)
+        result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii, voxel_grid=voxel_grid, dijkstra_3d=dijkstra_3d, cap_branch_ids=cap_branch_ids)
         s = result.summary()
         print(f"kills={s['cancer_kills']}c/{s['healthy_kills']}h, "
               f"state={s['final_state']}, "
