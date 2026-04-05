@@ -343,3 +343,12 @@ CFL_THICKNESS = 4e-6  # m, cell-free layer near vessel wall
 # Contact cooldown (prevent double-counting)
 CONTACT_COOLDOWN = 3e-3  # s, minimum time between contacts on same cell
 COL_DT = 2e-3            # s, collision check timestep
+
+# ═══ SWARM VORTEX FORMATION ═══
+# When multiple bots are close, their helical rotation creates
+# local vortex in blood flow. This can concentrate bots toward
+# vessel wall near tumor (beneficial) or cause jamming.
+# Ref: Alapan 2019 Sci Robot — collective microrobot behavior
+VORTEX_RADIUS = 50e-6       # μm — interaction range
+VORTEX_COUPLING = 0.1       # coupling strength between nearby bots
+SWARM_JAM_THRESHOLD = 5     # bots within VORTEX_RADIUS causes jam
