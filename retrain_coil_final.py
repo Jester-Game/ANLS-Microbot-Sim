@@ -273,7 +273,7 @@ def train(n_epochs=500, n_envs=16, lr=3e-4):
             best_reward = ar
             torch.save(model.state_dict(), 'ppo_coil_best.pth')
     
-    torch.save(model.state_dict(), 'ppo_coil_best.pth')
+    # DON'T overwrite best with final collapsed model
     print(f"\nBest: reward={best_reward:.1f}")
     print(f"Saved ppo_coil_best.pth — EXACT match to sim_engine features")
 
