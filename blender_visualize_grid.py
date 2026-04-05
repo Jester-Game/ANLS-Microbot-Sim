@@ -151,6 +151,33 @@ for fname in all_csvs:
     path_col.objects.link(obj)
     n_loaded += 1
 
+    # ═══ HERO TRAJECTORY ═══
+    traj_file = os.path.join(REBUILD_DIR, 'hero_trajectory.csv')
+    if os.path.exists(traj_file):
+        traj_pts = []
+        with open(traj_file) as fh:
+            reader = csv.reader(fh)
+            next(reader)
+            for row in reader:
+                if len(row) >= 4:
+                    traj_pts.append(Vector((float(row[1]), float(row[2]), float(row[3]))))
+        if len(traj_pts) > 10:
+            # Sample every 100th point for visibility
+            sampled = traj_pts[::100]
+            curve = bpy.data.curves.new('HeroTrajectory', 'CURVE')
+            curve.dimensions = '3D'
+            spline = curve.splines.new('NURBS')
+            spline.points.add(len(sampled) - 1)
+            for i, pt in enumerate(sampled):
+                spline.points[i].co = (pt.x, pt.y, pt.z, 1)
+            obj = bpy.data.objects.new('HeroTrajectory', curve)
+            mat_traj = bpy.data.materials.new('Trajectory_Mat')
+            mat_traj.diffuse_color = (0.0, 1.0, 0.0, 1.0)  # bright green
+            obj.data.materials.append(mat_traj)
+            obj.data.bevel_depth = 0.00008  # thick line
+            bpy.context.collection.objects.link(obj)
+            print(f'  Hero trajectory: {len(sampled)} points (green)')
+
 print(f"  Loaded: {n_loaded} paths")
 
 # ═══ 3. HEALTHY TISSUE ZONES on non-tumor capillaries ═══
