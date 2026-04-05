@@ -439,6 +439,12 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         # DEBUG: evidence at tumor branches
                         print(f"    → Entered capillary {cap_idx} at s={bot.s*1e3:.1f}mm (evidence={bot.evidence:.2f})")
                         # Assign real 3D Dijkstra path for this capillary
+                        bot.state = STATE_CAP
+                        bot.in_cap = True
+                        bot.cap_dwell = 0.0
+                        bot.cap_progress = 0.0
+                        bot.n_contacts = 0
+                        bot._interstitial_done = False
                         bot.cap_path_3d = None
                         try:
                             bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
