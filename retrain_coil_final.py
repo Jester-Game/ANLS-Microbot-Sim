@@ -160,7 +160,7 @@ class RealArteryEnv:
                     else:
                         h_kills = self.rng.randint(0, 2)
                         self.healthy_kills += h_kills
-                        reward -= 3 + h_kills * 15
+                        reward -= 15 + h_kills * 30
         
         # Reward shaping
         if in_tumor_zone:
@@ -183,7 +183,7 @@ class RealArteryEnv:
                 reward += sel * 50 + self.cancer_kills * 5
             # Penalty for missed tumor branches
             missed = sum(1 for c in self.tumor_caps if c not in self.visited)
-            reward -= missed * 40
+            reward -= missed * 60
         
         return self._state(), reward, self.done, {
             'cancer': self.cancer_kills, 'healthy': self.healthy_kills,
