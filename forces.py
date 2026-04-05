@@ -605,3 +605,114 @@ def protein_corona_drag(base_drag, time_in_blood, half_life=345600):
     corona_fraction = 1.0 - math.exp(-time_in_blood / tau)
     # Max 30% radius increase → ~30% drag increase
     return base_drag * (1.0 + 0.3 * corona_fraction)
+
+
+# ═══ SWARM VORTEX / HYDRODYNAMIC INTERACTION ═══
+# When N helical bots rotate in proximity, each bot creates a rotlet
+# (rotating Stokeslet) that induces flow on neighbors.
+# 
+# Rotlet velocity field: v(r) = (τ × r̂) / (8π μ r²)
+# where τ = magnetic torque, r = distance to neighbor, μ = viscosity
+#
+# For N bots within interaction radius R_int:
+#   - Collective rotation creates vortex with angular velocity:
+#     ω_vortex = N × τ / (8π μ R_int²)
+#   - This concentrates bots toward vortex center (inward spiral)
+#   - Clotting risk: local shear rate from vortex
+#     γ_dot = ω_vortex × R_int
+#     Safe if γ_dot < 1500 s⁻¹ (Leverett 1972 — no hemolysis)
+#     Dangerous if γ_dot > 4000 s⁻¹ (platelet activation)
+#
+# Ref: Lauga & Powers 2009 Rep Prog Phys — microswimmer hydrodynamics
+# Ref: Alapan 2019 Sci Robot — swarm microrobot collective behavior
+# Ref: Leverett 1972 — hemolysis shear threshold
+
+def swarm_vortex_velocity(n_nearby, torque, viscosity, interaction_r):
+    """Vortex angular velocity from N nearby rotating bots.
+    
+    Args:
+        n_nearby: number of bots within interaction radius
+        torque: magnetic torque per bot (N·m)
+        viscosity: local blood viscosity (Pa·s)
+        interaction_r: radius of bot cluster (m)
+    
+    Returns:
+        omega_vortex: angular velocity (rad/s)
+        shear_rate: local shear rate (1/s)
+        clot_risk: 0-1 risk factor (0=safe, 1=platelet activation)
+    """
+    import math
+    if n_nearby < 2 or interaction_r < 1e-9:
+        return 0.0, 0.0, 0.0
+    
+    # Rotlet superposition: ω = N × τ / (8π μ R²)
+    omega = n_nearby * torque / (8 * math.pi * viscosity * interaction_r**2)
+    
+    # Shear rate at edge of cluster
+    shear_rate = omega * interaction_r
+    
+    # Clotting risk (Leverett 1972)
+    # < 1500 s⁻¹: safe
+    # 1500-4000: elevated risk
+    # > 4000: platelet activation
+    if shear_rate < 1500:
+        clot_risk = 0.0
+    elif shear_rate < 4000:
+        clot_risk = (shear_rate - 1500) / 2500
+    else:
+        clot_risk = 1.0
+    
+    return omega, shear_rate, clot_risk
+
+def vortex_lateral_force(n_nearby, torque, viscosity, bot_r_from_center, interaction_r):
+    """Lateral force on a bot from collective vortex.
+    Bot spirals inward toward vortex center.
+    
+    Returns: F_lateral (N), positive = toward center
+    """
+    import math
+    if n_nearby < 2:
+        return 0.0
+    
+    omega, _, _ = swarm_vortex_velocity(n_nearby, torque, viscosity, interaction_r)
+    
+    # Centripetal drift: F = 6πμa × v_drift
+    # v_drift = ω × r (tangential) → creates radial Saffman lift
+    # Saffman lift: F_L = 6.46 × a² × √(ρ × γ_dot / μ) × v_slip
+    # Simplified: F ≈ μ × a × ω × r
+    a = 1.5e-6  # bot radius
+    F_lat = viscosity * a * omega * bot_r_from_center
+    
+    return F_lat
+
+def swarm_spacing_check(n_bots_local, vessel_radius):
+    """Check if bot density allows safe flow.
+    
+    20K bots in 250mm artery: average spacing = 12.5μm
+    But concentrated near tumor (50mm zone): ~1000 bots in 50mm = 50μm spacing
+    At branch points: could be 10-50 bots in 1mm = 20-100μm spacing
+    
+    Returns: (safe: bool, spacing_um: float, recommendation: str)
+    """
+    import math
+    # Cross-section area of vessel
+    area = math.pi * vessel_radius**2
+    # Volume per bot
+    length_per_bot = 1.0  # assume 1mm segment
+    vol = area * length_per_bot
+    
+    # Bot volume
+    bot_vol = math.pi * (1.5e-6)**2 * 20e-6  # cylinder
+    
+    # Volume fraction
+    vol_frac = n_bots_local * bot_vol / max(vol, 1e-30)
+    
+    # Safe if volume fraction < 0.1% (won't affect flow)
+    spacing = (vol / max(n_bots_local, 1))**(1/3) * 1e6  # μm
+    
+    if vol_frac < 0.001:
+        return True, spacing, "safe — negligible flow obstruction"
+    elif vol_frac < 0.01:
+        return True, spacing, "acceptable — minor flow perturbation"
+    else:
+        return False, spacing, f"WARNING — {vol_frac*100:.1f}% volume fraction may cause clotting"
