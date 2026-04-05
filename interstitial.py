@@ -104,11 +104,11 @@ class InterstitialSpace:
                 roll = rng.random()
                 if roll < 0.72:
                     ct = 'cancer'
-                    cr = rng.uniform(7.0, 9.0)   # cancer cells from OBJ: ~8μm effective radius
+                    cr = 8.0  # CANCER_CELL_R_EFF from OBJ   # cancer cells from OBJ: ~8μm effective radius
                     stiff = 1500                   # cancer cell modulus (Suresh 2007)
                 elif roll < 0.92:
                     ct = 'healthy'
-                    cr = rng.uniform(4.5, 6.5)   # healthy cells from OBJ: ~5.6μm effective radius
+                    cr = 5.6  # HEALTHY_CELL_R_EFF from OBJ   # healthy cells from OBJ: ~5.6μm effective radius
                     stiff = 8000                   # healthy cell in tumor ECM
                 else:
                     ct = 'stromal'
@@ -118,7 +118,7 @@ class InterstitialSpace:
                 roll = rng.random()
                 if roll < 0.95:
                     ct = 'healthy'
-                    cr = rng.uniform(4.5, 6.5)   # healthy cells from OBJ: ~5.6μm effective radius
+                    cr = 5.6  # HEALTHY_CELL_R_EFF from OBJ   # healthy cells from OBJ: ~5.6μm effective radius
                     stiff = 5000  # healthy ECM (Discher 2005)                    # healthy ECM
                 else:
                     ct = 'stromal'
@@ -159,10 +159,10 @@ class InterstitialSpace:
                         cr = rng.uniform(4.0, 6.0)
                         st = 1000.0  # neoendo stiffness
                     elif ct == 'cancer':
-                        cr = rng.uniform(6.0, 9.0)
+                        cr = 8.0  # CANCER_CELL_R_EFF from OBJ measurement (SA=795μm²)
                         st = 1500  # cancer CELL modulus 0.5-2kPa (Suresh 2007, Cross 2007)
                     elif ct == 'healthy':
-                        cr = rng.uniform(5.0, 7.0)
+                        cr = 5.6  # HEALTHY_CELL_R_EFF from OBJ measurement (SA=388μm²)
                         st = 8000.0  # healthy cell modulus (Discher 2005)
                     else:
                         cr = rng.uniform(4.0, 6.0)

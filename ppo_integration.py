@@ -58,7 +58,10 @@ def build_ppo_state(bot, stiffness, cap_proximity, n_nearby, time_remaining, rng
     emf_deriv = 0.0
     p_tumor = min(1, max(0, (stiffness-3000)/9000))
     return np.array([
-        min(emf_mag*1e11, 1), emf_phase/50, emf_harm, emf_deriv,
+        min(emf_mag*1e11/3000, 1),
+        (emf_phase - 7) / 25,
+        (emf_harm - 0.05) / 0.15,
+        emf_deriv,
         p_tumor, 1-p_tumor, 0.1, 0.05,
         min(bot.s/0.2505, 1), max(0, 1-bot.s/0.2505),
         min(bot.evidence/2, 1), (bot.theta/(2*3.14159))%1,
