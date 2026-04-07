@@ -1,0 +1,40 @@
+00:02.599  blend            | Read blend: "/Users/sid/Downloads/ANLS FINAL NEW FINAL CAP ARTERI ART.blend"
+register_class(...):
+Warning: 'Chrono_sidebar' does not contain '_PT_' with prefix and suffix
+register_class(...):
+Warning: 'GUI_meshsettins' does not contain '_UL_' with prefix and suffix
+register_class(...):
+Warning: 'GUI_properties' does not contain '_UL_' with prefix and suffix
+============================================================
+  ANLS Vessel Centerline Tracer
+============================================================
+
+[1/5] Loading mesh...
+  Mesh: Ulnar_Artery, 1920367 vertices
+  Bounds: x=[-0.0151, 0.0229]
+          y=[-0.1074, 0.1233]
+          z=[-0.0317, 0.0171]
+
+[2/5] Building KD-tree (1920367 vertices)...
+  KD-tree built in 3.3s
+
+[3/5] Loading existing paths and stubs...
+  373 existing paths, 327 gap stubs to trace
+  7 unique bifurcation positions
+
+[4/5] Tracing centerlines...
+
+[5/5] Summary
+  ==================================================
+  Unique positions:  7
+  Paths traced:      0
+  Failed:            7
+  Total points:      0
+  Time:              3.4s
+  Output dir:        /Users/sid/Downloads/ANLS_Rebuild
+
+  Total dijkstra files now: 373
+  ==================================================
+Blender 5.0.0 (hash a37564c4df7a built 2025-11-18 10:00:50)
+
+Blender quit
