@@ -119,8 +119,8 @@ def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, flo
         'rbc':      (4.0e-6,  26000.0),   # R=4um, E=26kPa
         'wbc':      (6.0e-6,  30000.0),   # R=6um, E=30kPa
         'platelet': (1.5e-6,  5000.0),    # R=1.5um, E=5kPa
-        'cancer':   (8.5e-6,  5000.0),    # R=8.5um, E=5kPa
-        'healthy':  (6.0e-6,  2000.0),    # R=6um, E=2kPa
+        'cancer':   (8.0e-6,  1500.0),    # R=8.0um (OBJ), E=1.5kPa cell modulus (Cross 2007)
+        'healthy':  (5.6e-6,  8000.0),    # R=5.6um (OBJ), E=8kPa cell modulus (Discher 2005)
     }
     
     if not is_in_tumor(s, tumor):

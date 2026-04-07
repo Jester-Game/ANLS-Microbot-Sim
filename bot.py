@@ -332,7 +332,7 @@ def update_evidence(bot: BotState, tissue_stiffness: float, dt: float,
     # angiogenic signaling, and basement membrane changes.
     # Wall stiffness = baseline + correlation × (tissue_stiff - healthy_baseline)
     E_wall_base = 2000.0  # 2 kPa normal endothelium
-    E_healthy_base = 500.0
+    E_healthy_base = 5000.0  # FIXED: was 500, must match HEALTHY_STIFFNESS in constants.py (Discher 2005)
     # Correlation: how much tissue stiffness affects wall stiffness
     # ~0.5 — partial transmission through basement membrane
     correlation = 0.5

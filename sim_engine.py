@@ -434,7 +434,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     
                     if not enter:
                         bot.evidence *= 0.9
-                        pass  # was continue — now falls through to trajectory recording
+                        continue  # FIXED: was pass, fell through to try_capillary_entry regardless
                     cap_idx = try_capillary_entry(
                         bot, cap_positions, cap_radii, rng)
                     if cap_idx is not None:
@@ -619,7 +619,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 p0 = _np.array(path[idx]); p1 = _np.array(path[min(idx+1, len(path)-1)])
                 bot.pos_3d = p0 + local_frac * (p1 - p0)
             else:
-                bot.pos_3d = to_3d(bot.s, bot.r, bot.theta, centerline, in_cap=bot.in_cap)
+                # FIXED: Use r=0, theta=0 for artery to strip helical rotation from trajectory
+                bot.pos_3d = to_3d(bot.s, 0.0, 0.0, centerline, in_cap=bot.in_cap)
             trajectory.append(bot.pos_3d.copy())
         
         # Update DAMP field
