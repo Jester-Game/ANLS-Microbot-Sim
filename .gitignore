@@ -5,3 +5,4 @@ __pycache__/
 *.blend1
 colored_components/
 mesh_components.json
+Ulnar_Artery_current.glb
