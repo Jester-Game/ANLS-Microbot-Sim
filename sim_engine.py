@@ -894,11 +894,11 @@ def run_swarm(config: SimConfig):
                     py_rng = random.Random(int(i * 1000 + step))
                     for _ in range(new_cells):
                         ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
-                        E_tissue = tissue_stiffness(s[i], tumor)
+                        E_cell = cs  # FIXED Bug C: use cell modulus, not ECM stiffness
                         R_eff = (BOT_R * cr) / (BOT_R + cr)
-                        if E_tissue > 0 and R_eff > 0:
-                            overlap = (3*F_GRAD_0/(4*E_tissue*math.sqrt(R_eff)))**(2/3)
-                            base = hertzian_contact_stress(E_DLC, E_tissue, BOT_R, cr, overlap)
+                        if E_cell > 0 and R_eff > 0:
+                            overlap = (3*F_GRAD_0/(4*E_cell*math.sqrt(R_eff)))**(2/3)
+                            base = hertzian_contact_stress(E_DLC, E_cell, BOT_R, cr, overlap)
                             stress = dlc_amplified_stress(base)
                             contact_dt = cell_spacing / spd
                             fatigue = stress * contact_dt
@@ -1098,12 +1098,11 @@ def run_swarm_fast(config):
                 py_rng = random.Random(int(i * 1000 + step))
                 for _ in range(new):
                     ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
-                    s_idx = min(int(s[i]/artery_len*9999), 9999)
-                    E_t = stiff_table[s_idx]
+                    E_cell_f = cs  # FIXED Bug C: use cell modulus not ECM stiffness table
                     R_eff = (BOT_R * cr) / (BOT_R + cr)
-                    if E_t > 0 and R_eff > 0:
-                        overlap = (3*F_GRAD_0/(4*E_t*math.sqrt(R_eff)))**(2/3)
-                        base = hertzian_contact_stress(E_DLC, E_t, BOT_R, cr, overlap)
+                    if E_cell_f > 0 and R_eff > 0:
+                        overlap = (3*F_GRAD_0/(4*E_cell_f*math.sqrt(R_eff)))**(2/3)
+                        base = hertzian_contact_stress(E_DLC, E_cell_f, BOT_R, cr, overlap)
                         stress = dlc_amplified_stress(base)
                         fatigue = stress * (3e-6 / spd)
                         thresh = FATIGUE_THRESH_CANCER if ct == 'cancer' else FATIGUE_THRESH_HEALTHY
