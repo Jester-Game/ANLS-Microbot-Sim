@@ -1,0 +1,1276 @@
+{
+  "11": {
+    "is_tumor": false,
+    "n_paths": 3,
+    "tumor_paths": 0,
+    "healthy_paths": 3,
+    "total_points": 186,
+    "avg_d_tumor_mm": 41.4,
+    "avg_midpoint": [
+      -0.004298526666666666,
+      -0.019480836666666668,
+      0.0070197966666666655
+    ]
+  },
+  "12": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 51,
+    "avg_d_tumor_mm": 42.3,
+    "avg_midpoint": [
+      -0.00266543,
+      -0.01853112,
+      0.00316224
+    ]
+  },
+  "14": {
+    "is_tumor": false,
+    "n_paths": 3,
+    "tumor_paths": 0,
+    "healthy_paths": 3,
+    "total_points": 119,
+    "avg_d_tumor_mm": 104.9,
+    "avg_midpoint": [
+      -0.00026976333333333333,
+      0.04378270333333333,
+      -0.010466183333333335
+    ]
+  },
+  "15": {
+    "is_tumor": false,
+    "n_paths": 2,
+    "tumor_paths": 0,
+    "healthy_paths": 2,
+    "total_points": 44,
+    "avg_d_tumor_mm": 105.1,
+    "avg_midpoint": [
+      0.00039724,
+      0.04434084,
+      -0.00844936
+    ]
+  },
+  "16": {
+    "is_tumor": false,
+    "n_paths": 3,
+    "tumor_paths": 0,
+    "healthy_paths": 3,
+    "total_points": 141,
+    "avg_d_tumor_mm": 91.1,
+    "avg_midpoint": [
+      -0.003822523333333333,
+      0.03006179,
+      -0.00580876
+    ]
+  },
+  "17": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 67,
+    "avg_d_tumor_mm": 6.5,
+    "avg_midpoint": [
+      0.00174832,
+      -0.05955868,
+      0.00740903
+    ]
+  },
+  "18": {
+    "is_tumor": false,
+    "n_paths": 4,
+    "tumor_paths": 0,
+    "healthy_paths": 4,
+    "total_points": 146,
+    "avg_d_tumor_mm": 60.6,
+    "avg_midpoint": [
+      -0.0056933175,
+      -0.00022906499999999998,
+      0.0033332075
+    ]
+  },
+  "19": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 57,
+    "avg_d_tumor_mm": 60.9,
+    "avg_midpoint": [
+      -0.00473972,
+      0.00022471,
+      0.00294377
+    ]
+  },
+  "2": {
+    "is_tumor": false,
+    "n_paths": 2,
+    "tumor_paths": 0,
+    "healthy_paths": 2,
+    "total_points": 135,
+    "avg_d_tumor_mm": 131.6,
+    "avg_midpoint": [
+      0.004506185,
+      0.07050184000000001,
+      -0.014131854999999999
+    ]
+  },
+  "20": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 53,
+    "avg_d_tumor_mm": 27.6,
+    "avg_midpoint": [
+      0.0024086,
+      -0.03280088,
+      0.00244424
+    ]
+  },
+  "21": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 59,
+    "avg_d_tumor_mm": 27.3,
+    "avg_midpoint": [
+      0.00453015,
+      -0.03289369,
+      0.00201594
+    ]
+  },
+  "22": {
+    "is_tumor": false,
+    "n_paths": 4,
+    "tumor_paths": 0,
+    "healthy_paths": 4,
+    "total_points": 122,
+    "avg_d_tumor_mm": 118.6,
+    "avg_midpoint": [
+      0.00159177,
+      0.0573674775,
+      -0.013000102500000001
+    ]
+  },
+  "23": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 56,
+    "avg_d_tumor_mm": 118.3,
+    "avg_midpoint": [
+      0.00321082,
+      0.05738533,
+      -0.01161591
+    ]
+  },
+  "26": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 48,
+    "avg_d_tumor_mm": 90.7,
+    "avg_midpoint": [
+      -0.0018439,
+      0.03002465,
+      -0.00499644
+    ]
+  },
+  "27": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 48,
+    "avg_d_tumor_mm": 9.3,
+    "avg_midpoint": [
+      -0.00105857,
+      -0.0591943,
+      0.00687644
+    ]
+  },
+  "28": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 48,
+    "avg_d_tumor_mm": 16.9,
+    "avg_midpoint": [
+      0.00124627,
+      -0.04424106,
+      0.00421169
+    ]
+  },
+  "29": {
+    "is_tumor": true,
+    "n_paths": 122,
+    "tumor_paths": 122,
+    "healthy_paths": 0,
+    "total_points": 19587,
+    "avg_d_tumor_mm": 4.4,
+    "avg_midpoint": [
+      0.008246187295081966,
+      -0.05560135967213116,
+      0.0062448983606557375
+    ]
+  },
+  "3": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 52,
+    "avg_d_tumor_mm": 131.7,
+    "avg_midpoint": [
+      0.00589078,
+      0.07020078,
+      -0.01624336
+    ]
+  },
+  "30": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 48,
+    "avg_d_tumor_mm": 9.0,
+    "avg_midpoint": [
+      0.00063948,
+      -0.05506814,
+      0.00557964
+    ]
+  },
+  "31": {
+    "is_tumor": true,
+    "n_paths": 139,
+    "tumor_paths": 139,
+    "healthy_paths": 0,
+    "total_points": 19326,
+    "avg_d_tumor_mm": 6.2,
+    "avg_midpoint": [
+      0.00421079928057554,
+      -0.06284188309352517,
+      0.012150242589928055
+    ]
+  },
+  "32": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 48,
+    "avg_d_tumor_mm": 11.8,
+    "avg_midpoint": [
+      -0.0030389,
+      -0.06271296,
+      0.00706429
+    ]
+  },
+  "33": {
+    "is_tumor": true,
+    "n_paths": 13,
+    "tumor_paths": 13,
+    "healthy_paths": 0,
+    "total_points": 890,
+    "avg_d_tumor_mm": 5.1,
+    "avg_midpoint": [
+      0.0053411161538461545,
+      -0.06035554384615385,
+      0.013138434615384612
+    ]
+  },
+  "34": {
+    "is_tumor": true,
+    "n_paths": 43,
+    "tumor_paths": 43,
+    "healthy_paths": 0,
+    "total_points": 3804,
+    "avg_d_tumor_mm": 2.0,
+    "avg_midpoint": [
+      0.009134600232558139,
+      -0.05756204093023258,
+      0.009843843023255812
+    ]
+  },
+  "35": {
+    "is_tumor": true,
+    "n_paths": 61,
+    "tumor_paths": 61,
+    "healthy_paths": 0,
+    "total_points": 6031,
+    "avg_d_tumor_mm": 1.8,
+    "avg_midpoint": [
+      0.008890332131147543,
+      -0.0601683850819672,
+      0.008059045409836063
+    ]
+  },
+  "36": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 48,
+    "avg_d_tumor_mm": 9.3,
+    "avg_midpoint": [
+      -0.00105041,
+      -0.05919592,
+      0.00687024
+    ]
+  },
+  "37": {
+    "is_tumor": false,
+    "n_paths": 80,
+    "tumor_paths": 0,
+    "healthy_paths": 80,
+    "total_points": 14003,
+    "avg_d_tumor_mm": 26.1,
+    "avg_midpoint": [
+      -0.009415939124999998,
+      -0.03957889824999998,
+      0.007803831625000005
+    ]
+  },
+  "38": {
+    "is_tumor": false,
+    "n_paths": 21,
+    "tumor_paths": 0,
+    "healthy_paths": 21,
+    "total_points": 2109,
+    "avg_d_tumor_mm": 27.6,
+    "avg_midpoint": [
+      -0.011828115238095236,
+      -0.04008046285714286,
+      0.012296998571428571
+    ]
+  },
+  "39": {
+    "is_tumor": false,
+    "n_paths": 22,
+    "tumor_paths": 0,
+    "healthy_paths": 22,
+    "total_points": 2155,
+    "avg_d_tumor_mm": 28.8,
+    "avg_midpoint": [
+      -0.012080153636363637,
+      -0.038365618181818176,
+      0.010755553636363635
+    ]
+  },
+  "41": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 48,
+    "avg_d_tumor_mm": 16.9,
+    "avg_midpoint": [
+      0.00124627,
+      -0.04424106,
+      0.00421169
+    ]
+  },
+  "42": {
+    "is_tumor": false,
+    "n_paths": 121,
+    "tumor_paths": 0,
+    "healthy_paths": 121,
+    "total_points": 21264,
+    "avg_d_tumor_mm": 23.6,
+    "avg_midpoint": [
+      0.009048746942148758,
+      -0.036589839008264465,
+      0.0017862233057851242
+    ]
+  },
+  "43": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 53,
+    "avg_d_tumor_mm": 27.6,
+    "avg_midpoint": [
+      0.0024086,
+      -0.03280088,
+      0.00244424
+    ]
+  },
+  "44": {
+    "is_tumor": false,
+    "n_paths": 27,
+    "tumor_paths": 0,
+    "healthy_paths": 27,
+    "total_points": 3334,
+    "avg_d_tumor_mm": 41.4,
+    "avg_midpoint": [
+      -0.006454251111111111,
+      -0.020305527037037037,
+      0.011611332222222218
+    ]
+  },
+  "45": {
+    "is_tumor": false,
+    "n_paths": 5,
+    "tumor_paths": 0,
+    "healthy_paths": 5,
+    "total_points": 261,
+    "avg_d_tumor_mm": 40.6,
+    "avg_midpoint": [
+      -0.00711392,
+      -0.021547544,
+      0.013291178
+    ]
+  },
+  "46": {
+    "is_tumor": false,
+    "n_paths": 6,
+    "tumor_paths": 0,
+    "healthy_paths": 6,
+    "total_points": 309,
+    "avg_d_tumor_mm": 42.3,
+    "avg_midpoint": [
+      -0.004468233333333333,
+      -0.018880525,
+      0.013824928333333333
+    ]
+  },
+  "47": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 51,
+    "avg_d_tumor_mm": 42.3,
+    "avg_midpoint": [
+      -0.00266543,
+      -0.01853112,
+      0.00316224
+    ]
+  },
+  "49": {
+    "is_tumor": false,
+    "n_paths": 30,
+    "tumor_paths": 0,
+    "healthy_paths": 30,
+    "total_points": 3879,
+    "avg_d_tumor_mm": 59.1,
+    "avg_midpoint": [
+      -0.009491901666666667,
+      -0.0026778396666666676,
+      0.005214155666666666
+    ]
+  },
+  "5": {
+    "is_tumor": false,
+    "n_paths": 2,
+    "tumor_paths": 0,
+    "healthy_paths": 2,
+    "total_points": 223,
+    "avg_d_tumor_mm": 70.0,
+    "avg_midpoint": [
+      -0.00188217,
+      0.0089707,
+      -0.004577165
+    ]
+  },
+  "50": {
+    "is_tumor": false,
+    "n_paths": 3,
+    "tumor_paths": 0,
+    "healthy_paths": 3,
+    "total_points": 95,
+    "avg_d_tumor_mm": 60.8,
+    "avg_midpoint": [
+      -0.006088240000000001,
+      -0.00012479,
+      0.00372241
+    ]
+  },
+  "51": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 57,
+    "avg_d_tumor_mm": 60.9,
+    "avg_midpoint": [
+      -0.00473972,
+      0.00022471,
+      0.00294377
+    ]
+  },
+  "52": {
+    "is_tumor": false,
+    "n_paths": 26,
+    "tumor_paths": 0,
+    "healthy_paths": 26,
+    "total_points": 4789,
+    "avg_d_tumor_mm": 70.7,
+    "avg_midpoint": [
+      0.00015867115384615385,
+      0.008960060769230768,
+      -0.008919715
+    ]
+  },
+  "53": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 50,
+    "avg_d_tumor_mm": 70.5,
+    "avg_midpoint": [
+      -0.004453,
+      0.0096506,
+      -0.0008507
+    ]
+  },
+  "56": {
+    "is_tumor": false,
+    "n_paths": 28,
+    "tumor_paths": 0,
+    "healthy_paths": 28,
+    "total_points": 4302,
+    "avg_d_tumor_mm": 92.9,
+    "avg_midpoint": [
+      -0.006818574642857143,
+      0.030759009285714286,
+      -0.009553799642857142
+    ]
+  },
+  "57": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 48,
+    "avg_d_tumor_mm": 90.7,
+    "avg_midpoint": [
+      -0.0018439,
+      0.03002465,
+      -0.00499644
+    ]
+  },
+  "58": {
+    "is_tumor": false,
+    "n_paths": 41,
+    "tumor_paths": 0,
+    "healthy_paths": 41,
+    "total_points": 5727,
+    "avg_d_tumor_mm": 105.5,
+    "avg_midpoint": [
+      -0.0018057302439024392,
+      0.043185648292682934,
+      -0.015297350487804876
+    ]
+  },
+  "59": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 31,
+    "avg_d_tumor_mm": 105.3,
+    "avg_midpoint": [
+      0.00038421,
+      0.04453845,
+      -0.00831142
+    ]
+  },
+  "6": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 50,
+    "avg_d_tumor_mm": 70.5,
+    "avg_midpoint": [
+      -0.004453,
+      0.0096506,
+      -0.0008507
+    ]
+  },
+  "60": {
+    "is_tumor": false,
+    "n_paths": 29,
+    "tumor_paths": 0,
+    "healthy_paths": 29,
+    "total_points": 3621,
+    "avg_d_tumor_mm": 118.3,
+    "avg_midpoint": [
+      -0.0018517720689655173,
+      0.05618032413793103,
+      -0.01611479
+    ]
+  },
+  "61": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 56,
+    "avg_d_tumor_mm": 118.3,
+    "avg_midpoint": [
+      0.00321082,
+      0.05738533,
+      -0.01161591
+    ]
+  },
+  "64": {
+    "is_tumor": false,
+    "n_paths": 32,
+    "tumor_paths": 0,
+    "healthy_paths": 32,
+    "total_points": 3998,
+    "avg_d_tumor_mm": 131.2,
+    "avg_midpoint": [
+      -0.0014824334375000002,
+      0.0702642821875,
+      -0.011379656250000002
+    ]
+  },
+  "65": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 52,
+    "avg_d_tumor_mm": 131.7,
+    "avg_midpoint": [
+      0.00589078,
+      0.07020078,
+      -0.01624336
+    ]
+  },
+  "9": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 86,
+    "avg_d_tumor_mm": 19.2,
+    "avg_midpoint": [
+      -0.00353829,
+      -0.04404423,
+      0.00573198
+    ]
+  },
+  "auto1": {
+    "is_tumor": true,
+    "n_paths": 10,
+    "tumor_paths": 10,
+    "healthy_paths": 0,
+    "total_points": 1020,
+    "avg_d_tumor_mm": 4.2,
+    "avg_midpoint": [
+      0.007478429,
+      -0.055566888,
+      0.006634092999999999
+    ]
+  },
+  "auto3": {
+    "is_tumor": true,
+    "n_paths": 3,
+    "tumor_paths": 3,
+    "healthy_paths": 0,
+    "total_points": 309,
+    "avg_d_tumor_mm": 3.4,
+    "avg_midpoint": [
+      0.01011369,
+      -0.06099218666666667,
+      0.0072610466666666665
+    ]
+  },
+  "auto4": {
+    "is_tumor": true,
+    "n_paths": 11,
+    "tumor_paths": 11,
+    "healthy_paths": 0,
+    "total_points": 1134,
+    "avg_d_tumor_mm": 2.9,
+    "avg_midpoint": [
+      0.009321677272727273,
+      -0.05673424909090908,
+      0.010315631818181818
+    ]
+  },
+  "auto7": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 110,
+    "avg_d_tumor_mm": 5.1,
+    "avg_midpoint": [
+      0.00565217,
+      -0.05998707,
+      0.01339875
+    ]
+  },
+  "final0": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 82,
+    "avg_d_tumor_mm": 1.6,
+    "avg_midpoint": [
+      0.00869619,
+      -0.06033224,
+      0.00864536
+    ]
+  },
+  "final1": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 113,
+    "avg_d_tumor_mm": 24.5,
+    "avg_midpoint": [
+      -0.00782032,
+      -0.07766973,
+      0.01025375
+    ]
+  },
+  "grey10": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 106,
+    "avg_d_tumor_mm": 29.8,
+    "avg_midpoint": [
+      -0.01237525,
+      -0.03733739,
+      0.01135862
+    ]
+  },
+  "grey12": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 104,
+    "avg_d_tumor_mm": 28.7,
+    "avg_midpoint": [
+      -0.00981611,
+      -0.03679637,
+      0.00567287
+    ]
+  },
+  "grey13": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 39,
+    "avg_d_tumor_mm": 1.2,
+    "avg_midpoint": [
+      0.00807884,
+      -0.06009335,
+      0.00854228
+    ]
+  },
+  "grey17": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 102,
+    "avg_d_tumor_mm": 3.9,
+    "avg_midpoint": [
+      0.00835338,
+      -0.05653093,
+      0.00601168
+    ]
+  },
+  "grey18": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 106,
+    "avg_d_tumor_mm": 28.2,
+    "avg_midpoint": [
+      -0.0130284,
+      -0.04046643,
+      0.01256676
+    ]
+  },
+  "grey19": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 103,
+    "avg_d_tumor_mm": 3.9,
+    "avg_midpoint": [
+      0.00835338,
+      -0.05653093,
+      0.00601168
+    ]
+  },
+  "grey2": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 105,
+    "avg_d_tumor_mm": 5.1,
+    "avg_midpoint": [
+      0.00562401,
+      -0.06002435,
+      0.01337022
+    ]
+  },
+  "grey20": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 104,
+    "avg_d_tumor_mm": 19.1,
+    "avg_midpoint": [
+      0.00878028,
+      -0.04098668,
+      0.00285953
+    ]
+  },
+  "grey22": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 104,
+    "avg_d_tumor_mm": 3.7,
+    "avg_midpoint": [
+      0.00918725,
+      -0.05765059,
+      0.00583461
+    ]
+  },
+  "grey23": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 109,
+    "avg_d_tumor_mm": 29.9,
+    "avg_midpoint": [
+      -0.01240313,
+      -0.03732358,
+      0.01136948
+    ]
+  },
+  "grey24": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 107,
+    "avg_d_tumor_mm": 58.3,
+    "avg_midpoint": [
+      -0.00925559,
+      -0.0035002,
+      0.00476885
+    ]
+  },
+  "grey25": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 48,
+    "avg_d_tumor_mm": 131.4,
+    "avg_midpoint": [
+      0.00544037,
+      0.07003087,
+      -0.01542928
+    ]
+  },
+  "grey26": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 103,
+    "avg_d_tumor_mm": 19.8,
+    "avg_midpoint": [
+      0.00854136,
+      -0.04021086,
+      0.00268262
+    ]
+  },
+  "grey28": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 106,
+    "avg_d_tumor_mm": 3.2,
+    "avg_midpoint": [
+      0.01114071,
+      -0.0597613,
+      0.0090035
+    ]
+  },
+  "grey29": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 104,
+    "avg_d_tumor_mm": 19.9,
+    "avg_midpoint": [
+      0.00850304,
+      -0.04014473,
+      0.0026687
+    ]
+  },
+  "grey3": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 25,
+    "avg_d_tumor_mm": 1.3,
+    "avg_midpoint": [
+      0.00845894,
+      -0.06016201,
+      0.00863281
+    ]
+  },
+  "grey30": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 105,
+    "avg_d_tumor_mm": 3.6,
+    "avg_midpoint": [
+      0.00918027,
+      -0.05765074,
+      0.00585364
+    ]
+  },
+  "grey31": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 54,
+    "avg_d_tumor_mm": 69.5,
+    "avg_midpoint": [
+      -0.00291125,
+      0.00882968,
+      -0.00150147
+    ]
+  },
+  "grey32": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 107,
+    "avg_d_tumor_mm": 3.3,
+    "avg_midpoint": [
+      0.01115946,
+      -0.05969914,
+      0.00899407
+    ]
+  },
+  "grey33": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 105,
+    "avg_d_tumor_mm": 2.4,
+    "avg_midpoint": [
+      0.01007715,
+      -0.05866446,
+      0.00800456
+    ]
+  },
+  "grey34": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 106,
+    "avg_d_tumor_mm": 132.3,
+    "avg_midpoint": [
+      0.00470206,
+      0.07114684,
+      -0.01464818
+    ]
+  },
+  "grey35": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 106,
+    "avg_d_tumor_mm": 3.8,
+    "avg_midpoint": [
+      0.00976873,
+      -0.06002358,
+      0.00576428
+    ]
+  },
+  "grey36": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 107,
+    "avg_d_tumor_mm": 28.1,
+    "avg_midpoint": [
+      -0.01049721,
+      -0.03808031,
+      0.01237337
+    ]
+  },
+  "grey37": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 102,
+    "avg_d_tumor_mm": 21.8,
+    "avg_midpoint": [
+      0.00813316,
+      -0.03826719,
+      0.0023115
+    ]
+  },
+  "grey38": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 104,
+    "avg_d_tumor_mm": 4.7,
+    "avg_midpoint": [
+      0.0065785,
+      -0.05492688,
+      0.00713392
+    ]
+  },
+  "grey39": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 106,
+    "avg_d_tumor_mm": 5.0,
+    "avg_midpoint": [
+      0.00570443,
+      -0.05992952,
+      0.01341765
+    ]
+  },
+  "grey4": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 105,
+    "avg_d_tumor_mm": 5.1,
+    "avg_midpoint": [
+      0.00562401,
+      -0.06002435,
+      0.01337022
+    ]
+  },
+  "grey40": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 72,
+    "avg_d_tumor_mm": 132.3,
+    "avg_midpoint": [
+      0.00517172,
+      0.07102523,
+      -0.01516747
+    ]
+  },
+  "grey42": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 96,
+    "avg_d_tumor_mm": 69.5,
+    "avg_midpoint": [
+      -0.00274321,
+      0.00871006,
+      -0.00260146
+    ]
+  },
+  "grey43": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 102,
+    "avg_d_tumor_mm": 1.7,
+    "avg_midpoint": [
+      0.00632364,
+      -0.05930369,
+      0.0087641
+    ]
+  },
+  "grey45": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 106,
+    "avg_d_tumor_mm": 29.7,
+    "avg_midpoint": [
+      -0.01267893,
+      -0.03775347,
+      0.00702206
+    ]
+  },
+  "grey47": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 53,
+    "avg_d_tumor_mm": 90.3,
+    "avg_midpoint": [
+      -0.00285361,
+      0.02950329,
+      -0.00497285
+    ]
+  },
+  "grey48": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 101,
+    "avg_d_tumor_mm": 58.7,
+    "avg_midpoint": [
+      -0.00936013,
+      -0.0030514,
+      0.00489098
+    ]
+  },
+  "grey49": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 75,
+    "avg_d_tumor_mm": 17.8,
+    "avg_midpoint": [
+      -0.00136932,
+      -0.04464253,
+      0.00418148
+    ]
+  },
+  "grey5": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 105,
+    "avg_d_tumor_mm": 28.0,
+    "avg_midpoint": [
+      -0.01263718,
+      -0.0402989,
+      0.01229293
+    ]
+  },
+  "grey50": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 101,
+    "avg_d_tumor_mm": 28.1,
+    "avg_midpoint": [
+      -0.01048898,
+      -0.03807777,
+      0.01238112
+    ]
+  },
+  "grey51": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 106,
+    "avg_d_tumor_mm": 3.6,
+    "avg_midpoint": [
+      0.01002285,
+      -0.06199275,
+      0.00886269
+    ]
+  },
+  "grey6": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 110,
+    "avg_d_tumor_mm": 2.8,
+    "avg_midpoint": [
+      0.00880555,
+      -0.05680046,
+      0.0105306
+    ]
+  },
+  "grey7": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 102,
+    "avg_d_tumor_mm": 3.1,
+    "avg_midpoint": [
+      0.00913607,
+      -0.05660757,
+      0.0106658
+    ]
+  },
+  "grey8": {
+    "is_tumor": true,
+    "n_paths": 1,
+    "tumor_paths": 1,
+    "healthy_paths": 0,
+    "total_points": 105,
+    "avg_d_tumor_mm": 5.1,
+    "avg_midpoint": [
+      0.00562401,
+      -0.06002435,
+      0.01337022
+    ]
+  },
+  "grey9": {
+    "is_tumor": false,
+    "n_paths": 1,
+    "tumor_paths": 0,
+    "healthy_paths": 1,
+    "total_points": 103,
+    "avg_d_tumor_mm": 29.0,
+    "avg_midpoint": [
+      -0.01129325,
+      -0.03761303,
+      0.01244616
+    ]
+  }
+}
