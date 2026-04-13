@@ -1,0 +1,20 @@
+{
+  "rbc_count": 50000,
+  "wbc_count": 5000,
+  "plt_count": 20000,
+  "cancer_cell_count": 50000,
+  "healthy_cell_count": 100000,
+  "v_mean_m_s": 0.0849,
+  "v_peak_m_s": 0.1698,
+  "v_systole_m_s": 0.1273,
+  "v_diastole_m_s": 0.0509,
+  "heart_rate_hz": 1.2,
+  "fps": 24,
+  "womersley_alpha": 1.89,
+  "artery_radius_m": 0.00125,
+  "artery_length_m": 0.2505,
+  "cap_speed_tumor_m_s": 4.54e-05,
+  "cap_speed_healthy_m_s": 5.83e-05,
+  "cells_per_dot_cancer": 26071,
+  "cells_per_dot_healthy": 204619
+}
