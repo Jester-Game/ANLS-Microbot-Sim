@@ -554,7 +554,10 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         fatigue_decay_per_sec=0.97,
                     )
                     if voxel_grid is not None and hasattr(bot, "pos_3d"):
-                        voxel_grid.record_lysis(bot.pos_3d, "cancer", 1)
+                        # FIXED: record actual kills (was hardcoded 1, ignored 12-23 real kills)
+                        voxel_grid.record_lysis(bot.pos_3d, "cancer", _ir['cancer_kills'])
+                        if _ir['healthy_kills'] > 0:
+                            voxel_grid.record_lysis(bot.pos_3d, "healthy", _ir['healthy_kills'])
                     bot.cancer_kills += _ir['cancer_kills']
                     bot.healthy_kills += _ir['healthy_kills']
                     # Record in lysis_tracker so r.lysis.cancer_kills is correct
@@ -783,6 +786,7 @@ def run_swarm(config: SimConfig):
     cancer_kills = np.zeros(n, dtype=int)
     healthy_kills = np.zeros(n, dtype=int)
     cap_entries = np.zeros(n, dtype=int)
+    cap_chain_size = np.ones(n, dtype=int)  # dipole chain size at entry (1=solo)
     immune_captured = np.zeros(n, dtype=bool)
     coating = np.ones(n)
     
@@ -903,7 +907,9 @@ def run_swarm(config: SimConfig):
                             contact_dt = cell_spacing / spd
                             fatigue = stress * contact_dt
                             thresh = FATIGUE_THRESH_CANCER if ct == "cancer" else FATIGUE_THRESH_HEALTHY
-                            if fatigue > thresh:
+                            # Apply chain kill boost (chained bots cover wider area)
+                        effective_thresh = thresh / max(1, cap_chain_size[i])
+                        if fatigue > effective_thresh:
                                 if ct == "cancer": cancer_kills[i] += 1
                                 elif ct == "healthy": healthy_kills[i] += 1
                 
@@ -1059,11 +1065,21 @@ def run_swarm_fast(config):
                 steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
                 brown = 1.0 + rng.normal(0, 0.3)
                 p = min(0.7, flow_frac_base * steer * brown * 1000)
+                # DIPOLE CHAINING: count bots within 20μm of same capillary entrance
+                # F_dipole at 5μm = 645×F_GRAD → bots lock together magnetically
+                # Chain entry: probability → 1.0 when 2+ bots are queued
+                # Kill multiplier: chain_size (wider sweep contacts more cells)
+                s_near = s[art_idx]
+                n_chain = int(np.sum(np.abs(s_near - s[i]) < 20e-6))
+                if n_chain >= 2:  # dipole chain formed
+                    p = min(0.95, p * n_chain)  # near-certain entry
                 if rng.random() < p:
                     if traffic.request_entry(i, nearest):
                         in_cap[i] = True
                         cap_entries[i] += 1
                         evidence[i] *= 0.5
+                        # Chain kill multiplier stored for cap exit
+                        cap_chain_size[i] = max(1, min(n_chain, 5))
             
             # Immune capture (vectorized)
             if t > immune_onset:
@@ -1104,7 +1120,14 @@ def run_swarm_fast(config):
                         overlap = (3*F_GRAD_0/(4*E_cell_f*math.sqrt(R_eff)))**(2/3)
                         base = hertzian_contact_stress(E_DLC, E_cell_f, BOT_R, cr, overlap)
                         stress = dlc_amplified_stress(base)
-                        fatigue = stress * (3e-6 / spd)
+                        # FIXED: use Hertz contact radius for contact time
+                        # contact_time = 2*a / interstitial_speed (same as hero model)
+                        # a = sqrt(R_eff * overlap)
+                        _a_contact = math.sqrt(R_eff * overlap)
+                        _v_interstitial = 1.5e-6  # m/s (perivascular ECM speed)
+                        _t_contact = 2 * _a_contact / _v_interstitial
+                        _sls = 1.0 - 0.4 * (1.0 - math.exp(-_t_contact / 0.3))
+                        fatigue = stress * _sls * _t_contact
                         thresh = FATIGUE_THRESH_CANCER if ct == 'cancer' else FATIGUE_THRESH_HEALTHY
                         if fatigue > thresh:
                             if ct == 'cancer': c_kills[i] += 1

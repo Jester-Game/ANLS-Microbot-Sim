@@ -282,10 +282,14 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
     # Step 5: DLC nano-asperity amplification (Persson 2023, 5-10× midpoint)
     stress_dlc = stress_base * DLC_AMPLIFICATION
     
-    # Step 6: Contact time = cell diameter / bot speed in ECM
-    # Bot speed in interstitial: 1.5 μm/s (perivascular zone)
-    bot_speed = 1.5e-6  # m/s
-    contact_time = 2 * cell_r_m / bot_speed  # full traversal
+    # Step 6: Contact time = 2*a / bot_speed
+    # 'a' is the Hertz contact RADIUS (already computed above), NOT the cell radius.
+    # The bot DLC asperity sweeps over the contact zone (diameter = 2a ≈ 736nm for cancer)
+    # at bot_speed = 1.5μm/s → t_contact = 2*368nm / 1.5μm/s = 0.49s
+    # FIXED: was 2*cell_r_m/bot_speed = 10.67s (cell traversal) — wrong by 22×
+    # Ref: Hertz contact radius a = sqrt(R* × δ), computed in Step 4 above
+    bot_speed = 1.5e-6  # m/s in ECM (Freitas 1999)
+    contact_time = 2 * a / bot_speed  # FIXED: contact zone sweep, not cell traversal
     
     # Step 7: SLS viscoelastic relaxation (Fung 1993)
     sls_tau = 0.3    # s, relaxation time constant
