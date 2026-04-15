@@ -96,6 +96,17 @@ WALL_ENHANCEMENT = 2.5  # midpoint of 2-3× published range
 # USAGE: Free-swimming velocity (no wall). Needed for interstitial navigation and detachment events.
 V_PROP_WALL_RFT = V_PROP_FREE * WALL_ENHANCEMENT  # ~95.4 μm/s
 V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibration
+# ECM upper/lower bounds for interstitial traversal:
+# Use helical rotational drag, not the translational propulsion-coupling term.
+# For a helix in RFT: C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
+# with eta_eff = G''/(2*pi*f) in ECM. This gives step-out f_step ≈ 308 Hz, so the
+# bot at 25 Hz is operating at ~8.1% of step-out and is nowhere near stall.
+ECM_STEPOUT_FREQ_HZ = 308.0
+ECM_BOT_SPEED_MS = 95.4e-6
+# True ECM speed is limited by pore confinement and fiber contact, not viscosity.
+# Use 95.4 μm/s as an upper bound only; do not wire it into interstitial transport
+# until a porous-media correction is derived and benchmarked.
+ECM_SPEED_LOWER_BOUND_MS = 1.5e-6  # conservative asserted lower bound pending porous-media derivation
 
 # Ref: Nelson et al. 2010, Ann Rev Biomed Eng 12:55-85 (gradient)
 # Ref: Gervasoni et al. 2024, ETH Navion system — 30mT at 1 T/m

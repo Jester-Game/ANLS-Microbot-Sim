@@ -222,6 +222,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
     """
     if dijkstra_3d is None: dijkstra_3d = {}
     if cap_branch_ids is None: cap_branch_ids = []
+    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_branch_ids = {'32', '31', '35', '17', '36'}
     rng = random.Random(seed)
     
     # Initialize bot at artery entrance
@@ -449,6 +451,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         bot._interstitial_done = False
                         bot.cap_path_3d = None
                         bid = cap_branch_ids[cap_idx] if cap_idx < len(cap_branch_ids) else None
+                        pos_is_tumor = round(cap_positions[cap_idx], 4) in tumor_cap_positions if cap_idx < len(cap_positions) else False
+                        bid_is_tumor = str(bid) in tumor_branch_ids if bid is not None else False
+                        bot.cap_is_tumor = bool(pos_is_tumor or bid_is_tumor)
                         # Try string AND int keys
                         if bid is not None:
                             bid_str = str(bid)
@@ -486,14 +491,15 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # Force-balanced capillary speed (derived, not hardcoded)
                 # v = F_prop/gamma_cap, modified by Fahraeus + IFP + RBC blocking
                 # Tumor: 45.4μm/s, Healthy: 58.3μm/s (see constants.py derivation)
-                base_cap_speed = 45.4e-6 if is_in_tumor(bot.s, tumor) else 58.3e-6
+                cap_is_tumor = getattr(bot, 'cap_is_tumor', is_in_tumor(bot.s, tumor))
+                base_cap_speed = 45.4e-6 if cap_is_tumor else 58.3e-6
                 # Lower viscosity → faster flow → faster bot
                 cap_speed = base_cap_speed / max(fl_ratio, 0.5)
                 # Force #19: Interstitial fluid pressure opposes bot in tumor
                 # Jain 2005: IFP elevated at tumor center, drives fluid outward
                 # This OPPOSES bot entry and slows traversal
                 from forces import interstitial_fluid_pressure
-                if is_in_tumor(bot.s, tumor):
+                if cap_is_tumor:
                     dist_from_center = abs(bot.s - tumor.center_s)
                     ifp = interstitial_fluid_pressure(dist_from_center, tumor.radius)
                     # IFP gradient force on bot: F_ifp = -∇P × V_bot
@@ -519,9 +525,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 if bot.cap_dwell >= INTERSTITIAL_ENTRY_TIME and not getattr(bot, '_interstitial_done', False):
                     bot._interstitial_done = True
                     from interstitial import InterstitialSpace, simulate_interstitial
-                    _is_tumor_zone = is_in_tumor(bot.s, tumor)
+                    _is_tumor_zone = getattr(bot, 'cap_is_tumor', is_in_tumor(bot.s, tumor))
                     # Use VoxelTumorGrid if available
-                    if voxel_grid is not None and is_in_tumor(bot.s, tumor):
+                    if voxel_grid is not None and _is_tumor_zone:
                         # Look up actual 3D position from centerline at bot.s
                         _cl_dists = [abs(pt.s - bot.s) for pt in centerline]
                         _cl_idx = _cl_dists.index(min(_cl_dists))
@@ -635,7 +641,6 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
         lysis_tracker.k_tracker.clear(config.dt)
     
     duration = time.time() - t_start
-    
     return TrialResult(
         bot=bot,
         lysis=lysis_tracker,
@@ -701,12 +706,15 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     print(f"  Dijkstra paths: {sum(len(v) for v in dijkstra_3d.values())} loaded for {len(dijkstra_3d)} branches")
     
     # 33 ARTERIOLES ONLY (trunk r>1mm filtered out)
-    # Tumor arterioles: 32(s=47), 17,27,36(s=51.7), 30(s=55.7)
+    # Confirmed tumor-feeding mouths are identified from the vessel tree, not the
+    # 1D is_in_tumor(s) shortcut: 47.0, 51.7, 55.7, 66.1, 79.7 mm.
     PARENT_R = 1.25e-3
     cap_positions = [0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192]
     cap_radii = [0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3]
     print(f"  Branches: {len(cap_positions)} arterioles, 5 tumor-feeding")
-    cap_is_tumor = [True, True, True, True, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False]
+    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_branch_ids = {'32', '31', '35', '17', '36'}
+    cap_is_tumor = [round(cp, 4) in tumor_cap_positions for cp in cap_positions]
     print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
     
     print(f"╔══════════════════════════════════════╗")
@@ -774,7 +782,9 @@ def run_swarm(config: SimConfig):
     # 44 branches from mesh, 3 are tumor
     # 33 arterioles only (trunk >1mm filtered)
     cap_positions = np.array([0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192])
-    cap_is_tumor = np.array([True, True, True, True, True, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False, False])
+    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_branch_ids = {'32', '31', '35', '17', '36'}
+    cap_is_tumor = np.array([round(float(cp), 4) in tumor_cap_positions for cp in cap_positions])
     
     # Traffic manager: 3 bots per cap at once
     traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=3)

@@ -307,7 +307,7 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           dwell_time: float = 25.0,  # 25s in perivascular zone
-                          bot_speed_um_s: float = 1.5,  # ECM-corrected speed
+                          bot_speed_um_s: float = 1.5,  # conservative lower bound; ECM_STEPOUT_FREQ_HZ~308Hz confirms no stall, but true ECM speed is pore-limited not viscosity-limited. See constants.ECM_BOT_SPEED_MS for RFT upper bound, P8 for porous-media derivation.
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
                           fatigue_thresh_cancer: float = 4725.0,
@@ -328,8 +328,11 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
         space: populated InterstitialSpace
         rng: random number generator
         dwell_time: seconds the bot spends in interstitial space
-        bot_speed_um_s: bot speed in μm/s (3 μm/s in tumor ECM)
-        guidance: 'none', 'evidence', or 'ai'
+        bot_speed_um_s: bot speed in μm/s. Keep default at 1.5 for now:
+            rotational RFT implies a much higher synchronized upper bound in purely
+            viscous ECM, but actual interstitial speed is still limited by pore
+            confinement and fiber contact and has not yet been derived.
+        guidance: 'none', 'evidence', 'ai', or 'ppo'
         
     Returns:
         dict with cancer_kills, healthy_kills, contacts, trajectory
@@ -367,7 +370,7 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             dx = rng.gauss(0, 1)
             dy = rng.gauss(0, 1)
             dz = rng.gauss(0, 1)
-        elif guidance in ('evidence', 'ai'):
+        elif guidance in ('evidence', 'ai', 'ppo'):
             # Steer toward nearest cancer cell (stiffness-guided)
             target_idx, target_dist = space.nearest_cancer()
             

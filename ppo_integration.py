@@ -142,12 +142,14 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     return steer_bias
 
 def ppo_decide_entry(bot, stiffness, velocity, cap_proximity, n_nearby, time_remaining, rng):
-    """At branch point: does PPO want to enter?
-    Checks last continuous action — if action==1 (ENTER), return True."""
-    last_action = getattr(bot, '_last_ppo_action', -1)
-    if last_action == 1:  # ENTER was the continuous action
-        return True
-    # Also check if gradient is high (PPO was steering toward wall)
-    if getattr(bot, 'gradient', 0.5) > 0.7 and bot.evidence >= 0.35:
-        return True
-    return False
+    """Branch entry decision from PPO-controlled coil state.
+
+    Deployment should use the continuous control outputs (gradient/frequency)
+    rather than treating the last discrete action as a direct enter command.
+    """
+    gradient = getattr(bot, 'gradient', 0.5)
+    frequency = getattr(bot, 'frequency', 25.0)
+    p_entry = 0.03 * (1 + gradient * 3.0) * (frequency / 25.0)
+    if getattr(bot, 'evidence', 0.0) < 0.15:
+        p_entry *= 0.1
+    return rng.random() < min(0.7, p_entry)

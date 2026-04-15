@@ -1,0 +1,71 @@
+ANLS ECM Step-Out Derivation
+============================
+
+Copied constants from constants.py
+BOT_LENGTH = 2.000000e-05 m
+BOT_R = 1.500000e-06 m
+BOT_TURNS = 4
+BOT_PITCH = 5.000000e-06 m
+WIRE_R = 5.000000e-07 m
+FILL_FRACTION = 0.30
+M_SAT = 8.000000e+05 A/m
+NI_THICKNESS = 3.000000e-07 m
+B_FIELD = 5.000000e-03 T
+FREQ = 25.00 Hz
+ETA_BLOOD = 3.500000e-03 Pa*s
+WALL_ENHANCEMENT = 2.50
+
+ECM rheology inputs from CODEX.md
+G' = 200.00 Pa
+G'' = 40.00 Pa
+eta_eff = G'' / (2*pi*f) = 0.254648 Pa*s
+
+Verification against constants.py comments
+V_mag = 1.526814e-17 m^3
+MAG_MOM = 1.221451e-11 A*m^2
+tau_mag = MAG_MOM * B_FIELD = 6.107256e-14 N*m
+helix angle alpha = 27.946687 deg
+blood RFT free speed = 38.152008 um/s
+blood RFT wall speed = 95.380020 um/s
+These reproduce the ~38.2 um/s free and ~95.4 um/s wall values in constants.py.
+
+ECM propulsion at synchronized rotation
+ECM RFT free speed at full 25 Hz sync = 38.152008 um/s
+ECM RFT wall speed at full 25 Hz sync = 95.380020 um/s
+Because both thrust and drag scale with viscosity in ideal RFT, the synchronized speed matches the blood-based 25 Hz prediction.
+
+Step-out calculations
+1) Literal CODEX Task 3 formula: f_step = 0.009899399 Hz, omega_step = 0.062199758 rad/s
+   Warning: this uses translational drag and multiplies by viscosity twice when constants.py C_T/C_N are used directly.
+2) reference_monolith torque-balance model: f_step = 16.114438 Hz, omega_step = 101.250000 rad/s
+3) Corrected helical rotational-drag RFT model: f_step = 307.981299 Hz, omega_step = 1935.103576 rad/s
+   Formula: C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
+
+25 Hz feasibility comparison
+Operating frequency = 25.00 Hz
+Literal Task 3 ratio f_step / 25 Hz = 0.000395976
+Monolith ratio f_step / 25 Hz = 0.644578
+Corrected helical RFT ratio f_step / 25 Hz = 12.319252
+
+If the corrected helical RFT step-out model is used
+Max synchronized rotation fraction = 1.000000
+ECM free speed limited by step-out = 38.152008 um/s
+ECM wall speed limited by step-out = 95.380020 um/s
+
+Verdict
+- Using the corrected helical rotational-drag RFT model, 25 Hz remains well below step-out, so synchronous ECM rotation is physically feasible.
+- The literal CODEX Task 3 formula predicts catastrophic stall, but that formula double-counts viscosity when applied to constants.py drag coefficients and should not be used as the final physics claim.
+- Ideal RFT in a purely viscous ECM does not reduce propulsion speed at fixed synchronized frequency; it only lowers the step-out ceiling.
+- Therefore the current hardcoded 1.5 um/s interstitial speed is not derivable from loss-modulus viscosity alone and needs an explicit pore-scale / fiber-contact / confinement model.
+- The old monolith cylinder-rotation approximation underestimates step-out because it does not encode helix geometry, while the corrected helical RFT drag gives a physically consistent step-out estimate.
+
+Recommended next physics upgrades
+- Replace the asserted interstitial speed with an explicit porous-media mobility model using pore size, fiber volume fraction, and steric drag rather than a fixed 1.5 um/s constant.
+- Choose one rotational drag law, justify it with the cited helix-step-out literature, and use that same law consistently in code, diagnostics, and the paper.
+- Add ECM elasticity explicitly: G' exceeds G'', so a Kelvin-Voigt or Maxwell torque load is more realistic than a pure viscosity reduction.
+- Make step-out local rather than global: vary it with pore constriction, wall contact, fiber entanglement, and capillary exit geometry.
+- Replace global spherical equivalent cell radius with local surface curvature from the watertight OBJ meshes so Hertz contact uses local principal radii at the actual contact patch.
+- Add capillary-exit orientation and vessel-wall normal from the Dijkstra paths so interstitial launch direction is anatomically constrained instead of isotropic.
+- Model ECM-induced heading noise and contact probability from collagen alignment and steric hindrance instead of deterministic nearest-target steering alone.
+- Couple membrane damage to repeated contact location or local membrane state so cumulative failure is spatially structured rather than perfectly mixed across the whole cell surface.
+- Add uncertainty bands for G', G'', DLC amplification, and local cell curvature, then propagate them into kill-rate and selectivity confidence intervals.

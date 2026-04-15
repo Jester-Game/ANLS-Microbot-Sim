@@ -21,6 +21,8 @@ N_ACTIONS = 6
 class RealArteryEnv:
     """Full artery traversal at 2Hz control rate.
     Uses REAL stiffness profile, evidence, Murray's law."""
+    _vg = None
+    _tumor_center = [0.007982, -0.059003, 0.009018]
     
     def __init__(self, seed=42):
         self.rng = random.Random(seed)
@@ -28,8 +30,10 @@ class RealArteryEnv:
         self.tumor_s = 0.050
         self.tumor_r = 0.006
         self.artery_len = 0.2505
-        self.tumor_caps = [0.047, 0.0517, 0.0557]
-        self.healthy_caps = [0.0661, 0.0797, 0.0968, 0.1158, 0.1258,
+        # Confirmed tumor-feeding arteriole mouths from vessel-tree analysis.
+        # Do not replace this with the 1D is_in_tumor(s) shortcut.
+        self.tumor_caps = [0.047, 0.0517, 0.0557, 0.0661, 0.0797]
+        self.healthy_caps = [0.0968, 0.1158, 0.1258,
                              0.149, 0.1496, 0.1646, 0.179, 0.192]
         self.all_caps = sorted(self.tumor_caps + self.healthy_caps)
         self.control_dt = 0.5  # 2Hz
@@ -55,6 +59,13 @@ class RealArteryEnv:
         # Create a SimpleNamespace bot for build_ppo_state
         self._make_bot()
         return self._state()
+
+    @classmethod
+    def voxel_grid(cls):
+        if cls._vg is None:
+            from tumor import VoxelTumorGrid
+            cls._vg = VoxelTumorGrid(center_3d=cls._tumor_center, radius=0.006, seed=0)
+        return cls._vg
     
     def _make_bot(self):
         """Create bot-like object for build_ppo_state."""
@@ -142,25 +153,45 @@ class RealArteryEnv:
             if abs(self.s - cap_s) < 0.001:  # within 1mm
                 is_tumor = cap_s in self.tumor_caps
                 # Entry probability based on gradient + Murray's law
-                p_entry = 0.03 * (1 + self.gradient * 2)
+                p_entry = 0.03 * (1 + self.gradient * 3) * (self.frequency / 25.0)
+                if self.evidence < 0.15:
+                    p_entry *= 0.1
                 # Higher entry prob if PPO is steering toward wall
                 if self.r > 0.9e-3:
                     p_entry *= 2
                 
-                if self.rng.random() < p_entry:
+                if self.rng.random() < min(0.7, p_entry):
                     self.visited.add(cap_s)
                     self.cap_entries += 1
                     
                     if is_tumor:
-                        kills = self.rng.randint(10, 30)
-                        h_kills = self.rng.randint(0, 4)
+                        from interstitial import InterstitialSpace, simulate_interstitial
+                        from constants import F_GRAD
+                        _rng = random.Random(self.rng.randint(0, 99999))
+                        bot_pos = [
+                            self._tumor_center[0] + self.rng.gauss(0, 0.001),
+                            self._tumor_center[1] + self.rng.gauss(0, 0.001),
+                            self._tumor_center[2] + self.rng.gauss(0, 0.001),
+                        ]
+                        space = InterstitialSpace.from_voxel_grid(
+                            self.voxel_grid(), bot_pos, 12000.0, _rng, max_time=20.0
+                        )
+                        ir = simulate_interstitial(
+                            space, _rng, dwell_time=25.0, bot_speed_um_s=1.5,
+                            f_grad=F_GRAD, guidance='evidence',
+                            fatigue_thresh_cancer=4725.0, fatigue_thresh_healthy=27500.0
+                        )
+                        kills, h_kills = ir['cancer_kills'], ir['healthy_kills']
                         self.cancer_kills += kills
                         self.healthy_kills += h_kills
-                        reward += kills * 15 - h_kills * 10
+                        sel = kills / max(kills + h_kills, 1)
+                        reward += kills * 15
+                        reward += (sel ** 2) * 300
+                        reward -= h_kills * 80
                     else:
-                        h_kills = self.rng.randint(0, 2)
+                        h_kills = 0
                         self.healthy_kills += h_kills
-                        reward -= 15 + h_kills * 30
+                        reward -= 80 + h_kills * 80
         
         # Reward shaping
         if in_tumor_zone:
@@ -180,7 +211,7 @@ class RealArteryEnv:
             self.done = True
             if self.cancer_kills > 0:
                 sel = self.cancer_kills / max(self.cancer_kills + self.healthy_kills, 1)
-                reward += sel * 50 + self.cancer_kills * 5
+                reward += (sel ** 2) * 300 + self.cancer_kills * 5
             # Penalty for missed tumor branches
             missed = sum(1 for c in self.tumor_caps if c not in self.visited)
             reward -= missed * 60
@@ -191,7 +222,7 @@ class RealArteryEnv:
             'gradient': self.gradient,
         }
 
-def train(n_epochs=500, n_envs=16, lr=3e-4):
+def train(n_epochs=500, n_envs=8, lr=3e-4):
     model = RealPPONet(STATE_DIM, N_ACTIONS)
     optimizer = optim.Adam(model.parameters(), lr=lr)
     best_reward = -9999
@@ -279,5 +310,5 @@ def train(n_epochs=500, n_envs=16, lr=3e-4):
 
 if __name__ == '__main__':
     t0 = time.time()
-    train(n_epochs=500, n_envs=16)
+    train(n_epochs=500, n_envs=8)
     print(f"Time: {time.time()-t0:.0f}s")

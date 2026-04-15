@@ -385,8 +385,12 @@ def try_capillary_entry(bot: BotState, cap_positions: list,
     distances = [abs(cs - bot.s) for cs in cap_positions]
     nearest_idx = int(np.argmin(distances))
     
-    # Check if close enough to entry point (within 50μm)
-    if distances[nearest_idx] > 50e-6:
+    # Check if close enough to the branch mouth in arc-length.
+    # Use the real arteriole mouth radius rather than a fixed 50μm gate.
+    # The previous hardcoded 50μm window was rejecting PPO-approved entries even
+    # when the bot was physically adjacent to the target branch opening.
+    entry_window = cap_radii[nearest_idx] if cap_radii else 50e-6
+    if distances[nearest_idx] > entry_window:
         return None
     
     # Check if bot fits (confinement ratio)

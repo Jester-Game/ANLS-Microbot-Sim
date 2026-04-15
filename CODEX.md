@@ -367,19 +367,24 @@ See equations above. Implementation:
         cell.alive = False; kills += 1
 Expected: cancer kills ~5-15, healthy 0, selectivity >90%
 
-### P2: ECM step-out frequency check (CRITICAL -- gating question)
-Must be first. If bot stalls at 25Hz in ECM, interstitial model is unphysical.
-Compute in a standalone script:
-  G_prime = 200.0   # Pa, sarcoma ECM storage modulus at 25Hz
-  G_double_prime = 40.0  # Pa, loss modulus
-  eta_eff = G_double_prime / (2*math.pi*25)  # effective viscosity
-  tau_mag = MAG_MOM * B_FIELD
-  C_drag = (C_T*cos^2(alpha) + C_N*sin^2(alpha)) * BOT_LENGTH  # total drag
-  omega_step = tau_mag / (C_drag * eta_eff * BOT_LENGTH)
-  if omega_step < 2*pi*25: STALL -- reduce freq
-  Also compute ECM propulsion speed via same RFT formulas with eta = eta_eff
-  Add ECM_BOT_SPEED_MS and ECM_STEPOUT_FREQ to constants.py
-  Replace bot_speed = 1.5e-6 with ECM_BOT_SPEED_MS in interstitial.py
+### P2: ECM step-out frequency check (RESOLVED -- feasible)
+Standalone derivation completed in ecm_stepout_derivation.py.
+Correct model is helical rotational drag in RFT,
+  C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
+not the monolith cylinder-rotation approximation and not the translational
+propulsion-coupling term. Result:
+  ECM_STEPOUT_FREQ_HZ ≈ 308 Hz
+  Operating frequency = 25 Hz = ~8.1% of step-out
+  Verdict: interstitial mechanism is physically feasible; bot is nowhere near stall
+Important nuance:
+  Purely viscous synchronized RFT makes propulsion speed viscosity-independent
+  because thrust and drag both scale with eta.
+  Therefore ECM speed is NOT set by viscosity alone.
+  True ECM speed limiter is pore confinement + fiber contact, so:
+    ECM_BOT_SPEED_MS = 95.4e-6 m/s  # synchronized upper bound
+    ECM_SPEED_LOWER_BOUND_MS = 1.5e-6 m/s  # conservative asserted lower bound
+Do NOT wire the upper bound into interstitial traversal yet; doing so changes kill
+counts and needs a dedicated porous-media derivation first.
 
 ### P3: TAU_Y sensitivity (MEDIUM -- paper requirement)
 Run 10-seed with TAU_Y = 14e-3 (published value, vs current 4e-3)
@@ -412,6 +417,30 @@ Subsequent bots in same capillary move faster and contact more cells.
 Correct criterion: tau^2.416 * t^0.785 = 3500 (Hellums 1972)
 At tau=0.41 Pa: t_critical = (3500/0.41^2.416)^(1/0.785) >> 1200s -> SAFE
 Report this instead of the linear model result D=49.
+
+### P8: Porous-media ECM mobility (HIGH -- future physics upgrade)
+Replace fixed interstitial speed with a pore-confinement/fiber-contact mobility law.
+Inputs should include pore size, fiber volume fraction, and steric obstruction so
+ECM traversal speed is derived rather than asserted.
+
+### P9: Local OBJ curvature Hertz contact (MEDIUM)
+Load exported_models/CancerCell_Template_1.obj and HealthyCell_Template_1.obj with
+trimesh, compute local principal curvature at contact, and use local radii in Hertz
+instead of global spherical-equivalent R_eff.
+
+### P10: Dijkstra capillary-exit orientation (MEDIUM)
+Use the gitignored dijkstra_*.csv branch paths to assign exit tangent and wall normal
+when a bot enters a capillary, so interstitial launch direction is anatomical rather
+than isotropic.
+
+### P11: ECM directional disorder and collision noise (MEDIUM)
+Add collagen-alignment-dependent steering noise, steric hindrance, and local heading
+persistence so interstitial navigation is not purely nearest-target deterministic.
+
+### P12: Uncertainty propagation for paper results (MEDIUM)
+Propagate uncertainty in ECM rheology, DLC amplification, local curvature, and cell
+mechanics into kill-rate/selectivity confidence intervals rather than reporting only
+single best-estimate trajectories.
 
 ---
 
