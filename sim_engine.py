@@ -522,19 +522,21 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     _is_tumor_zone = is_in_tumor(bot.s, tumor)
                     # Use VoxelTumorGrid if available
                     if voxel_grid is not None and is_in_tumor(bot.s, tumor):
-                        import numpy as np
                         # Look up actual 3D position from centerline at bot.s
                         _cl_dists = [abs(pt.s - bot.s) for pt in centerline]
                         _cl_idx = _cl_dists.index(min(_cl_dists))
                         # Offset from artery toward tumor center (bot traveled down capillary)
-                        import numpy as _np
-                        _artery_pos = _np.array([centerline[_cl_idx].x, centerline[_cl_idx].y, centerline[_cl_idx].z])
-                        _tumor_c = _np.array([0.007982, -0.059003, 0.009018])
+                        _artery_pos = np.array([centerline[_cl_idx].x, centerline[_cl_idx].y, centerline[_cl_idx].z])
+                        _tumor_c = np.array([0.007982, -0.059003, 0.009018])
                         _dir = _tumor_c - _artery_pos
-                        _dist = _np.linalg.norm(_dir)
+                        _dist = np.linalg.norm(_dir)
                         if _dist > 1e-6:
                             _dir = _dir / _dist
-                        _cap_depth = min(0.006, _dist * 0.9)
+                        # FIXED: target viable zone (dist_norm 0.4-0.5 from tumor center)
+                        # Viable zone: 70% cancer density (highest kill zone)
+                        # _dist * 0.9 → was placing bot at tumor MARGIN (5% cancer)
+                        # 3.0mm toward tumor = viable zone for 6mm radius tumor
+                        _cap_depth = min(3.0e-3, _dist * 0.5)  # 3mm or 50% of way to center
                         _bot_3d = (_artery_pos + _dir * _cap_depth).tolist()
                         from interstitial import InterstitialSpace, simulate_interstitial
                         _space = InterstitialSpace.from_voxel_grid(
@@ -615,11 +617,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 # Follow real 3D Dijkstra path in capillary
                 import numpy as _np
                 path = bot.cap_path_3d
-                path_len = sum(_np.linalg.norm(_np.array(path[i+1])-_np.array(path[i])) for i in range(len(path)-1))
+                path_len = sum(np.linalg.norm(np.array(path[i+1])-np.array(path[i])) for i in range(len(path)-1))
                 frac = min(bot.cap_progress / max(path_len, 1e-12), 1.0)
                 idx = min(int(frac * (len(path)-1)), len(path)-2)
                 local_frac = frac * (len(path)-1) - idx
-                p0 = _np.array(path[idx]); p1 = _np.array(path[min(idx+1, len(path)-1)])
+                p0 = np.array(path[idx]); p1 = np.array(path[min(idx+1, len(path)-1)])
                 bot.pos_3d = p0 + local_frac * (p1 - p0)
             else:
                 # FIXED: Use r=0, theta=0 for artery to strip helical rotation from trajectory
@@ -720,11 +722,12 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     for i in range(config.n_heroes):
         hero_seed = config.seed + i
         print(f"\n  Hero {i+1}/{config.n_heroes} (seed={hero_seed})...", end=" ", flush=True)
-        # Create VoxelTumorGrid for hero trials
+        # VoxelTumorGrid cache
+        tumor_3d_center = [0.007982, -0.059003, 0.009018]
         if not hasattr(run_trial, "_voxel_grid"):
             from tumor import VoxelTumorGrid
-            tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000
-            run_trial._voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
+            run_trial._voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=0)
+        voxel_grid = run_trial._voxel_grid
         voxel_grid = run_trial._voxel_grid
         result = run_hero_trial(config, centerline, tumor, hero_seed, cap_positions, cap_radii, voxel_grid=voxel_grid, dijkstra_3d=dijkstra_3d, cap_branch_ids=cap_branch_ids)
         s = result.summary()
