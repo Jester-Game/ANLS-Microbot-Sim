@@ -6,3 +6,12 @@ __pycache__/
 colored_components/
 mesh_components.json
 Ulnar_Artery_current.glb
+dijkstra_*.csv
+gap_path_*.csv
+branch_path_*.csv
+cap_path_*.csv
+auto_cap_*.csv
+wall_path_*.csv
+*.pth
+__pycache__/
+*.pyc
