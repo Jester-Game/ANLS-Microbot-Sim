@@ -52,6 +52,7 @@ class InterstitialCell:
     radius: float       # μm
     stiffness: float    # Pa (ECM stiffness around this cell)
     fatigue: float = 0.0        # accumulated fatigue (Pa·s)
+    sigma_membrane: float = 0.0 # membrane tension (mN/m)
     n_contacts: int = 0         # number of bot contacts
     alive: bool = True
     
@@ -128,7 +129,7 @@ class InterstitialSpace:
             self.cells.append(InterstitialCell(
                 x=x, y=y, z=z,
                 cell_type=ct, radius=cr,
-                stiffness=stiff,
+                stiffness=stiff, sigma_membrane=0.03
             ))
     
 
@@ -172,7 +173,7 @@ class InterstitialSpace:
                         x=rng.uniform(-20, 20),  # 20μm perivascular zone
                         y=rng.uniform(-20, 20),
                         z=rng.uniform(0, 20),  # 20μm from vessel wall
-                        cell_type=ct, radius=cr, stiffness=st))
+                        cell_type=ct, radius=cr, stiffness=st, sigma_membrane=0.03))
         
         if len(nav.cells) == 0:
             # Fallback: dense cell field in 20μm perivascular zone
@@ -193,7 +194,7 @@ class InterstitialSpace:
                 else:
                     ct, cr, st = 'healthy', rng.uniform(4.5,6.5), 8000  # cell modulus (Discher 2005)
                 nav.cells.append(InterstitialCell(
-                    x=x, y=y, z=z, cell_type=ct, radius=cr, stiffness=st))
+                    x=x, y=y, z=z, cell_type=ct, radius=cr, stiffness=st, sigma_membrane=0.03))
         
         return nav
 
@@ -300,19 +301,20 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
         avg_factor = 1.0
     effective_stress = stress_dlc * avg_factor
     
-    # Step 8: Fatigue = stress × time
-    fatigue = effective_stress * contact_time
+    # Step 8: Membrane Tension (replaces fatigue)
+    # delta_sigma in N/m = F_GRAD * DLC_AMP / (2 * pi * a)
+    # Convert to mN/m (* 1000)
+    delta_sigma = (f_grad * DLC_AMPLIFICATION) / (2 * math.pi * a) * 1000.0
     
-    return stress_dlc, fatigue
+    return stress_dlc, delta_sigma
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           dwell_time: float = 25.0,  # 25s in perivascular zone
                           bot_speed_um_s: float = 1.5,  # conservative lower bound; ECM_STEPOUT_FREQ_HZ~308Hz confirms no stall, but true ECM speed is pore-limited not viscosity-limited. See constants.ECM_BOT_SPEED_MS for RFT upper bound, P8 for porous-media derivation.
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
-                          fatigue_thresh_cancer: float = 4725.0,
-                          fatigue_thresh_healthy: float = 27500.0,
-                          fatigue_decay_per_sec: float = 0.97,
+                          sigma_rupture_cancer: float = 6.0,   # mN/m (Needham 1989/1992, bare lipid bilayer limit for compromised cortex)
+                          sigma_rupture_healthy: float = 20.0, # mN/m (Requires intact actin cortex yielding)
                           dt: float = 0.1) -> dict:
     """
     Simulate bot navigation through interstitial space.
@@ -357,12 +359,6 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
     
     for step in range(steps):
         t += dt
-        
-        # Decay fatigue on all cells (per-second rate, applied per dt)
-        decay_per_step = fatigue_decay_per_sec ** dt
-        for cell in space.cells:
-            if cell.alive and cell.fatigue > 0:
-                cell.fatigue *= decay_per_step
         
         # Navigation decision
         if guidance == 'none':
@@ -423,19 +419,19 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             dist = math.sqrt(dx_c*dx_c + dy_c*dy_c + dz_c*dz_c)
             
             if dist < CONTACT_DIST:
-                # Contact! Compute stress and accumulate fatigue
-                stress, fatigue_add = compute_contact_stress(
+                # Contact! Compute stress and accumulate tension
+                stress, delta_sigma = compute_contact_stress(
                     1.5e-6, cell.radius, cell.stiffness, f_grad)
                 
-                cell.fatigue += fatigue_add
+                cell.sigma_membrane += delta_sigma
                 cell.n_contacts += 1
                 total_contacts += 1
                 
                 # Check kill threshold
-                if cell.cell_type == 'cancer' and cell.fatigue >= fatigue_thresh_cancer:
+                if cell.cell_type == 'cancer' and cell.sigma_membrane >= sigma_rupture_cancer:
                     cell.alive = False
                     cancer_kills += 1
-                elif cell.cell_type == 'healthy' and cell.fatigue >= fatigue_thresh_healthy:
+                elif cell.cell_type == 'healthy' and cell.sigma_membrane >= sigma_rupture_healthy:
                     cell.alive = False
                     healthy_kills += 1
                 

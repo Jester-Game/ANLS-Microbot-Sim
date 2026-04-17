@@ -351,8 +351,10 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     _steer = ppo_continuous_control(bot, stiffness, t, config, 
                         [cp.s if hasattr(cp,'s') else cp for cp in cap_positions],
                         tumor, rng)
-                    # Steer bias affects radial position
-                    bot.r += _steer * 5e-6 * config.dt
+                    if config.guidance == 'ppo' and abs(_steer) > 0.01:
+                        import constants as _c
+                        steer_force = _steer * _c.F_GRAD_0
+                        bot.r = float(np.clip(bot.r + steer_force * DT / GAMMA_0, 0.0, ARTERY_RADIUS - BOT_R))
                 
             # Branch entry — checked for ALL states in 'none' mode
             # 'none': pure Murray's law at every branch (no guidance)
@@ -555,11 +557,11 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                         if _is_tumor_zone:
                             _nc = sum(1 for c in _space.cells if c.cell_type=='cancer')
                             print(f'      RandomCells: {len(_space.cells)} cells ({_nc} cancer) [fallback]')
+                    _interstitial_rng = random.Random(seed * 10000 + bot.cap_entries * 100)
                     _ir = simulate_interstitial(
-                        _space, rng,
+                        _space, _interstitial_rng,
                         dwell_time=25.0,  # 25s in 20μm perivascular zone
-                        guidance=config.guidance,
-                        fatigue_decay_per_sec=0.97,
+                        guidance=config.guidance
                     )
                     if voxel_grid is not None and hasattr(bot, "pos_3d"):
                         # FIXED: record actual kills (was hardcoded 1, ignored 12-23 real kills)

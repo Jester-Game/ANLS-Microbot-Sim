@@ -244,7 +244,8 @@ def compute_axial_velocity(bot: BotState, v_flow: float,
     
     if bot.pinned:
         # Force-based friction: f_fric = mu × F_GRAD (normal force)
-        f_fric = mu_wall * F_GRAD_0
+        _f_grad_effective = F_GRAD_0 * getattr(bot, 'gradient', 0.5) / 0.5
+        f_fric = mu_wall * _f_grad_effective
         
         # Faxen correction — particle near wall feels reduced flow
         v_faxen = faxen_wall_correction(v_local, BOT_R, gap)
@@ -259,10 +260,12 @@ def compute_axial_velocity(bot: BotState, v_flow: float,
         v_eff = max(0.0, drag_f - fric_f) / gamma_local
         
         # Wall propulsion
-        v_prop = V_PROP_WALL_FULL
+        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
+        v_prop = _v_prop_effective
     else:
         v_eff = v_local
-        v_prop = V_PROP_WALL_FULL * 0.3  # reduced propulsion in free flow
+        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
+        v_prop = _v_prop_effective * 0.3  # reduced propulsion in free flow
     
     # Gravity assist (forearm at 30°)
     v_grav = BOT_MASS * G_AXIAL / GAMMA_0
