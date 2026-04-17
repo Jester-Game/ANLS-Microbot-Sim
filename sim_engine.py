@@ -37,7 +37,8 @@ from constants import (
     DT, MAX_T_WALL, BOT_R, BOT_MASS, GAMMA_0,
     V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
     EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
-    HEART_RATE_HZ, COMPLIANCE_AMP, UM, INTERSTITIAL_DWELL_TIME_S
+    HEART_RATE_HZ, COMPLIANCE_AMP, UM, INTERSTITIAL_DWELL_TIME_S,
+    HEMATOCRIT
 )
 from artery import (
     CenterlinePoint, load_centerline_from_csv,
@@ -288,8 +289,8 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             
             # Fibrin drag
             gamma_eff *= fibrin_drag_multiplier(t, bot.coating_integrity)
-            # Force #23: Protein corona drag (Yang 2019)
-            gamma_eff *= corona_drag_multiplier(t)
+            # Force #23: Protein corona drag (NOW HANDLED IN bot.py axial logic)
+            # gamma_eff *= corona_drag_multiplier(t)  # REMOVED redundancy
             
             # Radial update
             dr = F_net / gamma_eff * config.dt
@@ -312,16 +313,19 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             # Axial Brownian displacement
             brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Force #16: Blood cell collision kicks (Leverett 1972)
+            # Apply as stochastic radial drift using local effective drag
             from forces import blood_cell_collision_force
-            F_collision = blood_cell_collision_force(abs(v_ax) if "v_ax" in dir() else V_PROP_WALL_FULL)
-            brown_ds += (F_collision * rng.gauss(0, 1)) / gamma_eff * config.dt
+            v_rel_collision = abs(v_flow - v_ax)
+            F_collision = blood_cell_collision_force(v_rel_collision, rbc_density=HEMATOCRIT)
+            collision_dr = (F_collision * rng.gauss(0, 1)) * config.dt / gamma_eff
+            
             # Radial Brownian displacement  
             brown_dr = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Angular Brownian displacement
             brown_dtheta = (F_brown * rng.gauss(0, 1)) / (gamma_eff * max(bot.r, 1e-9)) * config.dt
             
             bot.s += v_ax * config.dt + brown_ds
-            bot.r += brown_dr
+            bot.r += brown_dr + collision_dr
             bot.theta += brown_dtheta
             bot.s = max(bot.s, centerline[0].s)
             

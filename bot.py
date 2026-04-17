@@ -25,7 +25,11 @@ from constants import (
     DT, EVIDENCE_THRESHOLD, EVIDENCE_RATE_TUMOR, MAX_T_WALL,
     GAMMA_0, UM, G_AXIAL, ZWITTER_HALF_LIFE, ZWITTER_EVASION,
     MU_WALL, HAMAKER, DEBYE_LENGTH, ZETA_BOT, ZETA_WALL,
-    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY,
+    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY, HEMATOCRIT
+)
+from forces import (
+    lubrication_drag_multiplier, glycocalyx_drag_multiplier,
+    protein_corona_drag
 )
 
 # Bot states
@@ -240,7 +244,15 @@ def compute_axial_velocity(bot: BotState, v_flow: float,
     v_local = V_CENTER * pulse * max(0.0, 1.0 - r_frac**2)
     
     # Local drag coefficient from Casson viscosity
-    gamma_local, mu_eff = local_gamma(r_frac, R_vessel, pulse)
+    gamma_nominal, mu_eff = local_gamma(r_frac, R_vessel, pulse)
+    
+    # Force A: Lubrication Drag and Force B: Glycocalyx Drag multipliers
+    K_lub = lubrication_drag_multiplier(gap, BOT_R)
+    K_glyco = glycocalyx_drag_multiplier(gap, GLYCOCALYX_THICKNESS)
+    
+    # Total effective drag coefficient
+    gamma_total = gamma_nominal * (K_lub * K_glyco)
+
     
     if bot.pinned:
         # Force-based friction: f_fric = mu × F_GRAD (normal force)
@@ -250,25 +262,29 @@ def compute_axial_velocity(bot: BotState, v_flow: float,
         # Faxen correction — particle near wall feels reduced flow
         v_faxen = faxen_wall_correction(v_local, BOT_R, gap)
         
-        # Drag force from Faxen-corrected flow
-        drag_f = gamma_local * v_faxen
+        # Drag force from Faxen-corrected flow (uses locally enhanced gamma)
+        drag_f = gamma_total * v_faxen
+        
+        # Force C: Protein Corona Drag multiplier
+        drag_f = protein_corona_drag(drag_f, t)
         
         # Friction opposes motion, capped at drag (can't push backward)
         fric_f = min(f_fric, drag_f)
         
-        # Effective velocity after friction
-        v_eff = max(0.0, drag_f - fric_f) / gamma_local
+        # Effective velocity from flow after friction
+        v_eff = max(0.0, drag_f - fric_f) / gamma_total
         
-        # Wall propulsion
-        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
+        # Wall propulsion scaled by drag hindrance
+        _v_prop_effective = (V_PROP_WALL_FULL / (K_lub * K_glyco)) * getattr(bot, 'frequency', 25.0) / 25.0
         v_prop = _v_prop_effective
     else:
         v_eff = v_local
-        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
-        v_prop = _v_prop_effective * 0.3  # reduced propulsion in free flow
+        # Scaled propulsion even in free flow (but K_lub=1.0 there)
+        _v_prop_effective = (V_PROP_WALL_FULL / (K_lub * K_glyco)) * getattr(bot, 'frequency', 25.0) / 25.0
+        v_prop = _v_prop_effective * 0.3
     
-    # Gravity assist (forearm at 30°)
-    v_grav = BOT_MASS * G_AXIAL / GAMMA_0
+    # Gravity assist scaled by local drag
+    v_grav = (BOT_MASS * G_AXIAL) / gamma_total
     
     return v_eff + v_prop + v_grav
 
@@ -461,7 +477,7 @@ def step(bot: BotState, centerline, flow_velocity: float,
         bot.r += dr
         
         # Axial update
-        v_ax = compute_axial_velocity(bot, flow_velocity)
+        v_ax = compute_axial_velocity(bot, flow_velocity, gap=gap, t=bot.time)
         bot.s += v_ax * dt
         
         # 6. Clamp to boundaries
