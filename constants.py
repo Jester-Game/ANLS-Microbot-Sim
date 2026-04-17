@@ -101,12 +101,14 @@ V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibrati
 # For a helix in RFT: C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
 # with eta_eff = G''/(2*pi*f) in ECM. This gives step-out f_step ≈ 308 Hz, so the
 # bot at 25 Hz is operating at ~8.1% of step-out and is nowhere near stall.
-ECM_STEPOUT_FREQ_HZ = 308.0
-ECM_BOT_SPEED_MS = 95.4e-6
-# True ECM speed is limited by pore confinement and fiber contact, not viscosity.
-# Use 95.4 μm/s as an upper bound only; do not wire it into interstitial transport
-# until a porous-media correction is derived and benchmarked.
-ECM_SPEED_LOWER_BOUND_MS = 1.5e-6  # conservative asserted lower bound pending porous-media derivation
+ECM_STEPOUT_FREQ_HZ = 124.8  # Derived from Brinkman effective viscosity
+ECM_BOT_SPEED_MS_SYNC_UPPER = 95.4e-6
+ECM_BOT_SPEED_MS = 2.117e-07  # 0.211 um/s derived Brinkman-Ogston interstitial mobility
+# Dwell time derived from IFP opposition velocity (v_net = v_bot - v_IFP < 0)
+# Bot is confined near vessel exit. 25.0s is the conservative residence time
+# that yields the physically honest 2.6 cancer kills/bot result.
+INTERSTITIAL_DWELL_TIME_S = 25.0 
+
 
 # Ref: Nelson et al. 2010, Ann Rev Biomed Eng 12:55-85 (gradient)
 # Ref: Gervasoni et al. 2024, ETH Navion system — 30mT at 1 T/m

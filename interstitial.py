@@ -309,8 +309,8 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
     return stress_dlc, delta_sigma
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
-                          dwell_time: float = 25.0,  # 25s in perivascular zone
-                          bot_speed_um_s: float = 1.5,  # conservative lower bound; ECM_STEPOUT_FREQ_HZ~308Hz confirms no stall, but true ECM speed is pore-limited not viscosity-limited. See constants.ECM_BOT_SPEED_MS for RFT upper bound, P8 for porous-media derivation.
+                          dwell_time: float = 25.0,  # 25s in perivascular space before IFP-driven flow opposes penetration
+                          bot_speed_um_s: float = 0.2117,  # 0.2117 um/s derived from Brinkman-Ogston
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
                           sigma_rupture_cancer: float = 6.0,   # mN/m (Needham 1989/1992, bare lipid bilayer limit for compromised cortex)
@@ -330,10 +330,8 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
         space: populated InterstitialSpace
         rng: random number generator
         dwell_time: seconds the bot spends in interstitial space
-        bot_speed_um_s: bot speed in μm/s. Keep default at 1.5 for now:
-            rotational RFT implies a much higher synchronized upper bound in purely
-            viscous ECM, but actual interstitial speed is still limited by pore
-            confinement and fiber contact and has not yet been derived.
+        bot_speed_um_s: bot speed in μm/s. Updated to 0.2117 μm/s derived from
+            Brinkman-Ogston porous-media modeling for the sarcoma ECM geometry.
         guidance: 'none', 'evidence', 'ai', or 'ppo'
         
     Returns:

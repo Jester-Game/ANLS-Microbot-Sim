@@ -34,12 +34,10 @@ from pathlib import Path
 import numpy as np
 
 from constants import (
-
-
     DT, MAX_T_WALL, BOT_R, BOT_MASS, GAMMA_0,
     V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
     EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
-    HEART_RATE_HZ, COMPLIANCE_AMP, UM,
+    HEART_RATE_HZ, COMPLIANCE_AMP, UM, INTERSTITIAL_DWELL_TIME_S
 )
 from artery import (
     CenterlinePoint, load_centerline_from_csv,
@@ -560,7 +558,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     _interstitial_rng = random.Random(seed * 10000 + bot.cap_entries * 100)
                     _ir = simulate_interstitial(
                         _space, _interstitial_rng,
-                        dwell_time=25.0,  # 25s in 20μm perivascular zone
+                        dwell_time=INTERSTITIAL_DWELL_TIME_S,
                         guidance=config.guidance
                     )
                     if voxel_grid is not None and hasattr(bot, "pos_3d"):
