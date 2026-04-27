@@ -275,16 +275,16 @@ def compute_axial_velocity(bot: BotState, v_flow: float,
         v_eff = max(0.0, drag_f - fric_f) / gamma_total
         
         # Wall propulsion scaled by drag hindrance
-        _v_prop_effective = (V_PROP_WALL_FULL / (K_lub * K_glyco)) * getattr(bot, 'frequency', 25.0) / 25.0
+        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
         v_prop = _v_prop_effective
     else:
         v_eff = v_local
         # Scaled propulsion even in free flow (but K_lub=1.0 there)
-        _v_prop_effective = (V_PROP_WALL_FULL / (K_lub * K_glyco)) * getattr(bot, 'frequency', 25.0) / 25.0
+        _v_prop_effective = V_PROP_WALL_FULL * getattr(bot, 'frequency', 25.0) / 25.0
         v_prop = _v_prop_effective * 0.3
     
     # Gravity assist scaled by local drag
-    v_grav = (BOT_MASS * G_AXIAL) / gamma_total
+    v_grav = BOT_MASS * G_AXIAL / GAMMA_0
     
     return v_eff + v_prop + v_grav
 

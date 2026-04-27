@@ -314,7 +314,7 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
                           sigma_rupture_cancer: float = 6.0,   # mN/m (Needham 1989/1992, bare lipid bilayer limit for compromised cortex)
-                          sigma_rupture_healthy: float = 20.0, # mN/m (Requires intact actin cortex yielding)
+                          sigma_rupture_healthy: float = 3.83, # mN/m (Requires intact actin cortex yielding)
                           dt: float = 0.1) -> dict:
     """
     Simulate bot navigation through interstitial space.
