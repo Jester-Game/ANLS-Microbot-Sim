@@ -229,7 +229,7 @@ class InterstitialSpace:
         return best_idx, best_dist
 
 
-def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
+def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad, bot_speed=None):
     """
     Hertz contact + DLC amplification + SLS viscoelastic.
     
@@ -245,7 +245,10 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
     Parameters match forces.py exactly (ν_bot=0.3, ν_cell=0.5).
     """
     import math
-    from constants import E_DLC, DLC_AMPLIFICATION, BOT_R
+    from constants import E_DLC, DLC_AMPLIFICATION, BOT_R, ECM_BOT_SPEED_MS
+    
+    if bot_speed is None:
+        bot_speed = ECM_BOT_SPEED_MS
     
     # Convert to meters
     bot_r_m = bot_r_um * 1e-6 if bot_r_um > 1e-3 else bot_r_um
@@ -289,7 +292,6 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad):
     # at bot_speed = 1.5μm/s → t_contact = 2*368nm / 1.5μm/s = 0.49s
     # FIXED: was 2*cell_r_m/bot_speed = 10.67s (cell traversal) — wrong by 22×
     # Ref: Hertz contact radius a = sqrt(R* × δ), computed in Step 4 above
-    bot_speed = 1.5e-6  # m/s in ECM (Freitas 1999)
     contact_time = 2 * a / bot_speed  # FIXED: contact zone sweep, not cell traversal
     
     # Step 7: SLS viscoelastic relaxation (Fung 1993)
@@ -313,7 +315,7 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           bot_speed_um_s: float = 0.2117,  # 0.2117 um/s derived from Brinkman-Ogston
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
-                          sigma_rupture_cancer: float = 6.0,   # mN/m (Needham 1989/1992, bare lipid bilayer limit for compromised cortex)
+                          sigma_rupture_cancer: float = 1.5,   # 1.5 mN/m — estimated from proportional actin-cortex weakness in cancer cells (no direct sarcoma measurement; healthy baseline 3.83 mN/m Tan 2011, cancer ~2.5x lower based on modulus ratio). Documented limitation.
                           sigma_rupture_healthy: float = 3.83, # mN/m (Requires intact actin cortex yielding)
                           dt: float = 0.1) -> dict:
     """
@@ -419,7 +421,7 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             if dist < CONTACT_DIST:
                 # Contact! Compute stress and accumulate tension
                 stress, delta_sigma = compute_contact_stress(
-                    1.5e-6, cell.radius, cell.stiffness, f_grad)
+                    1.5e-6, cell.radius, cell.stiffness, f_grad, bot_speed_um_s * 1e-6)
                 
                 cell.sigma_membrane += delta_sigma
                 cell.n_contacts += 1
