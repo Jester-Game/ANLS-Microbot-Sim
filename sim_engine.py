@@ -118,7 +118,7 @@ class TrialResult:
     bot: BotState
     lysis: LysisTracker
     immune: ImmuneState
-    trajectory: List[np.ndarray]
+    trajectory: list
     duration: float  # wall-clock time (s)
     n_steps: int
     
@@ -636,7 +636,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             else:
                 # FIXED: Use r=0, theta=0 for artery to strip helical rotation from trajectory
                 bot.pos_3d = to_3d(bot.s, 0.0, 0.0, centerline, in_cap=bot.in_cap)
-            trajectory.append(bot.pos_3d.copy())
+            trajectory.append((t, bot.pos_3d[0], bot.pos_3d[1], bot.pos_3d[2], bot.state))
         
         # Update DAMP field
         damp_field.update(t)
@@ -747,6 +747,16 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
               f"state={s['final_state']}, "
               f"{s['wall_clock_s']:.1f}s")
         results.append(result)
+        
+        if config.save_trajectory:
+            import csv
+            from bot import STATE_NAMES
+            fname = f'hero_trajectory_seed{hero_seed}.csv'
+            with open(fname, 'w', newline='') as f:
+                writer = csv.writer(f)
+                writer.writerow(['t_s', 'x_m', 'y_m', 'z_m', 'state'])
+                for row in result.trajectory:
+                    writer.writerow([row[0], row[1], row[2], row[3], STATE_NAMES.get(row[4], 'UNKNOWN')])
     
     # Summary
     total_c = sum(r.lysis.cancer_kills for r in results)
@@ -795,7 +805,6 @@ def run_swarm(config: SimConfig):
     
     # Bot state arrays
     s = np.zeros(n)
-    evidence = np.zeros(n)
     active = np.ones(n, dtype=bool)
     in_cap = np.zeros(n, dtype=bool)
     cap_progress = np.zeros(n)
@@ -826,6 +835,8 @@ def run_swarm(config: SimConfig):
     steps = int(config.max_time / dt)
     report_every = max(1, steps // 10)
     
+    aggregate_evidence = 0.0  # Lock-in amplifier aggregate signal
+    
     print(f"  Running {n} swarm bots with traffic manager...")
     
     for step in range(steps):
@@ -849,23 +860,32 @@ def run_swarm(config: SimConfig):
             
             for i in idxs:
                 stiff = tissue_stiffness(s[i], tumor)  # TODO: pass theta when swarm tracks it
-                if stiff > 1000:
-                    # Evidence: same model as hero (EVIDENCE_RATE_TUMOR per second)
-                    evidence[i] = min(evidence[i] + 0.08 * dt, 2.0)  # 0.08/s, matches hero
-                else:
-                    evidence[i] *= 0.999
-                
+                # Fallback per-bot evidence update removed; handled via aggregate below
+            
+            # Aggregate EMF Sensor Model
+            # Simulates lock-in amplifier measuring entire swarm's phase lag
+            # We average the stiffness (E_wall) over all active bots
+            mean_stiff = sum(tissue_stiffness(s[i], tumor) for i in idxs) / len(idxs) if len(idxs) > 0 else 5000.0
+            mean_e_wall = 2000.0 + 0.5 * max(0.0, mean_stiff - 5000.0)
+            signal_clean = min(mean_e_wall / 12000.0, 1.0)
+            noise = rng.normal(0, 0.05 / math.sqrt(len(idxs))) * signal_clean if len(idxs) > 0 else 0.0
+            signal = max(0.0, signal_clean + noise)
+            alpha = dt / 0.5  # tau_avg = 0.5s
+            aggregate_evidence += alpha * (signal - aggregate_evidence)
+            aggregate_evidence = max(0.0, aggregate_evidence)
+            
+            for i in idxs:
                 # Cap entry with evidence gate + Murray's law + traffic manager
-                if evidence[i] >= EVIDENCE_THRESHOLD:
+                if aggregate_evidence >= EVIDENCE_THRESHOLD:
                     dists = np.abs(s[i] - cap_positions)
                     nearest = np.argmin(dists)
                     if dists[nearest] < 0.002:
                         flow_frac = (cap_opening / parent_r) ** 3
-                        steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                        steer = 1.0 + min(aggregate_evidence/EVIDENCE_THRESHOLD, 3.0) * 6.0
                         brown = 1.0 + rng.normal(0, 0.3)
-                        # Evidence-gated sigmoid (matches hero entry model)
+                        # Evidence-gated sigmoid
                         import math as _m2
-                        x2 = (evidence[i] - EVIDENCE_THRESHOLD) / 0.1
+                        x2 = (aggregate_evidence - EVIDENCE_THRESHOLD) / 0.1
                         p_steer2 = 0.5 / (1.0 + _m2.exp(-x2)) if x2 > -10 else 0.0
                         p = min(0.85, flow_frac + p_steer2 * brown)
                         if rng.random() < p:
@@ -873,7 +893,7 @@ def run_swarm(config: SimConfig):
                             if traffic.request_entry(i, nearest):
                                 in_cap[i] = True
                                 cap_entries[i] += 1
-                                evidence[i] *= 0.5
+                                # Note: we do NOT reset aggregate_evidence because it's a global measurement!
                             # else: queued automatically by traffic manager
                 
                 # Process queue — check if queued bot can now enter
@@ -885,7 +905,6 @@ def run_swarm(config: SimConfig):
                                 if traffic.request_entry(i, ci):
                                     in_cap[i] = True
                                     cap_entries[i] += 1
-                                    evidence[i] *= 0.5
                                 break
                 
                 # Immune capture
@@ -1009,7 +1028,6 @@ def run_swarm_fast(config):
     
     # State arrays (ALL numpy)
     s = np.zeros(n)
-    evidence = np.zeros(n)
     active = np.ones(n, dtype=bool)
     in_cap = np.zeros(n, dtype=bool)
     cap_prog = np.zeros(n)
@@ -1032,6 +1050,7 @@ def run_swarm_fast(config):
     t = 0.0
     steps = int(config.max_time / dt)
     report = max(1, steps // 20)
+    aggregate_evidence = 0.0
     
     print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
     
@@ -1055,17 +1074,22 @@ def run_swarm_fast(config):
             s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
             stiffs = stiff_table[s_idx]
             
-            # Vectorized evidence update
-            high_stiff = stiffs > 1000
-            ev = evidence[art].copy()
-            ev[high_stiff] = np.minimum(ev[high_stiff] + stiffs[high_stiff]/12000 * dt * 0.5, 2.0)
-            ev[~high_stiff] *= 0.999
-            evidence[art] = ev
+            # --- AGGREGATE EMF SENSOR MODEL ---
+            mean_stiff = np.mean(stiffs) if n_art > 0 else 5000.0
+            mean_e_wall = 2000.0 + 0.5 * max(0.0, mean_stiff - 5000.0)
+            signal_clean = min(mean_e_wall / 12000.0, 1.0)
+            noise = rng.normal(0, 0.05 / math.sqrt(n_art)) * signal_clean if n_art > 0 else 0.0
+            signal = max(0.0, signal_clean + noise)
+            alpha = dt / 0.5
+            aggregate_evidence += alpha * (signal - aggregate_evidence)
+            aggregate_evidence = max(0.0, aggregate_evidence)
             
-            # Cap entry: only bots with evidence above threshold
+            # Cap entry: bots use aggregate_evidence for entry probability
             art_idx = np.where(art)[0]
-            ready = ev >= EVIDENCE_THRESHOLD
-            ready_bots = art_idx[ready]
+            if aggregate_evidence >= EVIDENCE_THRESHOLD:
+                ready_bots = art_idx
+            else:
+                ready_bots = np.array([], dtype=int)
             
             # Vectorized pre-filter: only check bots within 2mm of ANY cap
             if len(ready_bots) > 0:
@@ -1079,7 +1103,7 @@ def run_swarm_fast(config):
                 nearest = np.argmin(dists)
                 if dists[nearest] > 0.002: continue
                 
-                steer = 1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0
+                steer = 1.0 + min(aggregate_evidence/EVIDENCE_THRESHOLD, 3.0) * 6.0
                 brown = 1.0 + rng.normal(0, 0.3)
                 p = min(0.7, flow_frac_base * steer * brown * 1000)
                 # DIPOLE CHAINING: count bots within 20μm of same capillary entrance
@@ -1094,7 +1118,6 @@ def run_swarm_fast(config):
                     if traffic.request_entry(i, nearest):
                         in_cap[i] = True
                         cap_entries[i] += 1
-                        evidence[i] *= 0.5
                         # Chain kill multiplier stored for cap exit
                         cap_chain_size[i] = max(1, min(n_chain, 5))
             

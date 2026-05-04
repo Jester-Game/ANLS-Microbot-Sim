@@ -1,76 +1,35 @@
-# ANLS Physics Simulation Audit Findings
+# ANLS Codebase Audit Findings
 
-## 1. Forces Implementation Status
+Based on an independent review of the provided files and the diagnostic command output, here are the answers to your specific questions:
 
-The simulation relies on a robust library of 23 physical forces and effects. During the codebase audit, we verified which of these are actively "wired up" in the main simulation loop (`sim_engine.py`, `bot.py`, `interstitial.py`) and which are currently unintegrated or superseded by simpler approximations.
+### 1. What are the current sigma_rupture values in interstitial.py and do they have citations?
+In `interstitial.py` (lines 316-317), the values are currently set to:
+*   `sigma_rupture_cancer = 6.0` (Citation: *"Needham 1989/1992, bare lipid bilayer limit for compromised cortex"*)
+*   `sigma_rupture_healthy = 3.83` (Citation: *"Requires intact actin cortex yielding"*)
 
-**✅ Actively Wired Up:**
-1. **Hertzian Contact Stress**: Implemented via `hertzian_contact_stress` and correctly drives cell fatigue in `interstitial.py`.
-2. **DLC Asperity Amplification**: Actively multiplied out via `dlc_amplified_stress`.
-3. **Magnetic Gradient Force**: Actively applied continuously to drive the bot toward vessel walls.
-4. **Van der Waals Force**: Used in the near-wall force balance calculations.
-5. **DLVO Electrostatic Repulsion**: Evaluated against VdW forces.
-6. **Casson Yield Viscosity**: Computes non-Newtonian drag based on radial shear rates.
-7. **Womersley Pulsatile Velocity**: Generates dynamic vessel flow.
-8. **Fahraeus-Lindqvist Effect**: Corrects viscosity for small capillary diameters.
-9. **Glycocalyx & Lubrication Drag Multipliers**: Applied during the radial update loop in `bot.py`.
-10. **Faxen Wall Correction**: Corrects near-wall flow velocities correctly in `bot.py`.
-11. **SLS Viscoelastic Relaxation**: Accurately modeled via Fung (1993) approximations for stress relaxation.
-12. **Resistive Force Theory (RFT) Propulsion**: Swimmer bounds derived actively.
+**Conclusion:** The cancer rupture threshold is improperly set *higher* than the healthy threshold. This fundamentally breaks the selectivity model, as the underlying physics dictate cancer cells should be softer and easier to lyse. (The CODEX notes cancer should be ~1.5 mN/m).
 
-**❌ Not Wired Up / Abstracted:**
-1. **Collisions (RBC/WBC)**: `blood_cell_collision_force` and `rbc_train_blocking` are implemented in `forces.py` but absent in the `bot.py` or `sim_engine.py` integration logic; they are merged loosely into "noise" distributions instead of explicit mechanistic force vectors.
-2. **Membrane Tension Kill Model**: Currently missing from `sim_engine`. A simplified "fatigue" mechanism arbitrarily adds thresholds.
-3. **Swarm Vortex Coupling**: No logic maps swarm/vortex dependencies into multi-hero configurations.
-4. **Porous Media ECM Step-out**: Outlined via formulas but unhitched from interstitial simulation step values.
+### 2. Does retrain_coil_final.py use real simulate_interstitial() calls or fake random kills?
+It uses **real** `simulate_interstitial()` calls. In `retrain_coil_final.py` (lines 168-183), when the bot enters a tumor capillary, it instantiates `InterstitialSpace.from_voxel_grid` and runs the full interstitial physics using the actual bot position and stiffness to get physical cancer and healthy kills.
 
-## 2. Physically Asserted vs. Derived Variables
+### 3. What is the current ECM bot speed and where does it come from?
+The speed is currently a broken, inconsistent mix:
+*   In `constants.py`, the derived speed is `ECM_BOT_SPEED_MS = 2.117e-07` (0.2117 μm/s) based on Brinkman-Ogston interstitial mobility.
+*   The `simulate_interstitial()` definition defaults to this correct `0.2117` μm/s.
+*   **HOWEVER**, inside `compute_contact_stress()` (line 292 of `interstitial.py`), the speed is completely **hardcoded** to `bot_speed = 1.5e-6` (1.5 μm/s, cited as Freitas 1999). 
+*   Furthermore, in `InterstitialSpace.from_voxel_grid()` (line 147), `nav.bot_speed` is set to `1.5`.
 
-A core directive of this review was confirming the provenance of constants.
+**Conclusion:** Because `compute_contact_stress` forces the speed to 1.5 μm/s, the computed `contact_time` (which dictates how long the DLC asperity applies stress to the membrane) is ~7x shorter than it physically should be.
 
-**Derived (Strong Physics Base):**
-* **Free-Swimming Propulsion (`V_PROP_FREE`, ~38.2 µm/s)**: Derived accurately from rotational drag (RFT), replacing earlier static assertions.
-* **Magnetic Moment (`MAG_MOM`)**: Tied rigorously to the layer thickness, geometry, and filling fractions of the helices.
-* **Effective Stress**: Extrapolated mechanically correctly from DLC stress concentration. 
+### 4. Is the PPO actually making physical decisions or falling back to evidence threshold?
+It is falling back to a handcrafted equation gated by the evidence threshold. 
+In `ppo_integration.py`, the `ppo_decide_entry` function calculates an entry probability based on `gradient` and `frequency`. However, it explicitly penalizes the probability (`p_entry *= 0.1`) if `bot.evidence < 0.15`. The discrete PPO "entry action" (Action 1) is never directly used to force an entry; it only biases the lateral gradient force. The final entry decision is made by random chance against this handcrafted threshold equation.
 
-**Physically Asserted (Phenomenological / Phenomenological Shortcuts):**
-* **Interstitial Navigation Speed**: Asserted as a static `1.5 µm/s` (or heavily bounded) in `interstitial.py` rather than algorithmically computing entanglement drag / porous media dynamics based on cell spacing.
-* **Cumulative Lysis Fatigue Thresholds**: The `FATIGUE_DECAY = 0.97` metric and arbitrary threshold sums lack a strong closed-form physics origin (e.g. lipid-bilayer rupture strain), rendering kills phenomenological at the base level.
-* **Cell Stiffness Profiles**: Healthy cell stiffness explicitly bounds 5000-8000 Pa with known variances from breast-cancer mice literature rather than strict human sarcoma analogs. 
-* **Lysis Damage Healthy Limit (55 kPa)**: Specifically flagged as missing empirical medical literature confirmation in `constants.py`.
+### 5. What is the single most broken thing in the codebase right now?
+The inverted `sigma_rupture` values combined with the hardcoded 1.5 μm/s contact speed.
+Setting the cancer rupture threshold to 6.0 mN/m makes healthy cells (3.83 mN/m) mechanically easier to kill. This is exactly why the benchmark produced healthy kills (`seed=1: 2c/2h`, `seed=3: 2c/2h`). The bot is fighting an incorrectly high cancer threshold with an incorrectly short contact time.
 
-## 3. Identified Bugs and Discrepancies
-
-1. **PPO Integration / Deployment Mismatch**
-   * Pre-trained model structures do not map correctly to simulation triggers. `retrain_coil_final.py` uses a 23-dimensional state vector and 6 continuous steer-actions (`STEER_WALL`, `STEER_CENTER`, etc.), but `ppo_integration.py`/`sim_engine.py` default to older models, improperly converting evidence heuristics. PPO agents fail to orchestrate capillary entry because of this structural misalignment.
-
-2. **Lysis Degradation Method**
-   * A 0.97 per-step exponential decay is currently used for fatigue. This translates to an unrealistic immediate healing property across millisecond timesteps. The approach drastically underestimates tension-duration limits and needs replacing with an area-strain / critical tension model.
-
-3. **Capillary Entry Conditions**
-   * Tumor "windows" for PPO capillary ingress reject explicitly modeled trajectories unless hard arcs are perfectly met, resulting in false negatives from the agent’s pathfinding.
-
-4. **Bot Interaction (Immune system / Zwitterionic checks)**
-   * DAMP logic acts globally rather than structurally confining macrophage behavior inside the defined volumetric VoxelGrid localized around the bot.
-
-## 4. Prioritized Task List
-
-1. **Fix PPO Integration (`ppo_integration.py` & `sim_engine.py`)**
-   * *Description:* Modify the `run_hero_trial` loop to ingest the 23-dim state network and remap the continuous gradient/freq controls properly.
-
-2. **Implement Membrane Tension Kill Model (`interstitial.py`)**
-   * *Description:* Terminate the arbitrary `fatigue += stress * dt` logic and its arbitrary 0.97 decay. Replace with a closed-form integration of cell membrane strain/tension.
-
-3. **Derive ECM Parameterization / Porous Media (`interstitial.py` & `forces.py`)**
-   * *Description:* Tie the bot's `bot_speed_um_s` to the ECM density mathematically rather than passing an asserted 1.5 µm/s constant.
-
-4. **Trajectory Logging & Export (`sim_engine.py`)**
-   * *Description:* Output accurate 3D positions of hero bots traversing the VoxelGrid into CSV format for external Blender/renderer visualization.
-
-5. **Iterative Sensitivity Analysis (`sensitivity_analysis.py`)**
-   * *Description:* Execute batch runs simulating edge variations to confirm safety selectivity maintains its 99.x% requirement regardless of Casson yield assertions.
-
-6. **Patch Swarm Back-EMF Logic (`constants.py` & `bot.py`)**
-   * *Description:* Fully wire the collective lock-in amplifier rules so multiple agents amplify the target accuracy signal.
-
-*Audit complete. Benchmarks (EVIDENCE) confirm base engine logic functions with excellent selectivity (~98.9%).*
+### 6. What should be done first?
+Before doing any further tuning or PPO training, we must fix the fundamental physical kill model in `interstitial.py`:
+1.  **Fix thresholds:** Revert `sigma_rupture_cancer` to `1.5 mN/m` (as specified in the CODEX). Do not touch the healthy 3.83 mN/m value.
+2.  **Fix contact time:** Remove the hardcoded `1.5e-6` speed in `compute_contact_stress`. Pass the actual dynamically derived `bot_speed` (Brinkman-Ogston 0.2117 μm/s) down into `compute_contact_stress` so the contact time correctly aligns with the bot's true ECM mobility.

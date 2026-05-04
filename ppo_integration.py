@@ -49,32 +49,38 @@ CONTROL_DT = 0.5  # 2 Hz control rate
 _coil_model = None
 _coil_loaded = False
 
-def build_ppo_state(bot, stiffness, cap_proximity, n_nearby, time_remaining, rng):
-    """Build 23D state from raw sensor data."""
+def build_ppo_state(bot, stiffness, tumor, time_remaining, config, *args):
+    """Build 10D state from raw physical observables (Task 3)."""
     import numpy as np
-    emf_mag = stiffness * 2.5e-12
-    emf_phase = 7.4 if stiffness < 3000 else (7.4 + 22.6 * min(1, (stiffness-3000)/9000))
-    emf_harm = 0.05 + 0.15 * min(1, stiffness/12000)
-    emf_deriv = 0.0
-    p_tumor = min(1, max(0, (stiffness-3000)/9000))
+    
+    # 1. Swarm Lock-In EMF Magnitude (B_swarm ~ 14.1 nT)
+    base_mag = 14.1e-9  
+    dephasing = 1.0 - 0.2 * min(1.0, stiffness / 12000.0)
+    emf_mag = base_mag * dephasing
+    
+    # 2. Phase Lag (proportional to resistive torque / stiffness)
+    base_lag = 5.0
+    lag_sensitivity = 40.0 / 12000.0
+    emf_phase = base_lag + lag_sensitivity * stiffness
+    
+    # 3. Tumor Proximity (from s position)
+    dist_tumor = abs(bot.s - tumor.center_s)
+    
+    # Handle both 'v' and 'velocity' for bot speed
+    v = getattr(bot, 'velocity', getattr(bot, 'v', 95e-6))
+    
+    # Return exactly 10D
     return np.array([
-        min(emf_mag*1e11/3000, 1),
-        (emf_phase - 7) / 25,
-        (emf_harm - 0.05) / 0.15,
-        emf_deriv,
-        p_tumor, 1-p_tumor, 0.1, 0.05,
-        min(bot.s/0.2505, 1), max(0, 1-bot.s/0.2505),
-        min(bot.evidence/2, 1), (bot.theta/(2*3.14159))%1,
-        min(getattr(bot,'v',95e-6)/200e-6, 1), 0.8,
-        getattr(bot,'field_angle',0.0)/(2*3.14159),
-        getattr(bot,'frequency',25)/50,
-        getattr(bot,'gradient',0.5),
-        1.0 if stiffness>3000 else 0.0,
-        min(cap_proximity/0.002, 1) if cap_proximity < 0.01 else 0.0,
-        min(bot.cap_entries/5, 1),
-        max(0, time_remaining/1200),
-        getattr(bot,'coating_integrity',1.0),
-        0.0,
+        min(emf_mag / 15e-9, 1.0),                 # 1. EMF Mag
+        (emf_phase - 5.0) / 40.0,                  # 2. EMF Phase
+        min(getattr(bot, 'evidence', 0.0) / 2.0, 1.0), # 3. Evidence
+        min(dist_tumor / 0.05, 1.0),               # 4. Dist to tumor
+        min(getattr(bot, 'r', 0.0) / 2e-3, 1.0),   # 5. Wall proximity
+        min(v / 200e-6, 1.0),                      # 6. Velocity
+        min(getattr(bot, 'cap_entries', 0.0) / 5.0, 1.0), # 7. Cap entries
+        getattr(bot, 'gradient', 0.5),             # 8. Gradient
+        getattr(bot, 'frequency', 25.0) / 50.0,    # 9. Frequency
+        max(0.0, time_remaining / 1200.0)          # 10. Time remaining
     ], dtype=np.float32)
 
 def load_coil_ppo():
@@ -86,10 +92,10 @@ def load_coil_ppo():
     try:
         import torch
         from train_ppo_real_coil import RealPPONet
-        _coil_model = RealPPONet(23, 6)
-        _coil_model.load_state_dict(torch.load('ppo_coil_best.pth', map_location='cpu'))
+        _coil_model = RealPPONet(10, 6)
+        _coil_model.load_state_dict(torch.load('ppo_v7_best.pth', map_location='cpu'))
         _coil_model.eval()
-        print('  ✅ PPO Coil active (23D, 6 actions, 2Hz continuous)')
+        print('  ✅ PPO Coil active (10D, 6 actions, 2Hz continuous)')
     except Exception as e:
         print(f'  ⚠️ PPO Coil load failed: {e}')
         _coil_model = None
@@ -110,7 +116,7 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     n_nearby = sum(1 for cp in cap_positions if abs(bot.s - cp) < 0.01) if cap_positions else 0
     time_remaining = config.max_time - t
     
-    state = build_ppo_state(bot, stiffness, cap_prox, n_nearby, time_remaining, rng)
+    state = build_ppo_state(bot, stiffness, tumor, time_remaining, config)
     st = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
     
     with torch.no_grad():

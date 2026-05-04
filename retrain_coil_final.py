@@ -15,7 +15,7 @@ import random, math, time
 from ppo_integration import build_ppo_state
 from train_ppo_real_coil import RealPPONet
 
-STATE_DIM = 23
+STATE_DIM = 10
 N_ACTIONS = 6
 
 class RealArteryEnv:
@@ -100,10 +100,12 @@ class RealArteryEnv:
     def _state(self):
         self._make_bot()
         stiff = self._stiffness()
-        cap_prox = self._cap_proximity()
-        n_near = self._n_nearby()
         time_rem = self.max_time - self.t
-        return build_ppo_state(self.bot, stiff, cap_prox, n_near, time_rem, self.rng)
+        from tumor import TumorConfig
+        tumor = TumorConfig(center_s=self.tumor_s)
+        from sim_engine import SimConfig
+        config = SimConfig(max_time=self.max_time)
+        return build_ppo_state(self.bot, stiff, tumor, time_rem, config)
     
     def step(self, action):
         if self.done:
@@ -178,8 +180,7 @@ class RealArteryEnv:
                         )
                         ir = simulate_interstitial(
                             space, _rng, dwell_time=25.0, bot_speed_um_s=1.5,
-                            f_grad=F_GRAD, guidance='evidence',
-                            fatigue_thresh_cancer=4725.0, fatigue_thresh_healthy=27500.0
+                            f_grad=F_GRAD, guidance='evidence'
                         )
                         kills, h_kills = ir['cancer_kills'], ir['healthy_kills']
                         self.cancer_kills += kills
@@ -302,11 +303,11 @@ def train(n_epochs=500, n_envs=8, lr=3e-4):
         
         if ar > best_reward:
             best_reward = ar
-            torch.save(model.state_dict(), 'ppo_coil_best.pth')
+            torch.save(model.state_dict(), 'ppo_v7_best.pth')
     
     # DON'T overwrite best with final collapsed model
     print(f"\nBest: reward={best_reward:.1f}")
-    print(f"Saved ppo_coil_best.pth — EXACT match to sim_engine features")
+    print(f"Saved ppo_v7_best.pth — EXACT match to sim_engine features")
 
 if __name__ == '__main__':
     t0 = time.time()

@@ -56,33 +56,31 @@ class RealPPONet(nn.Module):
     """Full PPO for coil control with raw EMF input."""
     def __init__(self, state_dim=STATE_DIM, n_actions=N_ACTIONS):
         super().__init__()
-        self.emf_encoder = nn.Sequential(
-            nn.Linear(4, 16),  # raw EMF channels
-            nn.ReLU(),
-        )
-        self.cnn_encoder = nn.Sequential(
-            nn.Linear(4, 16),  # CNN tissue probs
-            nn.ReLU(),
-        )
-        self.state_encoder = nn.Sequential(
-            nn.Linear(15, 32),  # bot + coil + context
-            nn.ReLU(),
-        )
-        self.shared = nn.Sequential(
-            nn.Linear(64, 128),
-            nn.ReLU(),
-            nn.Linear(128, 64),
-            nn.ReLU(),
-        )
+        self.is_23d = (state_dim == 23)
+        if self.is_23d:
+            self.emf_encoder = nn.Sequential(nn.Linear(4, 16), nn.ReLU())
+            self.cnn_encoder = nn.Sequential(nn.Linear(4, 16), nn.ReLU())
+            self.state_encoder = nn.Sequential(nn.Linear(15, 32), nn.ReLU())
+            self.shared = nn.Sequential(nn.Linear(64, 128), nn.ReLU(), nn.Linear(128, 64), nn.ReLU())
+        else:
+            self.shared = nn.Sequential(
+                nn.Linear(state_dim, 128),
+                nn.ReLU(),
+                nn.Linear(128, 64),
+                nn.ReLU(),
+            )
         self.policy = nn.Linear(64, n_actions)
         self.value = nn.Linear(64, 1)
     
     def forward(self, x):
-        emf = self.emf_encoder(x[:, :4])
-        cnn = self.cnn_encoder(x[:, 4:8])
-        state = self.state_encoder(x[:, 8:])
-        combined = torch.cat([emf, cnn, state], dim=1)
-        h = self.shared(combined)
+        if self.is_23d:
+            emf = self.emf_encoder(x[:, :4])
+            cnn = self.cnn_encoder(x[:, 4:8])
+            state = self.state_encoder(x[:, 8:])
+            combined = torch.cat([emf, cnn, state], dim=1)
+            h = self.shared(combined)
+        else:
+            h = self.shared(x)
         return torch.softmax(self.policy(h), dim=-1), self.value(h)
 
 # ═══ REAL SIM ENVIRONMENT ═══
