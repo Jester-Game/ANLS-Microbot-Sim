@@ -119,16 +119,13 @@ INTERSTITIAL_DWELL_TIME_S = 25.0
 # ════════════════════════════════════════════
 RHO_BLOOD = 1060            # blood density (kg/m³)
 VISC_0 = 3.5e-3             # bulk blood viscosity (Pa·s)
-TAU_Y = 4e-3                # Casson yield stress (Pa) — SEE NOTE
-ETA_INF = 3.0e-3            # high-shear viscosity (Pa·s)
 # Ref: Pries et al. 1992, Circ Res 75:904-915
-# CRITICAL NOTE ON TAU_Y:
-# Published Casson yield stress for whole blood at Hct=45%: 13.8-14.4 mPa
+# PUBLISHED standard for Hct=45%: 14.0 mPa
 # (Kim et al. 2009, J Mech Sci Tech; Kim et al. 2011, Korea-Aus Rheol J)
-# Our value of 4 mPa was used for the verified 172K result.
-# The paper MUST report sensitivity analysis at both 4 and 14 mPa.
-# This is the single most impactful parameter uncertainty in the simulation.
-TAU_Y_PUBLISHED = 14e-3     # published Casson yield stress for comparison
+# Using the physically honest published value (increased from legacy 4mPa)
+TAU_Y = 14e-3                # Casson yield stress (Pa)
+TAU_Y_LEGACY = 4e-3         # previous value used in fair prep
+ETA_INF = 3.0e-3            # high-shear viscosity (Pa·s)
 
 HEMATOCRIT = 0.45           # red blood cell volume fraction
 RBC_DIAMETER = 8e-6         # 8 μm

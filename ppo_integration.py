@@ -49,8 +49,10 @@ CONTROL_DT = 0.5  # 2 Hz control rate
 _coil_model = None
 _coil_loaded = False
 
-def build_ppo_state(bot, stiffness, tumor, time_remaining, config, *args):
-    """Build 10D state from raw physical observables (Task 3)."""
+def build_ppo_state(bot, stiffness, r_ratio, time_remaining, config, *args):
+    """Build 10D state from raw physical observables (Task 3).
+    ERADICATED GROUND-TRUTH CHEAT: Bots only sense EMF and estimated proximity.
+    """
     import numpy as np
     
     # 1. Swarm Lock-In EMF Magnitude (B_swarm ~ 14.1 nT)
@@ -63,8 +65,10 @@ def build_ppo_state(bot, stiffness, tumor, time_remaining, config, *args):
     lag_sensitivity = 40.0 / 12000.0
     emf_phase = base_lag + lag_sensitivity * stiffness
     
-    # 3. Tumor Proximity (from s position)
-    dist_tumor = abs(bot.s - tumor.center_s)
+    # 3. Estimated Proximity (Derivative of evidence)
+    # We map 'evidence' to a pseudo-distance: 1.0 (far) to 0.0 (near)
+    ev = getattr(bot, 'evidence', 0.0)
+    est_dist = max(0.0, 1.0 - ev * 2.0)
     
     # Handle both 'v' and 'velocity' for bot speed
     v = getattr(bot, 'velocity', getattr(bot, 'v', 95e-6))
@@ -73,9 +77,9 @@ def build_ppo_state(bot, stiffness, tumor, time_remaining, config, *args):
     return np.array([
         min(emf_mag / 15e-9, 1.0),                 # 1. EMF Mag
         (emf_phase - 5.0) / 40.0,                  # 2. EMF Phase
-        min(getattr(bot, 'evidence', 0.0) / 2.0, 1.0), # 3. Evidence
-        min(dist_tumor / 0.05, 1.0),               # 4. Dist to tumor
-        min(getattr(bot, 'r', 0.0) / 2e-3, 1.0),   # 5. Wall proximity
+        min(ev / 2.0, 1.0),                        # 3. Evidence
+        min(est_dist, 1.0),                        # 4. Estimated Proximity (No Ground Truth!)
+        min(r_ratio, 1.0),                         # 5. Wall proximity (r/R)
         min(v / 200e-6, 1.0),                      # 6. Velocity
         min(getattr(bot, 'cap_entries', 0.0) / 5.0, 1.0), # 7. Cap entries
         getattr(bot, 'gradient', 0.5),             # 8. Gradient
@@ -93,7 +97,7 @@ def load_coil_ppo():
         import torch
         from train_ppo_real_coil import RealPPONet
         _coil_model = RealPPONet(10, 6)
-        _coil_model.load_state_dict(torch.load('ppo_v7_best.pth', map_location='cpu'))
+        _coil_model.load_state_dict(torch.load('ppo_v8_swarm_throughput.pth', map_location='cpu'))
         _coil_model.eval()
         print('  ✅ PPO Coil active (10D, 6 actions, 2Hz continuous)')
     except Exception as e:
@@ -116,7 +120,10 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     n_nearby = sum(1 for cp in cap_positions if abs(bot.s - cp) < 0.01) if cap_positions else 0
     time_remaining = config.max_time - t
     
-    state = build_ppo_state(bot, stiffness, tumor, time_remaining, config)
+    # Task 3: Physical r_ratio (r/R) where R=1.25mm
+    r_ratio = getattr(bot, 'r', 0.0) / 1.25e-3
+    
+    state = build_ppo_state(bot, stiffness, r_ratio, time_remaining, config)
     st = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
     
     with torch.no_grad():

@@ -16,7 +16,10 @@ class SwarmTrafficManager:
     def __init__(self, n_bots, n_capillaries, cap_capacity=1):
         self.n_bots = n_bots
         self.n_caps = n_capillaries
-        self.cap_capacity = cap_capacity
+        if isinstance(cap_capacity, (list, np.ndarray)):
+            self.cap_capacity = np.array(cap_capacity, dtype=np.int32)
+        else:
+            self.cap_capacity = np.full(n_capillaries, cap_capacity, dtype=np.int32)
         self.bot_state = np.zeros(n_bots, dtype=np.int32)
         self.bot_cap_id = np.full(n_bots, -1, dtype=np.int32)
         self.cap_occupants = np.zeros(n_capillaries, dtype=np.int32)  # count, not single ID
@@ -28,7 +31,7 @@ class SwarmTrafficManager:
     def request_entry(self, bot_id, cap_id):
         if cap_id < 0 or cap_id >= self.n_caps:
             return False
-        if self.cap_occupants[cap_id] >= self.cap_capacity:
+        if self.cap_occupants[cap_id] >= self.cap_capacity[cap_id]:
             if bot_id not in self.cap_queue[cap_id]:
                 self.cap_queue[cap_id].append(bot_id)
             self.total_jams += 1
@@ -48,7 +51,7 @@ class SwarmTrafficManager:
         self.bot_cap_id[bot_id] = -1
         self.total_exits += 1
         # Clear queue for this cap — swarm loop handles retry via request_entry
-        self.cap_queue[cap_id].clear()
+        # self.cap_queue[cap_id].clear()  <-- REMOVED BUG
 
     def stats(self):
         return {

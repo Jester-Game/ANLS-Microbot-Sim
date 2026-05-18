@@ -105,7 +105,7 @@ def is_in_tumor(s: float, tumor: TumorConfig) -> bool:
     return abs(s - tumor.center_s) < tumor.radius
 
 
-def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, float]:
+def cell_at_position(s: float, tumor: TumorConfig, rng, force_healthy: bool = False) -> Tuple[str, float, float]:
     """
     Determine what cell type the bot contacts at position s.
     
@@ -123,7 +123,7 @@ def cell_at_position(s: float, tumor: TumorConfig, rng) -> Tuple[str, float, flo
         'healthy':  (5.6e-6,  8000.0),    # R=5.6um (OBJ), E=8kPa cell modulus (Discher 2005)
     }
     
-    if not is_in_tumor(s, tumor):
+    if force_healthy or not is_in_tumor(s, tumor):
         return ('healthy', 2000.0, 6.0e-6)
     
     # Interstitial cell mix (post-fenestration exit into tumor ECM)
@@ -231,7 +231,8 @@ class VoxelTumorGrid:
         n_inside = inside_tumor.sum()
         print(f"    Populating {n_inside:,} voxels inside tumor (blob shape)...")
         
-        # Capillary proximity: cancer clusters near blood supply
+        # Capillary proximity: cancer clusters near blood supply (Angiotropism)
+        # Ref: Lugassy et al. (Pericytic mimicry) - cells cluster within 20μm of vessel
         cap_boost = np.ones((self.grid_n, self.grid_n, self.grid_n))
         if self.cap_positions:
             for cp_world in self.cap_positions:
@@ -239,10 +240,10 @@ class VoxelTumorGrid:
                 d_to_cap = np.sqrt((pos_x - cp_local[0])**2 +
                                    (pos_y - cp_local[1])**2 +
                                    (pos_z - cp_local[2])**2)
-                near_cap = d_to_cap < 200e-6
-                cap_boost[near_cap] = np.maximum(cap_boost[near_cap],
-                    1.0 + 0.8 * (1.0 - d_to_cap[near_cap] / 200e-6))
-            print(f"    Capillary proximity boost from {len(self.cap_positions)} positions")
+                # 4x boost within 20μm (angiotropic niche)
+                near_cap = d_to_cap < 20e-6
+                cap_boost[near_cap] = np.maximum(cap_boost[near_cap], 4.0)
+            print(f"    Angiotropism: 4x boost within 20μm from {len(self.cap_positions)} vessel termini")
         
         # Base cell counts with variation
         n_cells = (self.CELLS_PER_VOXEL *

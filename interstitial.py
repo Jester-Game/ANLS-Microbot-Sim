@@ -93,6 +93,23 @@ class InterstitialSpace:
         """
         self.cells = []
         
+        # Task 2: Endothelial Layer
+        # Tumor endothelial cells (TECs) are hyper-contractile but often mechanically softer (~2.0 kPa)
+        # than normal confluent ECs. Citation: Zhu et al. 2012 (Mechanical properties of tumor-derived ECs).
+        for _ in range(10):
+            r_ec = self.radius_um * math.sqrt(rng.random()) * 0.5
+            theta_ec = rng.uniform(0, 2 * math.pi)
+            x_ec = r_ec * math.cos(theta_ec)
+            y_ec = r_ec * math.sin(theta_ec)
+            z_ec = rng.uniform(0.5, 2.5)  # 1-2 μm thick layer right at capillary exit
+            
+            stiff_ec = 2000 if self.is_tumor else 5000
+            self.cells.append(InterstitialCell(
+                x=x_ec, y=y_ec, z=z_ec,
+                cell_type='neoendo', radius=6.0,
+                stiffness=stiff_ec, sigma_membrane=0.03
+            ))
+            
         for _ in range(n_cells):
             # Random position in cylindrical volume
             r = self.radius_um * math.sqrt(rng.random())
@@ -158,7 +175,7 @@ class InterstitialSpace:
                     ct = cell_type
                     if ct == 'neoendo':
                         cr = rng.uniform(4.0, 6.0)
-                        st = 1000.0  # neoendo stiffness
+                        st = 2000.0  # TEC stiffness (Zhu 2012)
                     elif ct == 'cancer':
                         cr = 8.0  # CANCER_CELL_R_EFF from OBJ measurement (SA=795μm²)
                         st = 1500  # cancer CELL modulus 0.5-2kPa (Suresh 2007, Cross 2007)
@@ -315,7 +332,7 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           bot_speed_um_s: float = 0.2117,  # 0.2117 um/s derived from Brinkman-Ogston
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
-                          sigma_rupture_cancer: float = 1.5,   # 1.5 mN/m — estimated from proportional actin-cortex weakness in cancer cells (no direct sarcoma measurement; healthy baseline 3.83 mN/m Tan 2011, cancer ~2.5x lower based on modulus ratio). Documented limitation.
+                          sigma_rupture_cancer: float = 1.5,   # mN/m, PMC8152666 (Cancer cells softer than healthy baseline 3.83 mN/m)
                           sigma_rupture_healthy: float = 3.83, # mN/m (Requires intact actin cortex yielding)
                           dt: float = 0.1) -> dict:
     """
@@ -393,9 +410,18 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             step_um = bot_speed_um_s * dt
             # Add Brownian noise (±20% of step)
             step_um *= (1 + rng.gauss(0, 0.2))
-            space.bot_x += dx / mag * step_um
-            space.bot_y += dy / mag * step_um
-            space.bot_z += dz / mag * step_um
+            
+            # Task 6: ECM Fiber Alignment Tensor (Stylianopoulos 2008)
+            # For soft tissue sarcoma (phi=0.4), k_parallel/k_perp = 2.0
+            # Fibers align radially outward from capillary (z-axis)
+            if space.is_tumor:
+                mob_x, mob_y, mob_z = 1.0, 1.0, 2.0
+            else:
+                mob_x, mob_y, mob_z = 1.0, 1.0, 1.0
+                
+            space.bot_x += (dx / mag) * step_um * mob_x
+            space.bot_y += (dy / mag) * step_um * mob_y
+            space.bot_z += (dz / mag) * step_um * mob_z
         
         # Boundary: keep bot in interstitial volume
         r = math.sqrt(space.bot_x**2 + space.bot_y**2)

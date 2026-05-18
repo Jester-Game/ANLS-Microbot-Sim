@@ -186,36 +186,26 @@ class RealArteryEnv:
                         self.cancer_kills += kills
                         self.healthy_kills += h_kills
                         sel = kills / max(kills + h_kills, 1)
-                        reward += kills * 15
-                        reward += (sel ** 2) * 300
-                        reward -= h_kills * 80
-                    else:
-                        h_kills = 0
-                        self.healthy_kills += h_kills
-                        reward -= 80 + h_kills * 80
+        # Reward shaping (Throughput-based)
+        cancer_rate = self.cancer_kills / max(self.t, 1.0)
+        healthy_rate = self.healthy_kills / max(self.t, 1.0)
+        selectivity = self.cancer_kills / max(self.cancer_kills + self.healthy_kills, 1)
         
-        # Reward shaping
-        if in_tumor_zone:
-            reward += 0.5  # small reward for being in tumor zone
-            if self.gradient > 0.6:
-                reward += 0.3  # reward high gradient near tumor
-        else:
-            if self.gradient < 0.3:
-                reward += 0.1  # reward low gradient in healthy
+        # Priority: kills per second * accuracy
+        throughput_reward = cancer_rate * (selectivity ** 2) * 100
+        healthy_penalty = healthy_rate * 40 # Heavily penalize collateral damage rate
         
-        # Speed reward — don't go too slow
-        if self.frequency < 10:
-            reward -= 0.2
+        reward = throughput_reward - healthy_penalty
         
-        # Terminal
+        # Terminal adjustments
         if self.s >= self.artery_len * 0.9 or self.t >= self.max_time:
             self.done = True
-            if self.cancer_kills > 0:
-                sel = self.cancer_kills / max(self.cancer_kills + self.healthy_kills, 1)
-                reward += (sel ** 2) * 300 + self.cancer_kills * 5
-            # Penalty for missed tumor branches
+            # Final bonus for high selectivity
+            if self.cancer_kills > 10:
+                reward += (selectivity ** 2) * 50
+            # Penalty for missed tumor branches (incentivize navigation)
             missed = sum(1 for c in self.tumor_caps if c not in self.visited)
-            reward -= missed * 60
+            reward -= missed * 10
         
         return self._state(), reward, self.done, {
             'cancer': self.cancer_kills, 'healthy': self.healthy_kills,

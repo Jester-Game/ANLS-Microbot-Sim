@@ -15,3 +15,12 @@ wall_path_*.csv
 *.pth
 __pycache__/
 *.pyc
+swarm_trajectory_final.csv
+hero_trajectory_seed42.csv
+sensitivity_results.csv
+*.log
+empirical_out.txt
+empirical_results.txt
+sensitivity_out.txt
+swarm_final_log.txt
+.DS_Store

@@ -38,7 +38,7 @@ from constants import (
     V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
     EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
     HEART_RATE_HZ, COMPLIANCE_AMP, UM, INTERSTITIAL_DWELL_TIME_S,
-    HEMATOCRIT
+    HEMATOCRIT, ZWITTER_EVASION, F_GRAD_0, CELL_SPACING, ARTERY_LENGTH
 )
 from artery import (
     CenterlinePoint, load_centerline_from_csv,
@@ -92,7 +92,7 @@ class SimConfig:
     tumor_s_absolute: float = 0.050  # real cluster: branches 31+35+29 at Y=-62 to -55mm  # tumor center at s=185mm from mesh_caps.json (absolute, not fraction)
     
     # Data paths
-    centerline_csv: Optional[str] = None
+    centerline_csv: str = 'centerline_blender_FULL.csv'
     project_dir: str = str(Path.home() / "Downloads" / "ANLS_Mechanical_Lysis")
     
     # Output control
@@ -800,8 +800,11 @@ def run_swarm(config: SimConfig):
     tumor_branch_ids = {'32', '31', '35', '17', '36'}
     cap_is_tumor = np.array([round(float(cp), 4) in tumor_cap_positions for cp in cap_positions])
     
-    # Traffic manager: 3 bots per cap at once
-    traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=3)
+    # Traffic manager: per-vessel capacity derived from 10% area obstruction
+    a_bot = np.pi * (1.5e-6)**2
+    cap_radii_33 = np.array([0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3])
+    capacities = np.floor(0.10 * np.pi * cap_radii_33**2 / a_bot).astype(int)
+    traffic = SwarmTrafficManager(n, len(cap_positions), cap_capacity=capacities)
     
     # Bot state arrays
     s = np.zeros(n)
@@ -900,7 +903,7 @@ def run_swarm(config: SimConfig):
                 if traffic.bot_cap_id[i] < 0:
                     for ci in range(len(cap_positions)):
                         if i in traffic.cap_queue[ci]:
-                            if traffic.cap_occupants[ci] < traffic.cap_capacity:
+                            if traffic.cap_occupants[ci] < traffic.cap_capacity[ci]:
                                 traffic.cap_queue[ci].remove(i)
                                 if traffic.request_entry(i, ci):
                                     in_cap[i] = True
@@ -993,7 +996,7 @@ def run_swarm_fast(config):
     import math, random
     from artery import load_centerline_from_csv
     from tumor import TumorConfig, is_in_tumor, cell_at_position
-    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
+    from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0, ZWITTER_EVASION
     from forces import hertzian_contact_stress, dlc_amplified_stress
     from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
     from traffic import SwarmTrafficManager
@@ -1002,32 +1005,55 @@ def run_swarm_fast(config):
     tumor = TumorConfig(center_s=config.tumor_s_absolute)
     # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
     # Tumor center in 3D: offset from artery at tumor arc-length position
-    tumor_3d_center = [0.007982, -0.059003, 0.009018]  # from Blender scene TumorCell_0000  # approximate from Blender coords
-    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, seed=config.seed)
+    # Convert cap arc-lengths to 3D for angiotropism
+    cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    cap_positions_3d = [to_3d(cs, 1.5e-3, 0.0, centerline) for cs in cap_s]
+    
+    tumor_3d_center = [0.007982, -0.059003, 0.009018]
+    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, 
+                               capillary_positions=cap_positions_3d, seed=config.seed)
     n = config.n_swarm
     dt = config.dt
     artery_len = centerline[-1].s
     
-    # Precompute stiffness lookup (same sigmoid, vectorized)
+    # Precompute stiffness lookup (Vectorized Sigmoid)
     s_table = np.linspace(0, artery_len, 10000)
-    stiff_table = np.zeros(10000)
-    for i, sv in enumerate(s_table):
-        dist = abs(sv - tumor.center_s)
-        if dist > tumor.radius * 1.5:
-            stiff_table[i] = tumor.stiffness_healthy
-        else:
-            x = (dist - tumor.radius) / 0.001
-            frac = 1.0 / (1.0 + math.exp(x * 5))
-            stiff_table[i] = tumor.stiffness_healthy + frac * (tumor.stiffness_core - tumor.stiffness_healthy)
+    dists = np.abs(s_table - tumor.center_s)
+    stiff_table = np.full(10000, tumor.stiffness_healthy)
+    x = (dists - tumor.radius) / 0.001
+    mask = dists <= tumor.radius * 1.5
+    stiff_table[mask] = tumor.stiffness_healthy + (1.0 / (1.0 + np.exp(x[mask] * 5))) * (tumor.stiffness_core - tumor.stiffness_healthy)
     
-    # Cap data
-    cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
+    # Cap data (Branch-aware selectivity)
     cap_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
     
-    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=3)
+    # Derive capacities for the 44 capillaries in cap_s from cap_radii_33
+    a_bot = np.pi * (1.5e-6)**2
+    cap_radii_33 = np.array([0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3])
+    cap_positions_33 = np.array([0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192])
+    
+    unique_positions = np.unique(cap_positions_33)
+    pos_to_radii = {}
+    for pos in unique_positions:
+        indices = np.where(np.isclose(cap_positions_33, pos))[0]
+        pos_to_radii[pos] = [cap_radii_33[idx] for idx in indices]
+        
+    radii_44 = []
+    counts = {}
+    for cs in cap_s:
+        closest_pos = unique_positions[np.argmin(np.abs(unique_positions - cs))]
+        radii_list = pos_to_radii[closest_pos]
+        idx = counts.get(closest_pos, 0)
+        radii_44.append(radii_list[idx % len(radii_list)])
+        counts[closest_pos] = idx + 1
+        
+    radii_44 = np.array(radii_44)
+    capacities_44 = np.floor(0.10 * np.pi * radii_44**2 / a_bot).astype(int)
+    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=capacities_44)
     
     # State arrays (ALL numpy)
-    s = np.zeros(n)
+    rng_init = np.random.default_rng(config.seed)
+    s = rng_init.uniform(0.045, 0.049, n)  # Surgical catheter (upstream of tumor)
     active = np.ones(n, dtype=bool)
     in_cap = np.zeros(n, dtype=bool)
     cap_prog = np.zeros(n)
@@ -1035,8 +1061,21 @@ def run_swarm_fast(config):
     c_kills = np.zeros(n, dtype=int)
     h_kills = np.zeros(n, dtype=int)
     cap_entries = np.zeros(n, dtype=int)
+    cap_chain_size = np.ones(n, dtype=int)
     immune_caught = np.zeros(n, dtype=bool)
     coating = np.ones(n)
+    evidence = np.zeros(n)
+    
+    # Task 3: 3D Artery State (Lateral r and Theta)
+    # r from 0 (center) to 1.25mm (wall). theta from 0 to 2pi.
+    # Uniform distribution in cross-section: r = R*sqrt(U)
+    R_ART = 1.25e-3
+    r = R_ART * np.sqrt(rng_init.uniform(0.64, 1.0, n)) # Concentrated near wall (r > 0.8*R)
+    theta = rng_init.uniform(0.0, 2 * np.pi, n)
+    
+    # Task 4: Macrophage DAMP Chemotaxis state
+    mac_s = rng_init.uniform(0, artery_len, 50)
+    kill_s = []
     
     rng = np.random.default_rng(config.seed)
     speed_var = 1.0 + rng.normal(0, 0.05, n)
@@ -1050,9 +1089,19 @@ def run_swarm_fast(config):
     t = 0.0
     steps = int(config.max_time / dt)
     report = max(1, steps // 20)
-    aggregate_evidence = 0.0
+    
+    _swarm_gradient = 0.5
+    _swarm_frequency = 25.0
+    _steer_bias = 0.0
     
     print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
+    
+    # Task 9: Initialize trajectory file
+    traj_f = None
+    if config.save_trajectory:
+        traj_f = open("swarm_trajectory_final.csv", "w", newline="")
+        traj_writer = csv.writer(traj_f)
+        traj_writer.writerow(["t_s", "bot_id", "s_m", "in_cap", "kills"])
     
     for step in range(steps):
         t += dt
@@ -1063,75 +1112,203 @@ def run_swarm_fast(config):
             ce = int(cap_entries.sum())
             print(f"    t={t:.0f}s: active={ac} caps={ce} immune={ic} kills={ck}c/{hk}h")
         
+        if step > 0 and step % int(30.0 / dt) == 0:
+            max_ev = np.max(evidence)
+            print(f"    DIAGNOSTIC (t={t:.0f}s): max_evidence={max_ev:.4f} vs threshold={EVIDENCE_THRESHOLD}")
+
+        # Task 2: Diagnostic print at t=150s
+        if abs(t - 150.0) < dt/2:
+            print(f"    [COATING DIAGNOSTIC] t=150s: min={np.min(coating):.4f}, max={np.max(coating):.4f}, mean={np.mean(coating):.4f}")
+        
+        # Task 9: Save swarm state for Blender (every 100 steps)
+        if traj_f and step % 100 == 0:
+            for i in range(n):
+                if active[i]:
+                    traj_writer.writerow([
+                        round(t, 2), i, round(s[i], 5), 
+                        int(in_cap[i]), int(c_kills[i])
+                    ])
+        
         # === ARTERY: vectorized movement ===
         art = active & ~in_cap & ~immune_caught
         n_art = art.sum()
         if n_art > 0:
-            # Move all artery bots at once
-            s[art] += (base_speed * speed_var[art] + rng.normal(0, 0.5e-6, n_art)) * dt
-            
-            # Vectorized stiffness lookup
+            # Stiffness and Evidence before AI loop
             s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
             stiffs = stiff_table[s_idx]
             
-            # --- AGGREGATE EMF SENSOR MODEL ---
-            mean_stiff = np.mean(stiffs) if n_art > 0 else 5000.0
-            mean_e_wall = 2000.0 + 0.5 * max(0.0, mean_stiff - 5000.0)
-            signal_clean = min(mean_e_wall / 12000.0, 1.0)
-            noise = rng.normal(0, 0.05 / math.sqrt(n_art)) * signal_clean if n_art > 0 else 0.0
-            signal = max(0.0, signal_clean + noise)
-            alpha = dt / 0.5
-            aggregate_evidence += alpha * (signal - aggregate_evidence)
-            aggregate_evidence = max(0.0, aggregate_evidence)
+            rates = np.where(stiffs > 5000, 0.08, -0.05)
+            noise_ev = rng.normal(0, 0.02, n_art)
+            evidence[art] = np.clip(evidence[art] + (rates + noise_ev) * dt, 0.0, 1.0)
+
+            if step % 250 == 0 and config.use_ai:
+                from ppo_integration import ppo_continuous_control
+                from types import SimpleNamespace
+                _art_idx = np.where(art)[0]
+                _proxy = SimpleNamespace(
+                    s=float(np.mean(s[_art_idx])) if len(_art_idx) > 0 else 0.063,
+                    r=float(np.mean(r[_art_idx])) if len(_art_idx) > 0 else 1.2e-3,
+                    evidence=float(np.mean(evidence[_art_idx])) if len(_art_idx) > 0 else 0.0,
+                    velocity=100.0e-3, # Realistic artery velocity
+                    cap_entries=int(cap_entries.sum()),
+                    gradient=_swarm_gradient,
+                    frequency=_swarm_frequency,
+                )
+                _stiffness_obs = float(np.mean(stiffs)) if len(_art_idx) > 0 else tumor.stiffness_healthy
+                _steer_bias = ppo_continuous_control(_proxy, _stiffness_obs, t, config, cap_s.tolist(), tumor, rng)
+                _swarm_gradient = getattr(_proxy, 'gradient', 0.5)
+                _swarm_frequency = getattr(_proxy, 'frequency', 25.0)
+                # Link frequency to propulsion speed: v = pitch * f * slip
+                base_speed = V_PROP_WALL_FULL * (_swarm_frequency / 25.0)
+
+            # 1. Surgical Occlusion Physics (Force Balance: MAP vs Tourniquet)
+            # Standard MAP ~90mmHg (12000 Pa). Tourniquet ~120mmHg (16000 Pa).
+            # Net DeltaP for 'Surgical Seepage' flow (~2mm/s)
+            delta_p_occluded = 13.33  # 0.1 mmHg residual gradient for slow drift
+            v_avg = (delta_p_occluded * R_ART**2) / (8 * 0.0035 * ARTERY_LENGTH) # ~2.5 mm/s
             
-            # Cap entry: bots use aggregate_evidence for entry probability
+            # 2. Pulsatile Womersley/Casson Flow Profile (Force 8)
+            pulsatility = 1.0 + 0.3 * math.cos(2 * math.pi * 1.2 * t)
+            v_max = 2.0 * v_avg # Parabolic peak for low-alpha flow
+            v_fluid = np.maximum(v_max * (1.0 - (r[art] / R_ART)**2), 0.0) * pulsatility
+            
+            # 3. Dynamic Local Viscosity (CFL Effect + Casson)
+            # eta is eta_plasma (1.2mPa.s) near wall, eta_blood (3.5mPa.s) in center
+            dist_to_wall = R_ART - r[art]
+            eta_local = np.where(dist_to_wall < 5e-6, 0.0012, 0.0035)
+            
+            # 4. Lubrication Drag (Force 22)
+            # K_lub increases exponentially as gap -> 0. Capped at 50x.
+            lam = BOT_R / (BOT_R + np.maximum(dist_to_wall, 1e-9))
+            k_lub = np.where(lam < 0.9, 1.0 / (1.0 - lam)**2, 50.0)
+            gamma_eff = 6 * math.pi * eta_local * 1.8e-6 * k_lub # 1.8um R_eff
+            
+            # 5. Force-Balance Axial Movement
+            v_prop = 125e-6 * (0.0035 / eta_local) * 0.09 # slip-adjusted RFT
+            s[art] += (v_fluid + v_prop) * dt
+            
+            # 6. Force-Balance Lateral Movement
+            # F_net = F_grad + F_sedimentation
+            f_grad_val = _swarm_gradient * (1.05e-10 / 8.875)
+            f_sed = 5.6e-13 * np.cos(theta[art])
+            v_lat = (f_grad_val * _steer_bias + f_sed) / gamma_eff
+            r[art] = np.clip(r[art] + v_lat * dt, 0.0, R_ART)
+
+            # --- FORCE 23: Swarm Vortex Coupling ---
+            if _swarm_frequency > 10.0:
+                bins = np.linspace(0, artery_len, 250)
+                counts, _ = np.histogram(s[art], bins=bins)
+                local_n = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
+                n_eff = np.minimum(local_n, 150)
+                # omega_per_bot = tau_helix / (8*pi*mu*R_int^2)
+                # tau_helix = 6.99e-17 N·m (Wolfram: 8*pi*eta*r^3*omega * 1.5 RFT)
+                # R_int = 50e-6 m (VORTEX_RADIUS)
+                # = 3.18e-7 rad/s per bot
+                omega_vortex = n_eff * 3.18e-7
+                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_ART - r[art]) * 0.05)
+                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_ART)
+            
+            # Atomic Capillary Entry
             art_idx = np.where(art)[0]
-            if aggregate_evidence >= EVIDENCE_THRESHOLD:
-                ready_bots = art_idx
-            else:
-                ready_bots = np.array([], dtype=int)
-            
-            # Vectorized pre-filter: only check bots within 2mm of ANY cap
-            if len(ready_bots) > 0:
-                s_ready = s[ready_bots]
-                min_dists = np.min(np.abs(s_ready[:, None] - cap_s[None, :]), axis=1)
-                near_mask = min_dists < 0.002
-                ready_bots = ready_bots[near_mask]
-            
-            for i in ready_bots:
-                dists = np.abs(s[i] - cap_s)
-                nearest = np.argmin(dists)
-                if dists[nearest] > 0.002: continue
+            at_wall = r[art] > 0.95 * R_ART
+            ready_mask = (evidence[art] >= EVIDENCE_THRESHOLD) & at_wall
+            if ready_mask.any():
+                ready_bots = art_idx[ready_mask]
+                # Sort ready bots by evidence (priority to enter)
+                ready_bots = ready_bots[np.argsort(-evidence[ready_bots])]
                 
-                steer = 1.0 + min(aggregate_evidence/EVIDENCE_THRESHOLD, 3.0) * 6.0
-                brown = 1.0 + rng.normal(0, 0.3)
-                p = min(0.7, flow_frac_base * steer * brown * 1000)
-                # DIPOLE CHAINING: count bots within 20μm of same capillary entrance
-                # F_dipole at 5μm = 645×F_GRAD → bots lock together magnetically
-                # Chain entry: probability → 1.0 when 2+ bots are queued
-                # Kill multiplier: chain_size (wider sweep contacts more cells)
-                s_near = s[art_idx]
-                n_chain = int(np.sum(np.abs(s_near - s[i]) < 20e-6))
-                if n_chain >= 2:  # dipole chain formed
-                    p = min(0.95, p * n_chain)  # near-certain entry
-                if rng.random() < p:
-                    if traffic.request_entry(i, nearest):
-                        in_cap[i] = True
-                        cap_entries[i] += 1
-                        # Chain kill multiplier stored for cap exit
-                        cap_chain_size[i] = max(1, min(n_chain, 5))
+                # Timestep-level occupancy tracking
+                temp_occ = np.zeros(len(cap_s))
+                for i in ready_bots:
+                    dists = np.abs(s[i] - cap_s)
+                    nearest = np.argmin(dists)
+                    if dists[nearest] > 0.002: continue
+                    
+                        # Check current capacity + pending entries in this step
+                    if (traffic.cap_occupants[nearest] + temp_occ[nearest]) < traffic.cap_capacity[nearest]:
+                        # steer baseline: 3% per second at 25Hz and 0.5 gradient
+                        steer = (1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0) * (_swarm_gradient / 0.5)
+                        if rng.random() < min(0.95, 0.03 * steer * (_swarm_frequency/25.0)):
+                            if traffic.request_entry(i, nearest):
+                                in_cap[i] = True
+                                cap_entries[i] += 1
+                                temp_occ[nearest] += 1
+                    else:
+                        traffic.total_jams += 1
             
-            # Immune capture (vectorized)
+            # Coating decay (vectorized)
+            coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # 96hr half-life
+            
+            # Exit artery (distal flush)
+            exited = s[art] >= artery_len
+            if exited.any():
+                active[art_idx[exited]] = False
+
+
+            
+            # Task 4: Macrophage DAMP Chemotaxis (Physical model)
             if t > immune_onset:
-                ramp = min(1.0, (t - immune_onset) / 600.0)
-                immune_roll = rng.random(n_art)
-                immune_thresh = 0.001 * ramp * (1 - coating[art] * 0.9) * dt
-                caught = immune_roll < immune_thresh
-                if caught.any():
-                    caught_idx = art_idx[caught]
-                    immune_caught[caught_idx] = True
-                    active[caught_idx] = False
+                # Initialize mac_busy_until if not exists (first time)
+                if 'mac_busy_until' not in locals():
+                    mac_busy_until = np.zeros(50)
+                
+                if len(kill_s) > 0:
+                    kills_arr = np.array(kill_s)
+                    diffs = kills_arr[None, :] - mac_s[:, None]
+                    nearest_idx = np.argmin(np.abs(diffs), axis=1)
+                    nearest_diffs = diffs[np.arange(50), nearest_idx]
+                    mac_s += np.sign(nearest_diffs) * 0.083e-6 * dt
+                
+                # Check captures only for non-busy macrophages
+                ready_macs = mac_busy_until < t
+                if np.any(ready_macs) and np.any(active[art_idx]):
+                    s_active = s[art_idx]
+                    # Distance matrix between active bots and AVAILABLE macrophages
+                    dist_to_mac = np.abs(s_active[:, None] - mac_s[ready_macs][None, :])
+                    near_mac = np.any(dist_to_mac < 10e-6, axis=1)
+                    
+                    if np.any(near_mac):
+                        caught_candidates = art_idx[near_mac]
+                        evasion_prob = ZWITTER_EVASION * (coating[caught_candidates] ** 2)
+                        caught = rng.random(len(caught_candidates)) > evasion_prob
+                        
+                        if np.any(caught):
+                            actual_caught = caught_candidates[caught]
+                            immune_caught[actual_caught] = True
+                            active[actual_caught] = False
+                            # Mark capturing macrophages as busy for 300s (Phagocytosis duration)
+                            # (Approximate: assign 'busy' to the nearest ready mac for each caught bot)
+                            for ac in actual_caught:
+                                mac_idx = np.where(ready_macs)[0][np.argmin(np.abs(s[ac] - mac_s[ready_macs]))]
+                                mac_busy_until[mac_idx] = t + 300.0
             
+            # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
+            # Collective rotation creates centripetal drift toward wall
+            # Only active if bots are clustered (Force 23 in forces.py)
+            if _swarm_frequency > 10.0:
+                # Count bots in 1mm segments (coarse density estimate)
+                bins = np.linspace(0, artery_len, 250)
+                counts, _ = np.histogram(s[art], bins=bins)
+                bot_densities = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
+                
+            # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
+            # Corrected for Spatial Decay and Density Saturation
+            if _swarm_frequency > 10.0:
+                # 1. Local Density Estimate (1mm axial slices)
+                bins = np.linspace(0, artery_len, 250)
+                counts, _ = np.histogram(s[art], bins=bins)
+                local_n = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
+                
+                # 2. Saturating Rotlet Math: omega ~ tau * N_eff / (8*pi*mu*R^2)
+                # We limit N_eff to 150 (Physical packing limit in local 200um sphere)
+                n_eff = np.minimum(local_n, 150)
+                # omega_per_bot = 3.18e-7 (Wolfram-derived, tau_helix=6.99e-17)
+                omega_vortex = n_eff * 3.18e-7
+                
+                # 3. Collective Velocity (negligible at correct torque)
+                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_ART - r[art]) * 0.05)
+                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_ART)
+                            
             # Coating decay (vectorized)
             coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # proper 96hr half-life
             
@@ -1143,46 +1320,49 @@ def run_swarm_fast(config):
         # === CAPILLARY: per-bot (few bots, fast) ===
         cap_bots = np.where(active & in_cap)[0]
         for i in cap_bots:
-            in_tumor = is_in_tumor(s[i], tumor)
+            ci = traffic.bot_cap_id[i]
+            is_tumor_branch = cap_tumor[ci]
+            in_tumor = is_in_tumor(s[i], tumor) and is_tumor_branch
             spd = 45.4e-6 if in_tumor else 58.3e-6  # force-balanced
             cap_prog[i] += spd * dt
             
-            cells = int(cap_prog[i] / CELL_SPACING)  # 3μm cell spacing
-            new = cells - cap_contacts[i]
-            if new > 0 and in_tumor:
-                cap_contacts[i] = cells
-                py_rng = random.Random(int(i * 1000 + step))
-                for _ in range(new):
-                    ct, cs, cr = cell_at_position(s[i], tumor, py_rng)
-                    E_cell_f = cs  # FIXED Bug C: use cell modulus not ECM stiffness table
-                    R_eff = (BOT_R * cr) / (BOT_R + cr)
-                    if E_cell_f > 0 and R_eff > 0:
-                        overlap = (3*F_GRAD_0/(4*E_cell_f*math.sqrt(R_eff)))**(2/3)
-                        base = hertzian_contact_stress(E_DLC, E_cell_f, BOT_R, cr, overlap)
-                        stress = dlc_amplified_stress(base)
-                        # FIXED: use Hertz contact radius for contact time
-                        # contact_time = 2*a / interstitial_speed (same as hero model)
-                        # a = sqrt(R_eff * overlap)
-                        _a_contact = math.sqrt(R_eff * overlap)
-                        _v_interstitial = 1.5e-6  # m/s (perivascular ECM speed)
-                        _t_contact = 2 * _a_contact / _v_interstitial
-                        _sls = 1.0 - 0.4 * (1.0 - math.exp(-_t_contact / 0.3))
-                        fatigue = stress * _sls * _t_contact
-                        thresh = FATIGUE_THRESH_CANCER if ct == 'cancer' else FATIGUE_THRESH_HEALTHY
-                        if fatigue > thresh:
-                            if ct == 'cancer': c_kills[i] += 1
-                            elif ct == 'healthy': h_kills[i] += 1
-            
             if cap_prog[i] > 2e-3:
+                # Task 1: Direct simulate_interstitial call at cap exit
+                # Remove 1D approximation, use true 3D physics per bot
                 in_cap[i] = False
                 cap_prog[i] = 0
                 cap_contacts[i] = 0
                 traffic.exit_capillary(i)
+                
+                from interstitial import InterstitialSpace, simulate_interstitial
+                import random
+                py_rng = random.Random(int(i * 1000 + step))
+                
+                # Create true 3D space
+                space = InterstitialSpace(is_tumor=is_tumor_branch)
+                space.populate(py_rng, n_cells=120)
+                
+                # Simulate 3D interstitial navigation (25s dwell)
+                ir = simulate_interstitial(
+                    space, py_rng, dwell_time=25.0, guidance='evidence',
+                    bot_speed_um_s=0.2117, sigma_rupture_cancer=1.5, sigma_rupture_healthy=3.83
+                )
+                
+                ck_this = ir.get("cancer_kills", 0)
+                hk_this = ir.get("healthy_kills", 0)
+                c_kills[i] += ck_this
+                h_kills[i] += hk_this
+                if ck_this > 0 or hk_this > 0:
+                    for _ in range(ck_this + hk_this):
+                        kill_s.append(s[i])
     
     ck = int(c_kills.sum()); hk = int(h_kills.sum())
     ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
     ne = int((~active & ~immune_caught).sum()) - ic
     stats = traffic.stats()
+    
+    if traj_f:
+        traj_f.close()
     
     print(f"  === SWARM RESULTS ===")
     print(f"  {ck} cancer, {hk} healthy kills")
