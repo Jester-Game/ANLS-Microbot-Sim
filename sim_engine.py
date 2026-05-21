@@ -221,7 +221,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
     """
     if dijkstra_3d is None: dijkstra_3d = {}
     if cap_branch_ids is None: cap_branch_ids = []
-    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_cap_positions = {0.04784, 0.05097, 0.05308, 0.05369, 0.06607, 0.06963, 0.07252, 0.07683}
     tumor_branch_ids = {'32', '31', '35', '17', '36'}
     rng = random.Random(seed)
     
@@ -713,10 +713,10 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     # Confirmed tumor-feeding mouths are identified from the vessel tree, not the
     # 1D is_in_tumor(s) shortcut: 47.0, 51.7, 55.7, 66.1, 79.7 mm.
     PARENT_R = 1.25e-3
-    cap_positions = [0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192]
-    cap_radii = [0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3]
+    cap_positions = [0.04784, 0.05097, 0.05308, 0.05369, 0.06607, 0.06963, 0.07252, 0.07683, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192]
+    cap_radii = [0.39e-3, 0.44e-3, 0.49e-3, 0.49e-3, 0.58e-3, 0.58e-3, 0.58e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3]
     print(f"  Branches: {len(cap_positions)} arterioles, 5 tumor-feeding")
-    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_cap_positions = {0.04784, 0.05097, 0.05308, 0.05369, 0.06607, 0.06963, 0.07252, 0.07683}
     tumor_branch_ids = {'32', '31', '35', '17', '36'}
     cap_is_tumor = [round(cp, 4) in tumor_cap_positions for cp in cap_positions]
     print(f"  Capillaries: {len(cap_positions)} real arteriole mouths at tumor cluster")
@@ -796,7 +796,7 @@ def run_swarm(config: SimConfig):
     # 44 branches from mesh, 3 are tumor
     # 33 arterioles only (trunk >1mm filtered)
     cap_positions = np.array([0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192])
-    tumor_cap_positions = {0.047, 0.0517, 0.0557, 0.0661, 0.0797}
+    tumor_cap_positions = {0.04784, 0.05097, 0.05308, 0.05369, 0.06607, 0.06963, 0.07252, 0.07683}
     tumor_branch_ids = {'32', '31', '35', '17', '36'}
     cap_is_tumor = np.array([round(float(cp), 4) in tumor_cap_positions for cp in cap_positions])
     
