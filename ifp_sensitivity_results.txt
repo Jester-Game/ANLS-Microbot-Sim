@@ -1,0 +1,19 @@
+ANLS IFP Sensitivity Sweep — 2026-05-30
+Darcy flow model: dwell_time = min(delta^2 * mu_ecm / (kappa * IFP_Pa), 60s)
+Parameters: kappa=1e-14 m^2, mu_ecm=0.63 Pa.s, delta=20um, v_bot=0.2117um/s
+Seeds: 20 per IFP value. simulate_interstitial: n_cells=120, guidance='evidence'
+
+IFP(mmHg) | dwell(s) | ck_mean | hk_mean |  sel%  | contacts
+-----------+---------+---------+---------+--------+---------
+      2.0  |  60.00  |    8.55 |   0.000 | 100.0% |    62.4
+      5.0  |  37.80  |    5.80 |   0.000 | 100.0% |    45.1
+      7.6* |  25.00  |    4.10 |   0.000 | 100.0% |    31.4  <- code baseline
+     10.0  |  18.90  |    3.10 |   0.000 | 100.0% |    24.8
+     15.0  |  12.60  |    1.95 |   0.000 |  99.9% |    15.8
+     20.0  |   9.45  |    1.65 |   0.000 |  99.9% |    13.4
+
+KEY FINDINGS:
+- Selectivity ≥99.9% at ALL IFP values (2-20 mmHg) — physics robust to IFP
+- Kills/visit: 1.65 (worst, IFP=20) to 8.55 (best, IFP=2)
+- Healthy kills ≈ 0 at all IFP values (7 contacts needed, rarely accumulated in <60s)
+- Code 25s (IFP=7.56mmHg) is CONSERVATIVE — real low-IFP periphery gives 5.8-8.5 kills/visit
