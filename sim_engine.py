@@ -774,7 +774,13 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
 
 
 def run_swarm(config: SimConfig):
-    """20K bot swarm with traffic manager, queuing, and real capillary geometry."""
+    """DEPRECATED — broken kill model (fatigue 184 Pa·s never reaches 4725 Pa·s threshold).
+    Use run_swarm_fast() for all simulation work.
+    """
+    raise NotImplementedError(
+        "run_swarm() is deprecated and has a broken kill model. "
+        "Use run_swarm_fast() instead."
+    )
     import numpy as np
     import random
     import math
@@ -1025,7 +1031,17 @@ def run_swarm_fast(config):
     stiff_table[mask] = tumor.stiffness_healthy + (1.0 / (1.0 + np.exp(x[mask] * 5))) * (tumor.stiffness_core - tumor.stiffness_healthy)
     
     # Cap data (Branch-aware selectivity)
-    cap_tumor = np.array([False,True,True,False,False,False,True,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False,False])
+    # Derived from 8 Blender mesh tumor arteriole gates (CLAUDE.md + Brain.md):
+    # 47.84, 50.97, 53.08, 53.69, 66.07, 69.63, 72.52, 76.83 mm
+    # cap_s uses rounded positions; 8mm tolerance covers rounding error.
+    # Nearest non-tumor cap (96.8mm) is 20mm from the last gate — well outside tolerance.
+    _TUMOR_GATES_M = np.array([0.04784, 0.05097, 0.05308, 0.05369,
+                                0.06607, 0.06963, 0.07252, 0.07683])
+    _TUMOR_TOL = 0.008  # 8mm tolerance
+    cap_tumor = np.array([
+        any(abs(cs - gate) <= _TUMOR_TOL for gate in _TUMOR_GATES_M)
+        for cs in cap_s
+    ])
     
     # Derive capacities for the 44 capillaries in cap_s from cap_radii_33
     a_bot = np.pi * (1.5e-6)**2
@@ -1165,7 +1181,7 @@ def run_swarm_fast(config):
             # Standard MAP ~90mmHg (12000 Pa). Tourniquet ~120mmHg (16000 Pa).
             # Net DeltaP for 'Surgical Seepage' flow (~2mm/s)
             delta_p_occluded = 13.33  # 0.1 mmHg residual gradient for slow drift
-            v_avg = (delta_p_occluded * R_ART**2) / (8 * 0.0035 * ARTERY_LENGTH) # ~2.5 mm/s
+            v_avg = (delta_p_occluded * R_ART**2) / (8 * 0.0035 * ARTERY_LENGTH) # ~3.07 mm/s (Wolfram H-P verified)
             
             # 2. Pulsatile Womersley/Casson Flow Profile (Force 8)
             pulsatility = 1.0 + 0.3 * math.cos(2 * math.pi * 1.2 * t)

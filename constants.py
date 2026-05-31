@@ -164,7 +164,9 @@ HEALTHY_STIFFNESS = 5000  # Discher 2005, forearm muscle ECM     # 500 Pa
 # LIMITATION: No published sarcoma-specific stiffness measurement.
 # Healthy 500 Pa = loose interstitial ECM (NOT muscle/connective tissue).
 # Sensitivity analysis at E_healthy = {500, 2000, 5000} Pa is required.
-ECM_RATIO = TUMOR_STIFFNESS / HEALTHY_STIFFNESS  # ~24× stiffness ratio
+ECM_RATIO = TUMOR_STIFFNESS / HEALTHY_STIFFNESS  # 2.4× stiffness ratio (12000/5000)
+# NOTE: 24× ratio applies when comparing to LOOSE interstitial ECM (500 Pa, Paszek 2005).
+# This simulation uses HEALTHY_STIFFNESS=5000 Pa (Discher 2005, forearm muscle ECM) → 2.4×.
 
 # ════════════════════════════════════════════
 # LYSIS THRESHOLDS
@@ -278,10 +280,13 @@ PI = math.pi
 # ════════════════════════════════════════════
 # BACK-EMF SWARM SENSING
 # ════════════════════════════════════════════
-SINGLE_BOT_EMF_T = 5e-12    # ~5 pT per bot at 15mm depth
+SINGLE_BOT_EMF_T = 0.724e-12  # 0.724 pT per bot at 15mm depth
+# Derived from magnetic dipole formula: B = (mu0/4pi) * 2m / d^3
+# m = MAG_MOM = 1.221e-11 A.m^2, d = 15mm -> B = 0.724 pT (Wolfram verified 2026-05-30)
+# Previous value 5e-12 was 6.9x overestimated.
 SWARM_COUNT = 20000
-AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~100 nT — DETECTABLE
-# Commercial fluxgate magnetometers resolve ~1 nT
+AGGREGATE_EMF_T = SINGLE_BOT_EMF_T * SWARM_COUNT  # ~14.5 nT — DETECTABLE
+# Commercial fluxgate magnetometers resolve ~1 nT → 14.5x SNR margin
 # Coherent signal at drive frequency (25 Hz) enables lock-in detection
 # Phase lag encodes tissue stiffness (stiffer → more drag → larger lag)
 # Spatial resolution limited by field-of-view averaging over swarm
