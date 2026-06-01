@@ -1008,40 +1008,77 @@ def run_swarm_fast(config):
     from traffic import SwarmTrafficManager
     
     centerline = load_centerline_from_csv(config.centerline_csv)
-    tumor = TumorConfig(center_s=config.tumor_s_absolute)
-    # Create 3D VoxelTumorGrid (120³, ~2.2B cells, ~48MB)
-    # Tumor center in 3D: offset from artery at tumor arc-length position
-    # Convert cap arc-lengths to 3D for angiotropism
+    # === 3D TUMOR GEOMETRY (replaces wrong 1D arc-length model) ===
+    # Tumor center in world space from Blender mesh (TumorCell_0000 object)
+    tumor_3d_center = [0.007982, -0.059003, 0.009018]
+    _tc = np.array(tumor_3d_center)
+
+    # Derive tumor arc-length by projecting 3D center onto centerline.
+    # The artery centerline never enters the tumor (min distance ~10mm).
+    # The closest centerline point gives the arc-length at which bots are
+    # nearest to the tumor — used to centre the stiffness accumulation model.
+    _cl_3d = np.array([[p.x, p.y, p.z] for p in centerline])
+    _cl_s  = np.array([p.s for p in centerline])
+    _tumor_s_3d = float(_cl_s[np.argmin(np.linalg.norm(_cl_3d - _tc, axis=1))])
+    # _tumor_s_3d ≈ 53.7mm. config.tumor_s_absolute=50mm was the wrong value.
+    tumor = TumorConfig(center_s=_tumor_s_3d)
+
     cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
     cap_positions_3d = [to_3d(cs, 1.5e-3, 0.0, centerline) for cs in cap_s]
-    
-    tumor_3d_center = [0.007982, -0.059003, 0.009018]
-    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006, 
+
+    voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006,
                                capillary_positions=cap_positions_3d, seed=config.seed)
     n = config.n_swarm
     dt = config.dt
     artery_len = centerline[-1].s
-    
-    # Precompute stiffness lookup (Vectorized Sigmoid)
+
+    # Stiffness lookup — arc-length sigmoid centred on 3D-projected tumor position.
+    # Physical basis: the artery wall near tumor-feeding arterioles (47–56mm) is
+    # stiffened by peri-tumoral ECM fibrosis (Paszek 2005). The centerline itself
+    # is ~10mm from the tumor (too far for direct 3D contact), so the signal is
+    # from perivascular ECM, not lumenal contact — arc-length is the right axis.
     s_table = np.linspace(0, artery_len, 10000)
     dists = np.abs(s_table - tumor.center_s)
     stiff_table = np.full(10000, tumor.stiffness_healthy)
     x = (dists - tumor.radius) / 0.001
     mask = dists <= tumor.radius * 1.5
     stiff_table[mask] = tumor.stiffness_healthy + (1.0 / (1.0 + np.exp(x[mask] * 5))) * (tumor.stiffness_core - tumor.stiffness_healthy)
-    
-    # Cap data (Branch-aware selectivity)
-    # Derived from 8 Blender mesh tumor arteriole gates (CLAUDE.md + Brain.md):
-    # 47.84, 50.97, 53.08, 53.69, 66.07, 69.63, 72.52, 76.83 mm
-    # cap_s uses rounded positions; 8mm tolerance covers rounding error.
-    # Nearest non-tumor cap (96.8mm) is 20mm from the last gate — well outside tolerance.
-    _TUMOR_GATES_M = np.array([0.04784, 0.05097, 0.05308, 0.05369,
-                                0.06607, 0.06963, 0.07252, 0.07683])
-    _TUMOR_TOL = 0.008  # 8mm tolerance
-    cap_tumor = np.array([
-        any(abs(cs - gate) <= _TUMOR_TOL for gate in _TUMOR_GATES_M)
-        for cs in cap_s
-    ])
+
+    # === 3D cap_tumor derivation from arteriole_mouths_blender.csv ===
+    # For each cap_s position, find the nearest arteriole mouth by arc-length,
+    # then check its 3D distance to the tumor center.
+    # Buffer = 12mm = tumor radius (6mm) + 6mm peri-tumoral angiogenic zone (Jain 1994).
+    # Validated result:
+    #   47.0mm  → Branch32  (d=11.7mm) → TUMOR
+    #   51.7mm  → Branch17  (d= 8.8mm) → TUMOR
+    #   55.7mm  → Branch29  (d= 9.1mm) → TUMOR
+    #   66.1mm  → Branch9   (d=16.2mm) → HEALTHY (outside buffer)
+    #   79.7mm  → Branch20  (d=27.6mm) → HEALTHY (outside buffer)
+    import csv as _csv_mod, os as _os_mod
+    _TUMOR_BUFFER = 0.012  # 12mm in metres
+    _mouths_csv = _os_mod.path.join(_os_mod.path.dirname(_os_mod.path.abspath(__file__)),
+                                    'arteriole_mouths_blender.csv')
+    _mouth_s_to_d = {}  # {arc-length on centerline: 3D distance to tumor center}
+    if _os_mod.path.exists(_mouths_csv):
+        with open(_mouths_csv) as _mf:
+            for _row in _csv_mod.DictReader(_mf):
+                _mpos = np.array([float(_row['mouth_x']),
+                                   float(_row['mouth_y']),
+                                   float(_row['mouth_z'])])
+                _s_m = float(_cl_s[np.argmin(np.linalg.norm(_cl_3d - _mpos, axis=1))])
+                _d_m = float(np.linalg.norm(_mpos - _tc))
+                # Keep the closest-to-tumor mouth if multiple map to same arc-length
+                if _s_m not in _mouth_s_to_d or _d_m < _mouth_s_to_d[_s_m]:
+                    _mouth_s_to_d[_s_m] = _d_m
+
+    def _is_tumor_cap_3d(cs):
+        if not _mouth_s_to_d:
+            return False
+        nearest_s = min(_mouth_s_to_d, key=lambda s: abs(s - cs))
+        return _mouth_s_to_d[nearest_s] <= _TUMOR_BUFFER
+
+    cap_tumor = np.array([_is_tumor_cap_3d(cs) for cs in cap_s])
+    print(f"  cap_tumor (3D validated): {int(cap_tumor.sum())}/44 caps tumor-feeding")
     
     # Derive capacities for the 44 capillaries in cap_s from cap_radii_33
     a_bot = np.pi * (1.5e-6)**2
@@ -1338,7 +1375,9 @@ def run_swarm_fast(config):
         for i in cap_bots:
             ci = traffic.bot_cap_id[i]
             is_tumor_branch = cap_tumor[ci]
-            in_tumor = is_in_tumor(s[i], tumor) and is_tumor_branch
+            # 3D-validated: cap_tumor derived from arteriole_mouths_blender.csv distances.
+            # is_tumor_branch is authoritative — no redundant 1D arc-length re-check needed.
+            in_tumor = is_tumor_branch
             spd = 45.4e-6 if in_tumor else 58.3e-6  # force-balanced
             cap_prog[i] += spd * dt
             

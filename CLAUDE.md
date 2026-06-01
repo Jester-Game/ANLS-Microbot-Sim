@@ -34,10 +34,12 @@ print('STATUS: OK' if sel > 90 else 'STATUS: BROKEN - DO NOT PROCEED')
 - Every constant needs: Wolfram output + physical reasoning + citation
 
 ## Locked Benchmark (never accept regression)
-# Updated 2026-05-30: cap_tumor fixed (3/44→16/44 gates). All seeds improved.
-seed=42:  8448c/140h  sel=98.4%  entries=2569
-seed=100: 7876c/121h  sel=98.5%  entries=2387
-seed=200: 7454c/132h  sel=98.3%  entries=2256
+# Updated 2026-06-01: 3D tumor geometry. tumor_s 50mm→53.7mm (3D projection).
+# cap_tumor from arteriole_mouths_blender.csv 3D distances (12mm buffer): 8/44 caps.
+# 66.1mm (d=16.2mm) and 79.7mm (d=27.6mm) confirmed HEALTHY and excluded.
+seed=42:  7780c/136h  sel=98.3%  entries=2822
+seed=100: 7132c/129h  sel=98.2%  entries=2619
+seed=200: 6861c/119h  sel=98.3%  entries=2469
 
 ## After Any sim_engine.py Change (MANDATORY)
 Run 3-seed benchmark. If selectivity < 95% on any seed: revert immediately.
