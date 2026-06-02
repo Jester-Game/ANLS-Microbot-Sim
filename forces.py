@@ -35,18 +35,18 @@ def magnetic_torque(mag_moment, B_field, angle=math.pi/4):
 # ═══════════════════════════════════════════════════
 def helical_propulsion_velocity(pitch, frequency, slip=0.09):
     """
-    Velocity of a rotating helix at low Reynolds number.
+    DEPRECATED — DO NOT USE. Returns wrong answer by ~8.5×.
 
-    v = pitch × frequency × slip_coefficient
+    This uses the simple slip model: v = pitch × freq × slip = 11.25 μm/s.
+    The correct value from Resistive Force Theory (Rodenborn 2013) is 95.4 μm/s.
+    Use V_PROP_WALL_FULL from constants.py instead.
 
-    Ref: Purcell 1977, Am. J. Phys. 45:3-11
-         Zhang et al. 2009, APL 94:064107
-    - pitch: helix pitch (m), typical 5e-6
-    - frequency: rotation frequency (Hz), typical 25
-    - slip: slip coefficient (dimensionless), ~0.09 for wall-proximal
-    Returns: propulsion velocity (m/s)
+    Kept for backward compatibility with test scripts only.
     """
-    return pitch * frequency * slip
+    raise NotImplementedError(
+        "helical_propulsion_velocity() is deprecated and WRONG (gives 11.25 um/s, "
+        "correct is 95.4 um/s from RFT). Use V_PROP_WALL_FULL from constants.py."
+    )
 
 
 # ═══════════════════════════════════════════════════

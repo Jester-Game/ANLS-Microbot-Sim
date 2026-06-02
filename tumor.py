@@ -39,14 +39,16 @@ class TumorConfig:
     center_theta: float = 0.0  # angular position of tumor center
     radius: float = TUMOR_RADIUS
     stiffness_core: float = TUMOR_STIFFNESS   # 12 kPa
-    stiffness_healthy: float = HEALTHY_STIFFNESS  # 500 Pa
+    stiffness_healthy: float = HEALTHY_STIFFNESS  # 5000 Pa (Discher 2005, forearm muscle ECM)
     n_cancer_cells: int = 80000
     n_healthy_cells: int = 30000
-    # Cell properties
-    cancer_cell_radius: float = 7.5e-6    # ~15μm diameter
-    healthy_cell_radius: float = 5.0e-6   # ~10μm diameter
-    cancer_cell_stiffness: float = 5000.0  # Pa (E_CANCER from monolith)
-    healthy_cell_stiffness: float = 2000.0  # Pa (E_HEALTHY from monolith)
+    # Cell properties — NOTE: these fields are NOT used in the production kill path.
+    # interstitial.py hardcodes the correct values directly (1500 Pa cancer, 8000 Pa healthy).
+    # These exist for reference only. Do not read these fields for physics calculations.
+    cancer_cell_radius: float = 7.5e-6      # ~15μm diameter
+    healthy_cell_radius: float = 5.0e-6     # ~10μm diameter
+    cancer_cell_stiffness: float = 1500.0   # Pa — Cross 2007 Nat Nanotech (AFM, cancer softer)
+    healthy_cell_stiffness: float = 8000.0  # Pa — Discher 2005 Science (healthy stiffer)
 
 
 def tissue_stiffness(s: float, tumor: TumorConfig, r: float = None, theta: float = None) -> float:

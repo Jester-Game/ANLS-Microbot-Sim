@@ -99,8 +99,8 @@ V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibrati
 # ECM upper/lower bounds for interstitial traversal:
 # Use helical rotational drag, not the translational propulsion-coupling term.
 # For a helix in RFT: C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
-# with eta_eff = G''/(2*pi*f) in ECM. This gives step-out f_step ≈ 308 Hz, so the
-# bot at 25 Hz is operating at ~8.1% of step-out and is nowhere near stall.
+# with eta_eff = G''/(2*pi*f) in ECM. This gives step-out f_step ≈ 124.8 Hz, so the
+# bot at 25 Hz is operating at ~20% of step-out (25/124.8) and is nowhere near stall.
 ECM_STEPOUT_FREQ_HZ = 124.8  # Derived from Brinkman effective viscosity
 ECM_BOT_SPEED_MS_SYNC_UPPER = 95.4e-6
 ECM_BOT_SPEED_MS = 2.117e-07  # 0.211 um/s derived Brinkman-Ogston interstitial mobility
@@ -156,7 +156,7 @@ V_CENTER = 250e-3           # 25 cm/s mean centerline velocity
 # ════════════════════════════════════════════
 TUMOR_RADIUS = 6e-3         # 6 mm (1.2 cm diameter sarcoma)
 TUMOR_STIFFNESS = 12000     # 12 kPa (Pa)
-HEALTHY_STIFFNESS = 5000  # Discher 2005, forearm muscle ECM     # 500 Pa
+HEALTHY_STIFFNESS = 5000  # Discher 2005, forearm muscle ECM (Pa)
 # Stiffness range for solid tumors: 4-20 kPa (breast 4kPa Paszek 2005,
 # liver 12kPa, colon 5-68kPa). 12 kPa is mid-range for sarcoma.
 # Paszek et al. 2005 (Cancer Cell 8:241) measured 4 kPa for breast in mice;
@@ -307,8 +307,7 @@ CAP_BOT_SPEED_TUMOR = 3e-6     # m/s, bot speed in tumor interstitium
 TISSUE_RELAX_TAU = 0.3    # seconds (monolith value)
 TISSUE_RELAX_BETA = 0.4   # fractional relaxation (60% retained)
 # Temperature gradient (Stefanadis 2001, J Clin Oncol)
-T_BODY = 310.15            # 37°C baseline
-T_TUMOR_EXCESS = 2.0       # tumor is 1-2°C warmer
+T_TUMOR_EXCESS = 2.0       # tumor is 1-2°C warmer (T_BODY already defined above)
 # Capillary confinement
 CAP_SQUEEZE_FORCE = 2e-9   # N, from monolith L263
 CAP_STALL_TIME = 120.0     # max seconds in capillary

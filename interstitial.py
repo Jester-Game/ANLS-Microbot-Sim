@@ -161,7 +161,9 @@ class InterstitialSpace:
         nav.stiffness = stiffness
         nav.time = 0.0
         nav.max_time = kwargs.get('max_time', 25.0)
-        nav.bot_speed = 1.5  # μm/s in ECM (accounts for collagen between cells)  # μm/s in ECM
+        # NOTE: nav.bot_speed is NOT read by simulate_interstitial().
+        # The simulation uses its own bot_speed_um_s parameter (default 0.2117 μm/s).
+        # This attribute is kept for informational purposes only.
         
         if voxel_grid is not None:
             activated = voxel_grid.activate_cells(bot_pos_3d, n_max=400)

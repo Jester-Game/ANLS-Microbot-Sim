@@ -177,21 +177,16 @@ def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
     Falls back to generating a simple straight centerline for testing.
     """
     if config.centerline_csv:
-        try:
-            return load_centerline_from_csv(config.centerline_csv)
-        except Exception as e:
-            print(f"⚠️  Failed to load centerline CSV: {e}")
-    
-    # Try default location
+        # Primary path: load real Blender mesh centerline. Hard fail — no silent fallback.
+        return load_centerline_from_csv(config.centerline_csv)
+
+    # Try default location if no CSV specified
     default_csv = Path(config.project_dir) / "chrono_20k_v36" / "centerline.csv"
     if default_csv.exists():
-        try:
-            return load_centerline_from_csv(str(default_csv))
-        except Exception as e:
-            print(f"⚠️  Failed to load default centerline: {e}")
-    
-    # Fallback: generate synthetic straight centerline
-    print("⚠️  Using synthetic straight centerline (no mesh data)")
+        return load_centerline_from_csv(str(default_csv))
+
+    # Only reach here in unit tests with no CSV. Warn loudly.
+    print("⚠️  WARNING: Using synthetic straight centerline — results are NOT valid for research")
     cl = []
     n_points = 200
     length = 0.242  # 242mm
@@ -788,7 +783,6 @@ def run_swarm(config: SimConfig):
     from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position, VoxelTumorGrid
     from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0
     from forces import hertzian_contact_stress, dlc_amplified_stress
-    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
     from traffic import SwarmTrafficManager
     
     centerline = load_centerline_from_csv(config.centerline_csv)
@@ -1004,9 +998,8 @@ def run_swarm_fast(config):
     from tumor import TumorConfig, is_in_tumor, cell_at_position
     from constants import EVIDENCE_THRESHOLD, BOT_R, E_DLC, F_GRAD_0, ZWITTER_EVASION
     from forces import hertzian_contact_stress, dlc_amplified_stress
-    from lysis import FATIGUE_THRESH_CANCER, FATIGUE_THRESH_HEALTHY
     from traffic import SwarmTrafficManager
-    
+
     centerline = load_centerline_from_csv(config.centerline_csv)
     # === 3D TUMOR GEOMETRY (replaces wrong 1D arc-length model) ===
     # Tumor center in world space from Blender mesh (TumorCell_0000 object)
