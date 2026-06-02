@@ -103,8 +103,13 @@ def tissue_stiffness(s: float, tumor: TumorConfig, r: float = None, theta: float
 
 
 def is_in_tumor(s: float, tumor: TumorConfig) -> bool:
-    """Check if position s is within tumor boundary."""
-    return abs(s - tumor.center_s) < tumor.radius
+    """
+    Check if arc-length position s is within the tumor stiffness zone.
+    Uses the tumor.center_s which should be the 3D-projected arc-length
+    (53.7mm from Blender mesh), NOT the legacy 50mm config value.
+    The stiffness zone extends ±radius×1.5 from center_s along the artery.
+    """
+    return abs(s - tumor.center_s) < tumor.radius * 1.5
 
 
 def cell_at_position(s: float, tumor: TumorConfig, rng, force_healthy: bool = False) -> Tuple[str, float, float]:

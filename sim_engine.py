@@ -661,12 +661,14 @@ def run_trial(config: SimConfig) -> List[TrialResult]:
     Returns: list of TrialResult, one per hero bot
     """
     centerline = build_centerline(config)
-    
-    # Setup tumor
+
+    # Setup tumor — derive arc-length from 3D center (same method as run_swarm_fast)
     artery_length = centerline[-1].s
-    tumor = TumorConfig(
-        center_s=config.tumor_s_absolute  # absolute arc-length position from mesh_caps.json
-    )
+    _cl_3d = np.array([[p.x, p.y, p.z] for p in centerline])
+    _cl_s  = np.array([p.s for p in centerline])
+    _tc    = np.array([0.007982, -0.059003, 0.009018])  # Blender mesh TumorCell_0000
+    _tumor_s_3d = float(_cl_s[np.argmin(np.linalg.norm(_cl_3d - _tc, axis=1))])
+    tumor = TumorConfig(center_s=_tumor_s_3d)  # 53.7mm, NOT config.tumor_s_absolute=50mm
     
     # Real arteriole mouth positions from mesh extraction
     # Branches 31, 35, 29 at tumor cluster (Y=-62 to -55mm)
