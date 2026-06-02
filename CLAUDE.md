@@ -37,9 +37,10 @@ print('STATUS: OK' if sel > 90 else 'STATUS: BROKEN - DO NOT PROCEED')
 # Updated 2026-06-01: 3D tumor geometry. tumor_s 50mm→53.7mm (3D projection).
 # cap_tumor from arteriole_mouths_blender.csv 3D distances (12mm buffer): 8/44 caps.
 # 66.1mm (d=16.2mm) and 79.7mm (d=27.6mm) confirmed HEALTHY and excluded.
-seed=42:  7780c/136h  sel=98.3%  entries=2822
-seed=100: 7132c/129h  sel=98.2%  entries=2619
-seed=200: 6861c/119h  sel=98.3%  entries=2469
+# Final audit: vortex dup fixed, zone fracs fixed, all documentation corrected.
+seed=42:  7782c/145h  sel=98.2%  entries=2822
+seed=100: 7184c/119h  sel=98.4%  entries=2619
+seed=200: 6761c/108h  sel=98.4%  entries=2469
 
 ## After Any sim_engine.py Change (MANDATORY)
 Run 3-seed benchmark. If selectivity < 95% on any seed: revert immediately.
