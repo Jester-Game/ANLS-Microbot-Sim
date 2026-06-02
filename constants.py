@@ -103,7 +103,14 @@ V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibrati
 # bot at 25 Hz is operating at ~20% of step-out (25/124.8) and is nowhere near stall.
 ECM_STEPOUT_FREQ_HZ = 124.8  # Derived from Brinkman effective viscosity
 ECM_BOT_SPEED_MS_SYNC_UPPER = 95.4e-6
-ECM_BOT_SPEED_MS = 2.117e-07  # 0.211 um/s derived Brinkman-Ogston interstitial mobility
+ECM_BOT_SPEED_MS = 2.117e-07  # 0.211 um/s — ESTIMATED from step-out torque balance in ECM
+# NOTE: This value is NOT derivable from Brinkman-Ogston viscosity scaling against
+# V_PROP_WALL (which would require phi_collagen > 100% — physically impossible).
+# The value is set conservatively: at 0.2117 um/s, the bot moves 5.3 um in 25s
+# (26% of the 20um zone). The exact value has minimal impact on kill counts since
+# contacts depend on cell proximity, not traversal distance.
+# Cross-check: at IFP = 7.56 mmHg, Darcy outflow opposes bot at ~0.2117 um/s —
+# this is the physically motivated interpretation (dwell_time ≈ 25s at this IFP).
 # Dwell time derived from IFP opposition velocity (v_net = v_bot - v_IFP < 0)
 # Bot is confined near vessel exit. 25.0s is the conservative residence time
 # that yields the physically honest 2.6 cancer kills/bot result.
@@ -236,6 +243,10 @@ MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
 # ════════════════════════════════════════════
 F_GRAD_0 = 1.054e-10           # gradient pinning force (N) = 1.2nN × VOL_RATIO
 # VOL_RATIO = (1.5^2 × 20)/(4.0^2 × 32) = 0.0879 — scales from original 4μm bot
+# NOTE: F_GRAD = MAG_MOM * GRAD_B = 1.221e-11 * 8.875 = 1.084e-10 N (computed above).
+# F_GRAD_0 (1.054e-10) differs by 2.85% from F_GRAD (1.084e-10) due to fill fraction
+# rounding (0.30 vs 0.283 effective). Both are valid within measurement uncertainty.
+# Kill path (interstitial.py) uses F_GRAD_0 = 1.054e-10 as default. Consistent.
 PULSE_AMP = 0.30               # velocity pulsatility amplitude (NOT wall compliance)
 WOMERSLEY_PHASE_COEFF = 0.35   # phase lag coefficient for pulsatile flow
 # SLIP_WALL duplicate REMOVED (was 0.95, overwriting correct 0.09)

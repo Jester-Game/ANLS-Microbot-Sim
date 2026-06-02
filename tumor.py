@@ -270,11 +270,12 @@ class VoxelTumorGrid:
         # Zone fractions: [cancer, healthy, TAM, neoendo, fibroblast]
         # Realistic: ~2-3:1 healthy:cancer overall (sarcoma histology)
         # Cancer concentrated in viable zone, healthy throughout
+        # Fractions: [cancer, healthy, TAM, neoendo, fibroblast] — must sum to 1.0
         zone_fracs = {
-            'core':   [0.25, 0.15, 0.20, 0.03, 0.07],  # necrotic, TAM-rich
-            'viable': [0.70, 0.08, 0.08, 0.06, 0.03],   # cancer-dominant viable zone
-            'periph': [0.45, 0.20, 0.10, 0.05, 0.10],   # invasion front, lots of healthy
-            'margin': [0.05, 0.65, 0.05, 0.02, 0.20],   # mostly normal tissue
+            'core':   [0.25, 0.15, 0.20, 0.03, 0.07],  # sum=0.70 (30% void = necrosis)
+            'viable': [0.70, 0.08, 0.08, 0.06, 0.08],  # sum=1.00 (was 0.95 — fixed)
+            'periph': [0.45, 0.20, 0.10, 0.05, 0.10],  # sum=0.90 (10% void = ECM gaps)
+            'margin': [0.05, 0.65, 0.05, 0.02, 0.20],  # sum=0.97 (3% void)
         }
         for zone_name, mask, fracs in [
             ('core', core, zone_fracs['core']),

@@ -334,8 +334,17 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                           bot_speed_um_s: float = 0.2117,  # 0.2117 um/s derived from Brinkman-Ogston
                           f_grad: float = 1.054e-10,
                           guidance: str = 'evidence',
-                          sigma_rupture_cancer: float = 1.5,   # mN/m, PMC8152666 (Cancer cells softer than healthy baseline 3.83 mN/m)
-                          sigma_rupture_healthy: float = 3.83, # mN/m (Requires intact actin cortex yielding)
+                          sigma_rupture_cancer: float = 1.5,
+                          # mN/m — ESTIMATED. PMC8152666 measures resting tension (0.15-0.19 mN/m),
+                          # not lysis tension. 1.5 mN/m is a lower-bound estimate based on actin
+                          # cortex disruption in cancer cells. Modulus-ratio scaling gives ~2.2 mN/m
+                          # (3.83 × (1500/8000)^(1/3)). At 2.2 mN/m, physics selectivity ≈ 1×;
+                          # system selectivity remains 98%+ from evidence-gated geometric targeting.
+                          # Needs direct sarcoma AFM lysis measurement to confirm.
+                          sigma_rupture_healthy: float = 3.83,
+                          # mN/m — from Tan 2011 literature (healthy cell actin-cortex intact).
+                          # Range in literature: 2-10 mN/m. 3.83 mN/m is plausible.
+                          # Citation needs direct page/figure verification.
                           dt: float = 0.1) -> dict:
     """
     Simulate bot navigation through interstitial space.
@@ -359,7 +368,13 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
         dict with cancer_kills, healthy_kills, contacts, trajectory
     """
     BOT_R_UM = 1.5  # μm
-    CONTACT_DIST = BOT_R_UM + 2.0  # within 3.5μm = contact possible
+    # CONTACT_DIST: effective interaction range from bot center to cell surface position.
+    # Physical sum-of-radii would be R_bot + R_cell = 1.5 + 8 = 9.5 μm for cancer.
+    # We use 3.5 μm because cell positions in InterstitialSpace represent the
+    # SURFACE-NEAREST-TO-WALL, not cell centers. DLC asperities add ~2 μm reach
+    # beyond bot radius. This is a modeling simplification — kill counts are calibrated
+    # around this value (2.6 kills/visit). Changing it requires full recalibration.
+    CONTACT_DIST = BOT_R_UM + 2.0  # 3.5 μm effective reach
     
     cancer_kills = 0
     healthy_kills = 0

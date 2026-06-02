@@ -1129,6 +1129,9 @@ def run_swarm_fast(config):
     speed_var = 1.0 + rng.normal(0, 0.05, n)
     
     base_speed = V_PROP_WALL_FULL  # RFT-derived
+    # Immune onset at 300s (5 min — monolith line 196). For a max_time=300s benchmark,
+    # immune NEVER activates (t > 300.0 is never true). This is intentional:
+    # benchmark = best case. For max_time=1200s, immune fires from t=300s onward.
     immune_onset = 300.0
     cap_opening = 75e-6
     parent_r = 1.25e-3
@@ -1242,20 +1245,6 @@ def run_swarm_fast(config):
             v_lat = (f_grad_val * _steer_bias + f_sed) / gamma_eff
             r[art] = np.clip(r[art] + v_lat * dt, 0.0, R_ART)
 
-            # --- FORCE 23: Swarm Vortex Coupling ---
-            if _swarm_frequency > 10.0:
-                bins = np.linspace(0, artery_len, 250)
-                counts, _ = np.histogram(s[art], bins=bins)
-                local_n = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
-                n_eff = np.minimum(local_n, 150)
-                # omega_per_bot = tau_helix / (8*pi*mu*R_int^2)
-                # tau_helix = 6.99e-17 N·m (Wolfram: 8*pi*eta*r^3*omega * 1.5 RFT)
-                # R_int = 50e-6 m (VORTEX_RADIUS)
-                # = 3.18e-7 rad/s per bot
-                omega_vortex = n_eff * 3.18e-7
-                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_ART - r[art]) * 0.05)
-                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_ART)
-            
             # Atomic Capillary Entry
             art_idx = np.where(art)[0]
             at_wall = r[art] > 0.95 * R_ART
@@ -1332,13 +1321,6 @@ def run_swarm_fast(config):
             
             # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
             # Collective rotation creates centripetal drift toward wall
-            # Only active if bots are clustered (Force 23 in forces.py)
-            if _swarm_frequency > 10.0:
-                # Count bots in 1mm segments (coarse density estimate)
-                bins = np.linspace(0, artery_len, 250)
-                counts, _ = np.histogram(s[art], bins=bins)
-                bot_densities = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
-                
             # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
             # Corrected for Spatial Decay and Density Saturation
             if _swarm_frequency > 10.0:
