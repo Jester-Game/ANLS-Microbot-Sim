@@ -317,12 +317,14 @@ def train():
         elapsed = (time.time() - t0) / 3600
 
         if ep % 25 == 0 or avg_ck > best_ck:
-            print(f"{ep:>5} {avg_ck:>7.2f} {avg_hk:>7.3f} {sel:>6.1f} {lr:>8.1e} {elapsed:>5.2f}h")
+            print(f"{ep:>5} {avg_ck:>7.2f} {avg_hk:>7.3f} {sel:>6.1f} {lr:>8.1e} {elapsed:>5.2f}h",
+                  flush=True)
 
-        # Save best by selectivity (must also have kills > 0)
-        if sel > best_sel and avg_ck > 0.5:
-            best_sel = sel
+        # Save best by cancer kills (selectivity already ~100% from evidence gating)
+        # Goal: maximize kills, selectivity is handled by the environment design
+        if avg_ck > best_ck and (avg_hk == 0 or sel >= 95.0):
             best_ck  = avg_ck
+            best_sel = sel
             torch.save(model.state_dict(), "ppo_v2_best.pth")
 
         if ep % 100 == 0 and ep > 0:
