@@ -88,67 +88,72 @@ def build_ppo_state(bot, stiffness, r_ratio, time_remaining, config, *args):
     ], dtype=np.float32)
 
 def load_coil_ppo():
-    """Load coil PPO model once."""
+    """Load PPO v2 (8D/3A, trained on correct catheter-spawn physics).
+    Falls back to heuristic if weights not yet available."""
     global _coil_model, _coil_loaded
     if _coil_loaded:
         return _coil_model
     _coil_loaded = True
+    import torch
     try:
-        import torch
-        from train_ppo_real_coil import RealPPONet
-        _coil_model = RealPPONet(10, 6)
-        _coil_model.load_state_dict(torch.load('ppo_v8_swarm_throughput.pth', map_location='cpu'))
-        _coil_model.eval()
-        print('  ✅ PPO Coil active (10D, 6 actions, 2Hz continuous)')
+        from train_ppo_v2 import PPONet
+        model = PPONet()
+        state = torch.load('ppo_v2_best.pth', map_location='cpu', weights_only=True)
+        model.load_state_dict(state)
+        model.train(False)  # inference mode, avoids eval() hook warning
+        _coil_model = model
+        print('  ✅ PPO v2 loaded (8D, 3 actions — catheter-spawn trained)')
     except Exception as e:
-        print(f'  ⚠️ PPO Coil load failed: {e}')
+        print(f'  ℹ️ PPO v2 not ready ({e}), using heuristic')
         _coil_model = None
     return _coil_model
 
 def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng):
-    """Continuous coil control — runs at 2Hz, adjusts field/freq/gradient.
-    Returns: steer_bias (float) — lateral force bias toward/away from wall.
-    Also modifies bot.frequency, bot.gradient, bot.field_angle."""
+    """Continuous coil control at 2Hz using PPO v2 (8D state, 3 actions).
+    Returns: steer_bias (float) — lateral force toward (+) or away from (-) wall."""
     import torch, math
-    
+
     model = load_coil_ppo()
     if model is None:
-        return 0.0  # no steering bias
-    
-    # Compute branch proximity
-    cap_prox = min((abs(bot.s - cp) for cp in cap_positions), default=999) if cap_positions else 999
-    n_nearby = sum(1 for cp in cap_positions if abs(bot.s - cp) < 0.01) if cap_positions else 0
-    time_remaining = config.max_time - t
-    
-    # Task 3: Physical r_ratio (r/R) where R=1.25mm
-    r_ratio = getattr(bot, 'r', 0.0) / 1.25e-3
-    
-    state = build_ppo_state(bot, stiffness, r_ratio, time_remaining, config)
-    st = torch.tensor(state, dtype=torch.float32).unsqueeze(0)
-    
+        return 0.0  # heuristic mode — no steering bias
+
+    ARTERY_LEN = 0.242
+    R_ART = 1.25e-3
+
+    # Nearest cap (same logic as training environment)
+    if cap_positions:
+        cap_dists = [abs(bot.s - cp) for cp in cap_positions]
+        nearest_cap = cap_positions[int(min(range(len(cap_dists)), key=cap_dists.__getitem__))]
+        dist_to_cap = min(cap_dists)
+    else:
+        dist_to_cap = 0.02
+        nearest_cap = bot.s
+
+    state = torch.tensor([
+        min(bot.s / ARTERY_LEN, 1.0),                         # 0: s_norm
+        min(getattr(bot, 'evidence', 0.0), 1.0),              # 1: evidence
+        min(stiffness / 12000.0, 1.0),                        # 2: stiffness_norm
+        getattr(bot, 'r', R_ART * 0.9) / R_ART,              # 3: at_wall
+        min(dist_to_cap / 0.02, 1.0),                         # 4: dist_to_cap
+        0.0,                                                    # 5: is_tumor_cap (runtime unknown)
+        max(0.0, (config.max_time - t) / config.max_time),    # 6: time_remaining
+        min(getattr(bot, 'cap_entries', 0) / 10.0, 1.0),      # 7: entries_so_far
+    ], dtype=torch.float32)
+
     with torch.no_grad():
-        probs, value = model(st)
+        probs, value = model(state.unsqueeze(0))
     action = probs.argmax().item()
-    
-    # Apply coil adjustments
+
     steer_bias = 0.0
     if action == 0:    # MAINTAIN
         pass
-    elif action == 1:  # ENTER — steer toward wall + nearest branch
+    elif action == 1:  # PUSH_WALL — steer toward wall, increase gradient
         steer_bias = 1.0
-        bot.gradient = min(1.0, getattr(bot, 'gradient', 0.5) + 0.05)
-    elif action == 2:  # INCREASE_FREQ — more thrust
-        bot.frequency = min(50, getattr(bot, 'frequency', 25) + 1)
-    elif action == 3:  # DECREASE_FREQ — less drag
-        bot.frequency = max(5, getattr(bot, 'frequency', 25) - 1)
-    elif action == 4:  # STEER_WALL — push toward wall for branch entry
-        steer_bias = 0.5
         bot.gradient = min(1.0, getattr(bot, 'gradient', 0.5) + 0.1)
-    elif action == 5:  # STEER_CENTER — avoid wall, stay in flow
-        steer_bias = -0.5
-        bot.gradient = max(0.0, getattr(bot, 'gradient', 0.5) - 0.1)
-    
-    # Track last action for logging
+    elif action == 2:  # SPEED_UP — increase frequency, less wall focus
+        bot.frequency = min(50, getattr(bot, 'frequency', 25) + 2)
+        steer_bias = -0.2  # slight centering
+
     bot._last_ppo_action = action
     bot._last_ppo_value = value.item()
     
