@@ -1238,7 +1238,11 @@ def run_swarm_fast(config):
             gamma_eff = 6 * math.pi * eta_local * 1.8e-6 * k_lub # 1.8um R_eff
             
             # 5. Force-Balance Axial Movement
-            v_prop = 125e-6 * (0.0035 / eta_local) * 0.09 # slip-adjusted RFT
+            # v_prop uses base_speed (V_PROP_WALL_FULL, RFT-derived 95.4um/s, Wolfram-verified)
+            # scaled by PPO frequency adjustment and local viscosity ratio.
+            # Wall plasma (1.2 mPa.s) gives faster propulsion than blood center (3.5 mPa.s).
+            # V_PROP_WALL_FULL was derived at eta=3.5 mPa.s; scale to local viscosity.
+            v_prop = base_speed * (0.0035 / eta_local)
             s[art] += (v_fluid + v_prop) * dt
             
             # 6. Force-Balance Lateral Movement

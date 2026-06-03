@@ -34,13 +34,12 @@ print('STATUS: OK' if sel > 90 else 'STATUS: BROKEN - DO NOT PROCEED')
 - Every constant needs: Wolfram output + physical reasoning + citation
 
 ## Locked Benchmark (never accept regression)
-# Updated 2026-06-02: PPO v2 active (use_ai=True). Catheter spawn at s=5mm.
-# PPO v2: 8D state, 3 actions, trained 1500 epochs on real Hertz+DLC physics.
-# Beats heuristic by +29% cancer kills at same selectivity range.
-# HEURISTIC baseline (use_ai=False): 1705/1717/1541c, 98.7/98.5/98.8%
-seed=42:  1708c/22h   sel=98.7%  entries=733   [use_ai=True]
-seed=100: 2047c/36h   sel=98.3%  entries=955   [use_ai=True]
-seed=200: 2643c/59h   sel=97.8%  entries=995   [use_ai=True]
+# Updated 2026-06-02: v_prop fix (was slip formula 11.25um/s, now RFT base_speed 95.4um/s).
+# Wall plasma (1.2mPa.s) gives 278um/s prop → bots reach tumor zone in 29s vs 60s.
+# PPO v2 active (use_ai=True), catheter spawn at s=5mm.
+seed=42:  7486c/130h  sel=98.3%  entries=2625  [use_ai=True, v_prop_fixed]
+seed=100: 8115c/152h  sel=98.2%  entries=3039  [use_ai=True, v_prop_fixed]
+seed=200: 8332c/146h  sel=98.3%  entries=2951  [use_ai=True, v_prop_fixed]
 
 ## After Any sim_engine.py Change (MANDATORY)
 Run 3-seed benchmark. If selectivity < 95% on any seed: revert immediately.
