@@ -145,14 +145,14 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     action = probs.argmax().item()
 
     steer_bias = 0.0
-    if action == 0:    # MAINTAIN
+    if action == 0:    # MAINTAIN — neutral, gradient force keeps bots at wall naturally
         pass
-    elif action == 1:  # PUSH_WALL — steer toward wall, increase gradient
+    elif action == 1:  # PUSH_WALL — stronger wall adherence near tumor caps
         steer_bias = 1.0
         bot.gradient = min(1.0, getattr(bot, 'gradient', 0.5) + 0.1)
-    elif action == 2:  # SPEED_UP — increase frequency, less wall focus
+    elif action == 2:  # SPEED_UP — faster transit through healthy tissue
         bot.frequency = min(50, getattr(bot, 'frequency', 25) + 2)
-        steer_bias = -0.2  # slight centering
+        # steer_bias stays 0 — bots stay at wall, just move faster axially
 
     bot._last_ppo_action = action
     bot._last_ppo_value = value.item()

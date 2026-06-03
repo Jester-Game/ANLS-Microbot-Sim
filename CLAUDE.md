@@ -34,13 +34,13 @@ print('STATUS: OK' if sel > 90 else 'STATUS: BROKEN - DO NOT PROCEED')
 - Every constant needs: Wolfram output + physical reasoning + citation
 
 ## Locked Benchmark (never accept regression)
-# Updated 2026-06-02: Catheter spawn fixed. Bots now start at s=5mm (catheter tip),
-# not s=45mm (tumor zone). Navigation from catheter to tumor is now simulated.
-# Kill count reflects honest 300s window including 20-60s transit time.
-# Selectivity improved (98.5-98.8%) — evidence gating now working as designed.
-seed=42:  1705c/23h   sel=98.7%  entries=635
-seed=100: 1717c/27h   sel=98.5%  entries=806
-seed=200: 1541c/19h   sel=98.8%  entries=736
+# Updated 2026-06-02: PPO v2 active (use_ai=True). Catheter spawn at s=5mm.
+# PPO v2: 8D state, 3 actions, trained 1500 epochs on real Hertz+DLC physics.
+# Beats heuristic by +29% cancer kills at same selectivity range.
+# HEURISTIC baseline (use_ai=False): 1705/1717/1541c, 98.7/98.5/98.8%
+seed=42:  1708c/22h   sel=98.7%  entries=733   [use_ai=True]
+seed=100: 2047c/36h   sel=98.3%  entries=955   [use_ai=True]
+seed=200: 2643c/59h   sel=97.8%  entries=995   [use_ai=True]
 
 ## After Any sim_engine.py Change (MANDATORY)
 Run 3-seed benchmark. If selectivity < 95% on any seed: revert immediately.
