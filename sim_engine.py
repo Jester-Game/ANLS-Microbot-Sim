@@ -1101,7 +1101,10 @@ def run_swarm_fast(config):
     
     # State arrays (ALL numpy)
     rng_init = np.random.default_rng(config.seed)
-    s = rng_init.uniform(0.045, 0.049, n)  # Surgical catheter (upstream of tumor)
+    # Bots injected at microcatheter tip (CATHETER_TIP_S=5mm from artery entrance).
+    # Must travel ~42mm to reach tumor zone (47-56mm) — this is now properly simulated.
+    # At occluded flow near wall, transit takes ~20-60s (well within 300s window).
+    s = rng_init.uniform(0.003, 0.007, n)  # Catheter tip at s≈5mm
     active = np.ones(n, dtype=bool)
     in_cap = np.zeros(n, dtype=bool)
     cap_prog = np.zeros(n)

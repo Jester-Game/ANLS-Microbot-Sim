@@ -34,13 +34,13 @@ print('STATUS: OK' if sel > 90 else 'STATUS: BROKEN - DO NOT PROCEED')
 - Every constant needs: Wolfram output + physical reasoning + citation
 
 ## Locked Benchmark (never accept regression)
-# Updated 2026-06-01: 3D tumor geometry. tumor_s 50mm→53.7mm (3D projection).
-# cap_tumor from arteriole_mouths_blender.csv 3D distances (12mm buffer): 8/44 caps.
-# 66.1mm (d=16.2mm) and 79.7mm (d=27.6mm) confirmed HEALTHY and excluded.
-# Final audit: vortex dup fixed, zone fracs fixed, all documentation corrected.
-seed=42:  7782c/145h  sel=98.2%  entries=2822
-seed=100: 7184c/119h  sel=98.4%  entries=2619
-seed=200: 6761c/108h  sel=98.4%  entries=2469
+# Updated 2026-06-02: Catheter spawn fixed. Bots now start at s=5mm (catheter tip),
+# not s=45mm (tumor zone). Navigation from catheter to tumor is now simulated.
+# Kill count reflects honest 300s window including 20-60s transit time.
+# Selectivity improved (98.5-98.8%) — evidence gating now working as designed.
+seed=42:  1705c/23h   sel=98.7%  entries=635
+seed=100: 1717c/27h   sel=98.5%  entries=806
+seed=200: 1541c/19h   sel=98.8%  entries=736
 
 ## After Any sim_engine.py Change (MANDATORY)
 Run 3-seed benchmark. If selectivity < 95% on any seed: revert immediately.
