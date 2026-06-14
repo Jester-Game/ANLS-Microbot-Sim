@@ -87,15 +87,62 @@ def build_ppo_state(bot, stiffness, r_ratio, time_remaining, config, *args):
         max(0.0, time_remaining / 1200.0)          # 10. Time remaining
     ], dtype=np.float32)
 
+# Deployment PPO version: 'v2' (8D, default) or 'v3' (9D EMF-sensing).
+# Set ANLS_PPO=v3 to A/B test the EMF model without changing the default.
+import os as _os_mod
+PPO_VERSION = _os_mod.environ.get('ANLS_PPO', 'v2')
+
+# EMF phase-lag normalization range (healthy -> tumor), for the v3 state.
+_EMF_PHASE_MIN = None
+_EMF_PHASE_MAX = None
+def _emf_phase_norm(stiffness):
+    """Back-EMF phase lag normalized to [0,1] over healthy->tumor range."""
+    global _EMF_PHASE_MIN, _EMF_PHASE_MAX
+    from emf_environment import EMFSensor
+    if _EMF_PHASE_MIN is None:
+        s = EMFSensor()
+        _EMF_PHASE_MIN = s.phase_lag(2000 + 0.5 * max(5000 - 500, 0))
+        _EMF_PHASE_MAX = s.phase_lag(2000 + 0.5 * max(12000 - 500, 0))
+    E_wall = 2000.0 + 0.5 * max(stiffness - 500.0, 0.0)
+    phase = EMFSensor().phase_lag(E_wall)
+    norm = (phase - _EMF_PHASE_MIN) / max(_EMF_PHASE_MAX - _EMF_PHASE_MIN, 1e-9)
+    return float(min(max(norm, 0.0), 1.0)), phase
+
+
 def load_coil_ppo():
-    """Load PPO v2 (8D/3A, trained on correct catheter-spawn physics).
-    Falls back to heuristic if weights not yet available."""
+    """Load the deployment PPO (v2 8D default, or v3 9D if ANLS_PPO=v3).
+    Falls back to heuristic if weights are unavailable."""
     global _coil_model, _coil_loaded
     if _coil_loaded:
         return _coil_model
     _coil_loaded = True
     import torch
     import torch.nn as nn
+
+    if PPO_VERSION == 'v3':
+        # 9D EMF-sensing network — defined here so deployment is self-contained.
+        class PPONetV3(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.shared = nn.Sequential(
+                    nn.Linear(9, 128), nn.Tanh(),
+                    nn.Linear(128, 64), nn.Tanh())
+                self.actor  = nn.Linear(64, 3)
+                self.critic = nn.Linear(64, 1)
+            def forward(self, x):
+                h = self.shared(x)
+                return torch.softmax(self.actor(h), dim=-1), self.critic(h)
+        try:
+            model = PPONetV3()
+            model.load_state_dict(torch.load('ppo_v3_best.pth',
+                                             map_location='cpu', weights_only=True))
+            model.train(False)
+            _coil_model = model
+            print('  ✅ PPO v3 loaded (9D EMF-sensing, 3 actions)')
+        except Exception as e:
+            print(f'  ℹ️ PPO v3 not ready ({e}), using heuristic')
+            _coil_model = None
+        return _coil_model
 
     # Inference network (8D state, 3 actions) — defined here so deployment
     # does not depend on the training scripts. Matches train_ppo_v2.PPONet.
@@ -144,16 +191,35 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
         dist_to_cap = 0.02
         nearest_cap = bot.s
 
-    state = torch.tensor([
-        min(bot.s / ARTERY_LEN, 1.0),                         # 0: s_norm
-        min(getattr(bot, 'evidence', 0.0), 1.0),              # 1: evidence
-        min(stiffness / 12000.0, 1.0),                        # 2: stiffness_norm
-        getattr(bot, 'r', R_ART * 0.9) / R_ART,              # 3: at_wall
-        min(dist_to_cap / 0.02, 1.0),                         # 4: dist_to_cap
-        0.0,                                                    # 5: is_tumor_cap (runtime unknown)
-        max(0.0, (config.max_time - t) / config.max_time),    # 6: time_remaining
-        min(getattr(bot, 'cap_entries', 0) / 10.0, 1.0),      # 7: entries_so_far
-    ], dtype=torch.float32)
+    if PPO_VERSION == 'v3':
+        # 9D EMF-sensing state — bot infers tumor proximity from back-EMF phase lag
+        phase_norm, phase = _emf_phase_norm(stiffness)
+        prev = getattr(bot, '_prev_emf_phase', phase)
+        emf_deriv = float(min(max((phase - prev) / 0.5 / 0.5, -1.0), 1.0))
+        bot._prev_emf_phase = phase
+        v_norm = min(getattr(bot, 'velocity', getattr(bot, 'v', 95e-6)) / 5e-3, 1.0)
+        state = torch.tensor([
+            min(bot.s / ARTERY_LEN, 1.0),                         # 0: s_norm
+            phase_norm,                                            # 1: emf_phase
+            min(max(emf_deriv + 0.5, 0.0), 1.0),                   # 2: emf_deriv
+            min(getattr(bot, 'evidence', 0.0), 1.0),              # 3: evidence
+            getattr(bot, 'r', R_ART * 0.9) / R_ART,              # 4: at_wall
+            min(dist_to_cap / 0.02, 1.0),                         # 5: dist_to_cap
+            v_norm,                                                # 6: v_norm
+            max(0.0, (config.max_time - t) / config.max_time),    # 7: time_remaining
+            min(getattr(bot, 'cap_entries', 0) / 10.0, 1.0),      # 8: entries_so_far
+        ], dtype=torch.float32)
+    else:
+        state = torch.tensor([
+            min(bot.s / ARTERY_LEN, 1.0),                         # 0: s_norm
+            min(getattr(bot, 'evidence', 0.0), 1.0),              # 1: evidence
+            min(stiffness / 12000.0, 1.0),                        # 2: stiffness_norm
+            getattr(bot, 'r', R_ART * 0.9) / R_ART,              # 3: at_wall
+            min(dist_to_cap / 0.02, 1.0),                         # 4: dist_to_cap
+            0.0,                                                    # 5: is_tumor_cap (runtime unknown)
+            max(0.0, (config.max_time - t) / config.max_time),    # 6: time_remaining
+            min(getattr(bot, 'cap_entries', 0) / 10.0, 1.0),      # 7: entries_so_far
+        ], dtype=torch.float32)
 
     with torch.no_grad():
         probs, value = model(state.unsqueeze(0))
