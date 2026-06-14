@@ -87,10 +87,11 @@ def build_ppo_state(bot, stiffness, r_ratio, time_remaining, config, *args):
         max(0.0, time_remaining / 1200.0)          # 10. Time remaining
     ], dtype=np.float32)
 
-# Deployment PPO version: 'v2' (8D, default) or 'v3' (9D EMF-sensing).
-# Set ANLS_PPO=v3 to A/B test the EMF model without changing the default.
+# Deployment PPO version: 'v3' (9D EMF-sensing, default) or 'v2' (8D, legacy).
+# v3 is the physically-realistic model — navigates by back-EMF phase lag only.
+# Set ANLS_PPO=v2 to fall back to the legacy direct-stiffness model.
 import os as _os_mod
-PPO_VERSION = _os_mod.environ.get('ANLS_PPO', 'v2')
+PPO_VERSION = _os_mod.environ.get('ANLS_PPO', 'v3')
 
 # EMF phase-lag normalization range (healthy -> tumor), for the v3 state.
 _EMF_PHASE_MIN = None

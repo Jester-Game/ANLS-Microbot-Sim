@@ -22,15 +22,22 @@ The selectivity comes from **evidence-gated geometric targeting** (only tumor-fe
 
 ## Key Results
 
-Locked benchmark — 1,000 bots, 300 s, PPO v2 active, three seeds:
+Locked benchmark — 1,000 bots, 300 s, three seeds. The deployed controller is
+**PPO v3**, which navigates using only the back-EMF phase lag a real Helmholtz-coil
+sensor could measure (no idealized stiffness readout):
 
-| Seed | Cancer kills | Healthy kills | Selectivity | Cap entries |
-|------|-------------|---------------|-------------|-------------|
-| 42   | 7,486       | 130           | 98.3 %      | 2,625       |
-| 100  | 8,115       | 152           | 98.2 %      | 3,039       |
-| 200  | 8,332       | 146           | 98.3 %      | 2,951       |
+| Controller | Avg cancer kills | Selectivity | Sensing |
+|------------|------------------|-------------|---------|
+| Heuristic (evidence gate only) | 5,399 | 98.4 % | — |
+| **PPO v3 (deployed)** | **6,579** | **98.5 %** | back-EMF phase lag (realistic) |
+| PPO v2 (upper bound) | 7,978 | 98.3 % | direct wall stiffness (idealized) |
 
-Extrapolated full treatment (20,000 bots / 1,200 s): **~150,000 cancer cells per session at ≈98 % selectivity** — a conservative, single-pass figure (no recirculation modeled).
+PPO v3 improves on the heuristic by **+22 %** at the best selectivity, using only
+physically-measurable signals. PPO v2's higher count is reported as a perfect-information
+upper bound. Per-seed v3: 6,757 / 6,720 / 6,259 cancer kills.
+
+Extrapolated full treatment (20,000 bots / 1,200 s): **~130,000 cancer cells per session
+at ≈98.5 % selectivity** — a conservative, single-pass figure (no recirculation modeled).
 
 ---
 
@@ -91,7 +98,7 @@ Extrapolated full treatment (20,000 bots / 1,200 s): **~150,000 cancer cells per
 
 Requires the `chrono_env` conda environment (Python 3, NumPy, PyTorch).
 
-**Sanity benchmark** (≈30 s, expect ~1,800 cancer kills at >97 % selectivity):
+**Sanity benchmark** (≈30 s, expect ~1,600 cancer kills at >98 % selectivity, PPO v3):
 
 ```bash
 env -u PYTHONPATH python -c "
@@ -119,7 +126,8 @@ blender --background --python blender_anls_visualization.py
 - **Single-artery model.** Real sarcomas have 3–5 feeders; only the ulnar artery is simulated.
 - **Single-pass.** No venous recirculation; bots exit and are not re-modeled.
 - **Immune response** is disabled in the 300 s benchmark (onset = 300 s); relevant only for full-length runs.
-- **EMF sensing** is approximated by a stiffness lookup rather than the full back-EMF → CNN chain.
+- **EMF sensing** models the phase-lag transduction (stiffness → back-EMF phase) but
+  not yet the full back-EMF → CNN tissue-classifier chain.
 - No experimental / in-vivo validation.
 
 ---
@@ -127,10 +135,9 @@ blender --background --python blender_anls_visualization.py
 ## Roadmap to Live Demo
 
 1. Full Blender mesh + Dijkstra 3D capillary navigation (523 real vessel paths).
-2. Wire the real back-EMF → CNN tissue-classifier → evidence chain.
+2. Wire the full back-EMF → CNN tissue-classifier → evidence chain.
 3. Bot recirculation and a faster intelligent macrophage model.
-4. Deploy PPO v3 (EMF-sensing) and re-benchmark.
-5. Real-time playback for the live demonstration.
+4. Real-time playback for the live demonstration.
 
 ---
 
