@@ -10,7 +10,6 @@ __pycache__/
 colored_components/
 mesh_components.json
 Ulnar_Artery_current.glb
-exported_models/*.obj
 
 # Path CSVs — bundled in data/paths.zip, kept loose locally for code use
 dijkstra_*.csv
@@ -25,8 +24,9 @@ wall_path_*.csv
 *.pth
 
 # Regenerable trajectories and logs
+trajectory_*.csv
+hero_trajectory*.csv
 swarm_trajectory_final.csv
-hero_trajectory_seed42.csv
 sensitivity_results.csv
 *.log
 empirical_out.txt
