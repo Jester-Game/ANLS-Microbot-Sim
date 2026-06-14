@@ -95,8 +95,23 @@ def load_coil_ppo():
         return _coil_model
     _coil_loaded = True
     import torch
+    import torch.nn as nn
+
+    # Inference network (8D state, 3 actions) — defined here so deployment
+    # does not depend on the training scripts. Matches train_ppo_v2.PPONet.
+    class PPONet(nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.shared = nn.Sequential(
+                nn.Linear(8, 128), nn.Tanh(),
+                nn.Linear(128, 64), nn.Tanh())
+            self.actor  = nn.Linear(64, 3)
+            self.critic = nn.Linear(64, 1)
+        def forward(self, x):
+            h = self.shared(x)
+            return torch.softmax(self.actor(h), dim=-1), self.critic(h)
+
     try:
-        from train_ppo_v2 import PPONet
         model = PPONet()
         state = torch.load('ppo_v2_best.pth', map_location='cpu', weights_only=True)
         model.load_state_dict(state)

@@ -1,5 +1,7 @@
 import torch, os
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from ai_models import PPOAgent
 from sim_engine import SimConfig, run_trial
 

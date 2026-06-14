@@ -46,3 +46,23 @@ archive/
 
 # OS
 .DS_Store
+
+# Superseded centerline variants (only centerline_blender_FULL.csv is used)
+centerline_1_9M.csv
+centerline_artery_clean.csv
+centerline_blender.csv
+centerline_blender_CLEAN.csv
+centerline_blender_SMOOTH.csv
+centerline_blender_v2.csv
+centerline_blender_v3.csv
+centerline_blender_v3_fixed.csv
+
+# Diagnostic / log text dumps (regenerable)
+*_log.txt
+diag_fast.txt
+diagnostic_output.txt
+emf_full_traversal.txt
+raw_vectors.txt
+trace_output.txt
+AUDIT_ALL_CODE.txt
+emf_raw_sample.npy

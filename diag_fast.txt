@@ -1,6 +1,0 @@
-Traceback (most recent call last):
-  File "<string>", line 13, in <module>
-  File "<string>", line 507
-    try:
-    ^
-IndentationError: expected an indented block

@@ -32,6 +32,9 @@ import numpy as np, random, math, time, os, csv as _csv
 
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
+import sys as _sys, os as _os
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)
 from artery import load_centerline_from_csv
 from tumor import TumorConfig, tissue_stiffness
 from interstitial import InterstitialSpace, simulate_interstitial
@@ -71,7 +74,7 @@ def get_emf_state(stiff):
 
 # ── Geometry (loaded once) ─────────────────────────────────────────────
 print("Loading geometry...")
-_cl  = load_centerline_from_csv("centerline_blender_FULL.csv")
+_cl  = load_centerline_from_csv(_os.path.join(_ROOT, "centerline_blender_FULL.csv"))
 _cl3 = np.array([[p.x, p.y, p.z] for p in _cl])
 _cls = np.array([p.s for p in _cl])
 _tc  = np.array([0.007982, -0.059003, 0.009018])
@@ -81,8 +84,7 @@ _tumor   = TumorConfig(center_s=_tumor_s)
 # Cap positions from arteriole mesh (pre-operative map — known before procedure)
 _TUMOR_BUFFER = 0.012
 _mouth_s_to_d = {}
-_mouths_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "arteriole_mouths_blender.csv")
+_mouths_csv = _os.path.join(_ROOT, "arteriole_mouths_blender.csv")
 if os.path.exists(_mouths_csv):
     with open(_mouths_csv) as f:
         for row in _csv.DictReader(f):

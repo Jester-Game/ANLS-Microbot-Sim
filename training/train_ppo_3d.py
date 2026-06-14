@@ -5,6 +5,8 @@ import numpy as np
 import csv, os, random
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from ai_models import PPOAgent
 from tumor import TumorConfig, tissue_stiffness, is_in_tumor, cell_at_position
 

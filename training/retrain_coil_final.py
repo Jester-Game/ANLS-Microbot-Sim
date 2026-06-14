@@ -12,6 +12,8 @@ import torch.optim as optim
 import numpy as np
 import random, math, time
 
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from ppo_integration import build_ppo_state
 from train_ppo_real_coil import RealPPONet
 

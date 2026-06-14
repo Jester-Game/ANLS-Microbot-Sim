@@ -2,6 +2,8 @@
 import torch, torch.nn as nn, torch.optim as optim
 import os, random, math, time, numpy as np
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from tumor import TumorConfig, tissue_stiffness, VoxelTumorGrid
 from emf_environment import EMFSensor
 from constants import BOT_R, E_DLC, F_GRAD_0, DLC_AMPLIFICATION

@@ -20,6 +20,9 @@ import os
 
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
 
+import sys as _sys, os as _os
+_ROOT = _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__)))
+_sys.path.insert(0, _ROOT)
 from artery import load_centerline_from_csv, interpolate_centerline
 from tumor import TumorConfig, tissue_stiffness
 from interstitial import InterstitialSpace, simulate_interstitial
@@ -39,7 +42,7 @@ SIGMA_H      = 3.83        # mN/m healthy rupture
 
 # Load geometry once (shared across all episodes)
 print("Loading centerline and tumor geometry...")
-_centerline = load_centerline_from_csv("centerline_blender_FULL.csv")
+_centerline = load_centerline_from_csv(_os.path.join(_ROOT, "centerline_blender_FULL.csv"))
 _cl_3d  = np.array([[p.x, p.y, p.z] for p in _centerline])
 _cl_s   = np.array([p.s for p in _centerline])
 _tc     = np.array([0.007982, -0.059003, 0.009018])
@@ -49,8 +52,7 @@ _tumor  = TumorConfig(center_s=_tumor_s)
 # Load arteriole mouths for cap classification (same as run_swarm_fast)
 _TUMOR_BUFFER = 0.012
 _mouth_s_to_d = {}
-_mouths_csv = os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                            "arteriole_mouths_blender.csv")
+_mouths_csv = _os.path.join(_ROOT, "arteriole_mouths_blender.csv")
 if os.path.exists(_mouths_csv):
     with open(_mouths_csv) as _mf:
         for _row in _csv.DictReader(_mf):

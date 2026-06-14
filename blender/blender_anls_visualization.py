@@ -15,11 +15,13 @@ import bpy, csv, math, os, glob
 import numpy as np
 
 SCRIPT_DIR     = os.path.dirname(os.path.abspath(__file__))
-CENTERLINE_CSV = os.path.join(SCRIPT_DIR, "centerline_blender_FULL.csv")
-MOUTHS_CSV     = os.path.join(SCRIPT_DIR, "arteriole_mouths_blender.csv")
-TRAJ_CSV       = os.path.join(SCRIPT_DIR, "hero_trajectory_seed42.csv")
-COMP_DIR       = os.path.join(SCRIPT_DIR, "colored_components")
-FULL_MESH      = os.path.join(SCRIPT_DIR, "Ulnar_Artery_current.glb")
+# Data lives in the repo root (parent of blender/)
+DATA_DIR       = os.path.dirname(SCRIPT_DIR)
+CENTERLINE_CSV = os.path.join(DATA_DIR, "centerline_blender_FULL.csv")
+MOUTHS_CSV     = os.path.join(DATA_DIR, "arteriole_mouths_blender.csv")
+TRAJ_CSV       = os.path.join(DATA_DIR, "hero_trajectory_seed42.csv")
+COMP_DIR       = os.path.join(DATA_DIR, "colored_components")
+FULL_MESH      = os.path.join(DATA_DIR, "Ulnar_Artery_current.glb")
 
 # ── TOGGLE THESE based on RAM / detail needed ────────────────────────────
 IMPORT_FULL_MESH     = False   # 352MB — set True for full vessel mesh
@@ -145,7 +147,7 @@ def draw_dijkstra_arterioles(cl_pts):
     healthy_mat = make_mat('DijkHealthy', (0.3, 0.3, 0.3, 0.4))
     n_drawn = 0; n_skipped = 0
 
-    for csv_path in sorted(glob.glob(os.path.join(SCRIPT_DIR, "dijkstra_*.csv"))):
+    for csv_path in sorted(glob.glob(os.path.join(DATA_DIR, "dijkstra_*.csv"))):
         parts = os.path.basename(csv_path).replace('.csv','').split('_')
         vid = parts[1] if len(parts) > 1 else 'unknown'
         is_tumor = vid in TUMOR_VESSEL_IDS

@@ -1,4 +1,0 @@
-Transferred BC weights (12→19 dim, 4→5 actions)
-PPO v2 — EMF environment, 19-dim state, 5 actions
-Training: 500 epochs × 20 trials = 10,000 episodes
-==================================================
