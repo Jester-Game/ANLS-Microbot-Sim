@@ -1,20 +1,30 @@
+# Python
 __pycache__/
 *.pyc
 .pytest_cache/
+
+# Large meshes and Blender files (kept local, not in repo)
 *.blend
 *.blend1
+*.glb
 colored_components/
 mesh_components.json
 Ulnar_Artery_current.glb
+exported_models/*.obj
+
+# Path CSVs — bundled in data/paths.zip, kept loose locally for code use
 dijkstra_*.csv
+auto_cap_*.csv
+capillary_path*.csv
 gap_path_*.csv
 branch_path_*.csv
 cap_path_*.csv
-auto_cap_*.csv
 wall_path_*.csv
+
+# Trained model weights (kept local)
 *.pth
-__pycache__/
-*.pyc
+
+# Regenerable trajectories and logs
 swarm_trajectory_final.csv
 hero_trajectory_seed42.csv
 sensitivity_results.csv
@@ -23,4 +33,16 @@ empirical_out.txt
 empirical_results.txt
 sensitivity_out.txt
 swarm_final_log.txt
+
+# Agent instructions (local only, not for public repo)
+CLAUDE.md
+CODEX.md
+
+# Code-analysis tool output (regenerable)
+graphify-out/
+
+# Superseded scripts (kept local as backup)
+archive/
+
+# OS
 .DS_Store
