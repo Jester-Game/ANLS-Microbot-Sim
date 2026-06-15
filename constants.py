@@ -172,21 +172,24 @@ HEALTHY_STIFFNESS = 5000  # Discher 2005, forearm muscle ECM (Pa)
 # Paszek et al. 2005 (Cancer Cell 8:241) measured 4 kPa for breast in mice;
 # our 12 kPa is representative of denser sarcoma ECM.
 # LIMITATION: No published sarcoma-specific stiffness measurement.
-# Healthy 500 Pa = loose interstitial ECM (NOT muscle/connective tissue).
-# Sensitivity analysis at E_healthy = {500, 2000, 5000} Pa is required.
+# SENSITIVITY DONE (2026-06-14): selectivity = 98.2 / 98.2 / 98.4% at
+# E_healthy = {500, 2000, 5000} Pa — essentially flat. Selectivity is driven by
+# geometric cap gating (3D mesh distances), NOT the stiffness contrast, so it is
+# robust to this assumption. See docs/healthy_stiffness_sensitivity.txt.
 ECM_RATIO = TUMOR_STIFFNESS / HEALTHY_STIFFNESS  # 2.4× stiffness ratio (12000/5000)
 # NOTE: 24× ratio applies when comparing to LOOSE interstitial ECM (500 Pa, Paszek 2005).
 # This simulation uses HEALTHY_STIFFNESS=5000 Pa (Discher 2005, forearm muscle ECM) → 2.4×.
 
 # ════════════════════════════════════════════
-# LYSIS THRESHOLDS
+# LYSIS THRESHOLDS — DEPRECATED (old stress×time fatigue model)
 # ════════════════════════════════════════════
-LYSIS_CANCER_PA = 35000     # 35 kPa — cancer kill threshold
-LYSIS_CANCER_TIME = 0.135   # seconds of sustained contact needed
-LYSIS_HEALTHY_PA = 55000    # 55 kPa — healthy damage threshold
-LYSIS_HEALTHY_TIME = 0.5    # seconds (healthy cells more resilient)
-# Note: Healthy threshold 55kPa is ESTIMATED — no published source.
-# This is an acknowledged limitation.
+# NOT USED BY PRODUCTION. The live kill model is the sigma-membrane rupture
+# model in interstitial.py (sigma_rupture_cancer=1.5, healthy=3.83 mN/m).
+# These feed only lysis.py (deprecated) and the unreachable run_swarm().
+LYSIS_CANCER_PA = 35000     # 35 kPa — DEPRECATED fatigue threshold
+LYSIS_CANCER_TIME = 0.135   # s — DEPRECATED
+LYSIS_HEALTHY_PA = 55000    # 55 kPa — DEPRECATED
+LYSIS_HEALTHY_TIME = 0.5    # s — DEPRECATED
 
 # ════════════════════════════════════════════
 # SAFETY

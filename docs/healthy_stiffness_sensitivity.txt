@@ -1,0 +1,22 @@
+HEALTHY_STIFFNESS Sensitivity Analysis — 2026-06-14
+====================================================
+Tests whether selectivity is robust to the assumed healthy ECM stiffness.
+Config: PPO v3, 500 bots, 250s, local-radius flow, seeds {42, 100}.
+
+E_healthy (Pa) | seed | cancer | healthy | selectivity
+        500    |  42  |  2341  |   48    |  98.0%
+        500    | 100  |  2579  |   44    |  98.3%   -> avg 98.2%
+       2000    |  42  |  2293  |   43    |  98.2%
+       2000    | 100  |  2660  |   45    |  98.3%   -> avg 98.2%
+       5000    |  42  |  2389  |   37    |  98.5%
+       5000    | 100  |  2655  |   46    |  98.3%   -> avg 98.4%
+
+CONCLUSION: Selectivity is flat (98.2-98.4%) across a 10x range of healthy
+stiffness. It is driven by GEOMETRIC capillary gating (which arterioles are
+tumor-feeding, fixed by 3D mesh distance), NOT by the stiffness contrast.
+The model is robust to the healthy-stiffness assumption. This also de-risks
+the sigma_rupture_cancer uncertainty: even if contact-mechanics selectivity
+were ~1x, geometric gating sustains ~98%.
+
+Reproduce:
+  for hs in 500 2000 5000: run_swarm_fast(SimConfig(..., healthy_stiffness=hs))

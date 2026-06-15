@@ -106,6 +106,7 @@ class SimConfig:
     guidance: str = 'evidence'  # 'none' = Murray only, 'evidence' = wall sensing, 'ai' = CNN+PPO
     use_immune: bool = True    # enable immune interactions
     use_dean: bool = True      # enable Dean flow correction
+    healthy_stiffness: float = 5000.0  # healthy ECM stiffness (Pa) — for sensitivity sweep
 
 
 # ════════════════════════════════════════
@@ -1016,7 +1017,8 @@ def run_swarm_fast(config):
     _cl_s  = np.array([p.s for p in centerline])
     _tumor_s_3d = float(_cl_s[np.argmin(np.linalg.norm(_cl_3d - _tc, axis=1))])
     # _tumor_s_3d ≈ 53.7mm. config.tumor_s_absolute=50mm was the wrong value.
-    tumor = TumorConfig(center_s=_tumor_s_3d)
+    tumor = TumorConfig(center_s=_tumor_s_3d,
+                        stiffness_healthy=config.healthy_stiffness)
 
     cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
     cap_positions_3d = [to_3d(cs, 1.5e-3, 0.0, centerline) for cs in cap_s]

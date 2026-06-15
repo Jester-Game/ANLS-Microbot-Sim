@@ -27,7 +27,6 @@ import numpy as np
 
 from constants import (
     TUMOR_RADIUS, TUMOR_STIFFNESS, HEALTHY_STIFFNESS, ECM_RATIO,
-    LYSIS_CANCER_PA, LYSIS_HEALTHY_PA, K_PER_CELL,
 )
 
 
