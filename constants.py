@@ -149,14 +149,17 @@ CARDIAC_PHASE_DEFAULT = 0.0
 # ════════════════════════════════════════════
 # VESSEL GEOMETRY (ulnar artery)
 # ════════════════════════════════════════════
-ARTERY_RADIUS = 1.577e-3     # 1.577mm mean from mesh (min 1.08, max 2.00)
-ARTERY_LENGTH = 0.242       # 242 mm from mesh analysis
-V_CENTER = 250e-3           # 25 cm/s mean centerline velocity
-# Near peak systolic. Time-averaged may be ~15 cm/s (conservative: fewer kills).
-# Ref: Defined from typical Doppler ulnar artery measurements.
-# Mesh: 1,921,805 vertices (blender/exports/Ulnar_Artery.glb)
-# Legacy: 502,678 vertices (meshes_v2/Ulnar_Artery_v2.glb) — used for 172K result
-# Radius 1.577mm measured from 502K centerline — needs re-extraction from 1.9M
+ARTERY_RADIUS = 1.332e-3     # mean lumen radius, measured from centerline_blender_FULL.csv
+# Measured 2026-06-14 from the real mesh centerline (n=394): mean 1.332mm,
+# min 0.368mm (s=83mm), max 1.837mm (s=1mm). Replaces the stale 1.577mm value.
+# FLOW-EFFECTIVE radius (1/r^4 resistance-weighted) = 1.252mm — this is what
+# run_swarm_fast uses for the occluded volumetric flow Q. Local velocity then
+# varies by position: v(s) = Q/(pi r(s)^2) (continuity), wide tumor zone ~30% slower.
+ARTERY_RADIUS_EFF = 1.252e-3  # flow-effective radius for Hagen-Poiseuille resistance
+ARTERY_LENGTH = 0.242       # 242 mm arc-length along the curved centerline
+V_CENTER = 250e-3           # 25 cm/s mean centerline velocity (normal, non-occluded)
+# Near peak systolic. Used only for Dean secondary flow in the hero path.
+# Ref: typical Doppler ulnar artery measurements.
 
 # ════════════════════════════════════════════
 # TUMOR PROPERTIES

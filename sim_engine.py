@@ -1039,6 +1039,20 @@ def run_swarm_fast(config):
     mask = dists <= tumor.radius * 1.5
     stiff_table[mask] = tumor.stiffness_healthy + (1.0 / (1.0 + np.exp(x[mask] * 5))) * (tumor.stiffness_core - tumor.stiffness_healthy)
 
+    # Local artery radius r(s) from the real mesh centerline, plus the fixed
+    # occluded volumetric flow Q. The artery is NOT a uniform tube: r varies
+    # 1.5mm (tumor zone) to 0.37mm. By continuity Q is constant along the vessel,
+    # so local mean velocity v(s) = Q/(pi r(s)^2) — the wide tumor zone flows slower.
+    _cl_s = np.array([p.s for p in centerline])
+    _cl_r = np.array([p.r for p in centerline])
+    rad_table = np.interp(s_table, _cl_s, _cl_r)
+    # Flow-effective radius: R_eff^4 = L / integral(ds / r^4) (resistance ~ 1/r^4).
+    _ds = np.diff(_cl_s)
+    _rmid = 0.5 * (_cl_r[1:] + _cl_r[:-1])
+    _R_eff4 = float(np.sum(_ds) / np.sum(_ds / _rmid**4))   # m^4
+    # Q = dP * pi * R_eff^4 / (8 eta L)  (Hagen-Poiseuille, dP=13.33 Pa occluded)
+    Q_occ = 13.33 * math.pi * _R_eff4 / (8 * 0.0035 * artery_len)
+
     # === 3D cap_tumor derivation from arteriole_mouths_blender.csv ===
     # For each cap_s position, find the nearest arteriole mouth by arc-length,
     # then check its 3D distance to the tumor center.
@@ -1190,7 +1204,8 @@ def run_swarm_fast(config):
             # Stiffness and Evidence before AI loop
             s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
             stiffs = stiff_table[s_idx]
-            
+            R_local = rad_table[s_idx]   # local artery radius per bot
+
             rates = np.where(stiffs > 5000, 0.08, -0.05)
             noise_ev = rng.normal(0, 0.02, n_art)
             evidence[art] = np.clip(evidence[art] + (rates + noise_ev) * dt, 0.0, 1.0)
@@ -1215,20 +1230,19 @@ def run_swarm_fast(config):
                 # Link frequency to propulsion speed: v = pitch * f * slip
                 base_speed = V_PROP_WALL_FULL * (_swarm_frequency / 25.0)
 
-            # 1. Surgical Occlusion Physics (Force Balance: MAP vs Tourniquet)
-            # Standard MAP ~90mmHg (12000 Pa). Tourniquet ~120mmHg (16000 Pa).
-            # Net DeltaP for 'Surgical Seepage' flow (~2mm/s)
-            delta_p_occluded = 13.33  # 0.1 mmHg residual gradient for slow drift
-            v_avg = (delta_p_occluded * R_ART**2) / (8 * 0.0035 * ARTERY_LENGTH) # ~3.07 mm/s (Wolfram H-P verified)
-            
+            # 1. Surgical Occlusion Physics — local mean velocity by continuity.
+            # Q is fixed along the vessel; v_avg_local = Q/(pi r(s)^2). The wide
+            # tumor zone (r~1.5mm) flows ~30% slower than the 1.25mm-effective 3.07mm/s.
+            v_avg = Q_occ / (np.pi * R_local**2)  # per-bot local mean velocity (m/s)
+
             # 2. Pulsatile Womersley/Casson Flow Profile (Force 8)
             pulsatility = 1.0 + 0.3 * math.cos(2 * math.pi * 1.2 * t)
             v_max = 2.0 * v_avg # Parabolic peak for low-alpha flow
-            v_fluid = np.maximum(v_max * (1.0 - (r[art] / R_ART)**2), 0.0) * pulsatility
-            
+            v_fluid = np.maximum(v_max * (1.0 - (r[art] / R_local)**2), 0.0) * pulsatility
+
             # 3. Dynamic Local Viscosity (CFL Effect + Casson)
             # eta is eta_plasma (1.2mPa.s) near wall, eta_blood (3.5mPa.s) in center
-            dist_to_wall = R_ART - r[art]
+            dist_to_wall = R_local - r[art]
             eta_local = np.where(dist_to_wall < 5e-6, 0.0012, 0.0035)
             
             # 4. Lubrication Drag (Force 22)
@@ -1250,11 +1264,11 @@ def run_swarm_fast(config):
             f_grad_val = _swarm_gradient * (1.05e-10 / 8.875)
             f_sed = 5.6e-13 * np.cos(theta[art])
             v_lat = (f_grad_val * _steer_bias + f_sed) / gamma_eff
-            r[art] = np.clip(r[art] + v_lat * dt, 0.0, R_ART)
+            r[art] = np.clip(r[art] + v_lat * dt, 0.0, R_local)
 
             # Atomic Capillary Entry
             art_idx = np.where(art)[0]
-            at_wall = r[art] > 0.95 * R_ART
+            at_wall = r[art] > 0.95 * R_local
             ready_mask = (evidence[art] >= EVIDENCE_THRESHOLD) & at_wall
             if ready_mask.any():
                 ready_bots = art_idx[ready_mask]
@@ -1343,8 +1357,8 @@ def run_swarm_fast(config):
                 omega_vortex = n_eff * 3.18e-7
                 
                 # 3. Collective Velocity (negligible at correct torque)
-                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_ART - r[art]) * 0.05)
-                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_ART)
+                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_local - r[art]) * 0.05)
+                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_local)
                             
             # Coating decay (vectorized)
             coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # proper 96hr half-life
