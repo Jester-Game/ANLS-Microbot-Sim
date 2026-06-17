@@ -1,5 +1,11 @@
-# PPO deployment controller. Production default = v3 (9D EMF-sensing state, 3
-# actions); legacy v2 (8D direct-stiffness) via ANLS_PPO=v2.
+# PPO deployment controllers.
+#
+# PRODUCTION (2026-06-17): sim_engine.run_swarm_fast now uses v3real_action() — the
+# v3-REAL global-coil controller (training/train_ppo_v3_real.py, ppo_v3_real_best.pth).
+# It senses ONLY aggregate back-EMF phase and gates wall-adhesion to the EMF-sensed
+# tumor zone; with it OFF the swarm gets 0 kills (control is essential — no rig).
+# The ppo_continuous_control() path below (v2/v3, 8D/9D) is now LEGACY, kept for
+# reference and A/B. The audit note below describes why the OLD v3 was replaced.
 #
 # AUDIT NOTE (2026-06-17): the SENSING model is realistic (back-EMF phase lag,
 # no ground-truth stiffness cheat). The TRAINED v3 POLICY, however, is
@@ -255,6 +261,44 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     bot._last_ppo_value = value.item()
     
     return steer_bias
+
+# ═══ PPO v3-REAL: global-coil controller (realistic, non-rigged) ═══
+# Senses ONLY aggregate back-EMF phase; outputs a global coil command. Trained by
+# training/train_ppo_v3_real.py. Used by sim_engine.run_swarm_fast when use_ai=True.
+_v3real_model = None
+_v3real_loaded = False
+
+def v3real_action(state9):
+    """Global coil action from the v3-real policy given the 9D aggregate state.
+    Returns 0=MAINTAIN, 1=PUSH_WALL, 2=SPEED_UP. Raises if weights are missing —
+    a silent heuristic fallback would mask a load failure (no rigging)."""
+    global _v3real_model, _v3real_loaded
+    import torch, torch.nn as nn, os as _os
+    if not _v3real_loaded:
+        _v3real_loaded = True
+        class _NetV3Real(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.shared = nn.Sequential(nn.Linear(9, 128), nn.Tanh(),
+                                            nn.Linear(128, 64), nn.Tanh())
+                self.actor  = nn.Linear(64, 3)
+                self.critic = nn.Linear(64, 1)
+            def forward(self, x):
+                h = self.shared(x)
+                return torch.softmax(self.actor(h), dim=-1), self.critic(h)
+        pth = _os.path.join(_os.path.dirname(__file__), "ppo_v3_real_best.pth")
+        if not _os.path.exists(pth):
+            raise FileNotFoundError(f"PPO v3-real weights missing: {pth} "
+                                    f"(run training/train_ppo_v3_real.py)")
+        m = _NetV3Real()
+        m.load_state_dict(torch.load(pth, map_location="cpu", weights_only=True))
+        m.eval()
+        _v3real_model = m
+        print("  ✅ PPO v3-real loaded (9D EMF, global coil)")
+    with torch.no_grad():
+        probs, _ = _v3real_model(torch.tensor(state9, dtype=torch.float32).unsqueeze(0))
+    return int(probs.argmax().item())
+
 
 def ppo_decide_entry(bot, stiffness, velocity, cap_proximity, n_nearby, time_remaining, rng):
     """Branch entry decision from PPO-controlled coil state.

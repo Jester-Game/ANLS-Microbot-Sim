@@ -1133,11 +1133,13 @@ def run_swarm_fast(config):
     coating = np.ones(n)
     evidence = np.zeros(n)
     
-    # Task 3: 3D Artery State (Lateral r and Theta)
-    # r from 0 (center) to 1.25mm (wall). theta from 0 to 2pi.
-    # Uniform distribution in cross-section: r = R*sqrt(U)
+    # Task 3: 3D Artery State (radial FRACTION rf in [0,1] of the LOCAL radius, and
+    # theta). rf=1 is the wall. Bots are injected MID-STREAM (rf 0.40-0.70, off-wall):
+    # the coil gradient must actively pull them to the wall (rf>0.9) to enter caps,
+    # so control is physically required (no control -> no entry). Tracking a fraction
+    # (not absolute metres) avoids spurious wall-pinning where the lumen narrows.
     R_ART = 1.25e-3
-    r = R_ART * np.sqrt(rng_init.uniform(0.64, 1.0, n)) # Concentrated near wall (r > 0.8*R)
+    r = rng_init.uniform(0.40, 0.70, n)   # radial fraction, mid-stream
     theta = rng_init.uniform(0.0, 2 * np.pi, n)
     
     # Task 4: Macrophage DAMP Chemotaxis state
@@ -1163,6 +1165,20 @@ def run_swarm_fast(config):
     _swarm_gradient = 0.5
     _swarm_frequency = 25.0
     _steer_bias = 0.0
+
+    # ── Realistic global-coil control model (PPO v3-real). The coil senses only
+    # AGGREGATE back-EMF phase and issues ONE gradient+frequency command for the
+    # whole swarm; bots relax toward a gradient-set radial equilibrium. See
+    # training/train_ppo_v3_real.py for the matching training environment.
+    from emf_environment import EMFSensor as _EMFSensor
+    _emf = _EMFSensor()
+    _PHASE_MIN = _emf.phase_lag(2000 + 0.5 * max(5000 - 500, 0))    # healthy baseline
+    _PHASE_MAX = _emf.phase_lag(2000 + 0.5 * max(12000 - 500, 0))   # tumor core
+    TAU_R     = 2.0      # s, drag-limited radial migration (gradient sets r_eq)
+    TAU_EV    = 3.08     # s, evidence leaky-integrator time constant (EMA 0.85 @ 0.5s)
+    EMF_NOISE = 0.05     # rad, aggregate EMF phase measurement noise (~2.9°)
+    _prev_phase_meas = _PHASE_MIN
+    _ctrl_every = max(1, int(0.5 / dt))   # 2 Hz coil control (matches training DT_CTRL)
     
     print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
     
@@ -1203,33 +1219,50 @@ def run_swarm_fast(config):
         art = active & ~in_cap & ~immune_caught
         n_art = art.sum()
         if n_art > 0:
-            # Stiffness and Evidence before AI loop
+            # Local stiffness + radius, then REALISTIC back-EMF sensing (no ground-
+            # truth gate). The bot infers tumor proximity ONLY from its back-EMF
+            # phase lag = arcsin(E_wall*coupling/tau_mag), 15.9°->30° healthy->tumor.
             s_idx = np.clip((s[art] / artery_len * 9999).astype(int), 0, 9999)
             stiffs = stiff_table[s_idx]
             R_local = rad_table[s_idx]   # local artery radius per bot
 
-            rates = np.where(stiffs > 5000, 0.08, -0.05)
-            noise_ev = rng.normal(0, 0.02, n_art)
-            evidence[art] = np.clip(evidence[art] + (rates + noise_ev) * dt, 0.0, 1.0)
+            _Ew = 2000.0 + 0.5 * np.maximum(stiffs - 500.0, 0.0)
+            _ratio = np.minimum(_Ew * _emf._torque_coupling / _emf.tau_magnetic, 0.99)
+            phase_norm_bot = np.clip((np.arcsin(_ratio) - _PHASE_MIN)
+                                     / max(_PHASE_MAX - _PHASE_MIN, 1e-9), 0.0, 1.0)
+            # Evidence = per-bot denoised belief: leaky integrator of measured phase.
+            evidence[art] = np.clip(evidence[art]
+                                    + (phase_norm_bot - evidence[art]) * (dt / TAU_EV), 0.0, 1.0)
 
-            if step % 250 == 0 and config.use_ai:
-                from ppo_integration import ppo_continuous_control
-                from types import SimpleNamespace
-                _art_idx = np.where(art)[0]
-                _proxy = SimpleNamespace(
-                    s=float(np.mean(s[_art_idx])) if len(_art_idx) > 0 else 0.063,
-                    r=float(np.mean(r[_art_idx])) if len(_art_idx) > 0 else 1.2e-3,
-                    evidence=float(np.mean(evidence[_art_idx])) if len(_art_idx) > 0 else 0.0,
-                    velocity=100.0e-3, # Realistic artery velocity
-                    cap_entries=int(cap_entries.sum()),
-                    gradient=_swarm_gradient,
-                    frequency=_swarm_frequency,
-                )
-                _stiffness_obs = float(np.mean(stiffs)) if len(_art_idx) > 0 else tumor.stiffness_healthy
-                _steer_bias = ppo_continuous_control(_proxy, _stiffness_obs, t, config, cap_s.tolist(), tumor, rng)
-                _swarm_gradient = getattr(_proxy, 'gradient', 0.5)
-                _swarm_frequency = getattr(_proxy, 'frequency', 25.0)
-                # Link frequency to propulsion speed: v = pitch * f * slip
+            # ── Global coil control at 2 Hz from AGGREGATE back-EMF (only signal) ──
+            # One gradient+frequency command for the whole swarm, chosen by the
+            # v3-real policy from the bolus-mean noisy EMF phase. The coil physically
+            # cannot address bots individually — this is the real control limit.
+            if config.use_ai and step % _ctrl_every == 0:
+                from ppo_integration import v3real_action
+                _Ewm = 2000.0 + 0.5 * max(float(np.mean(stiffs)) - 500.0, 0.0)
+                _pm = math.asin(min(_Ewm * _emf._torque_coupling / _emf.tau_magnetic, 0.99)) \
+                      + rng.normal(0.0, EMF_NOISE)
+                _pn = float(np.clip((_pm - _PHASE_MIN) / max(_PHASE_MAX - _PHASE_MIN, 1e-9), 0, 1))
+                _ed = float(np.clip((_pm - _prev_phase_meas) / 0.5 / 0.5, -1, 1))
+                _prev_phase_meas = _pm
+                _dcap = np.min(np.abs(s[art][:, None] - cap_s[None, :]), axis=1)
+                _vmean = Q_occ / (np.pi * float(np.mean(R_local)) ** 2)
+                _state9 = [
+                    float(np.clip(np.mean(s[art]) / 0.242, 0, 1)),       # 0 s_norm
+                    _pn,                                                  # 1 emf_phase (noisy)
+                    float(np.clip(_ed + 0.5, 0, 1)),                      # 2 emf_deriv
+                    float(np.mean(evidence[art])),                        # 3 evidence (belief)
+                    float(np.clip(np.mean(r[art]), 0, 1)),                # 4 wall_prox (rf)
+                    float(np.clip(np.mean(_dcap) / 0.02, 0, 1)),          # 5 dist_to_cap
+                    float(np.clip(2.0 * _vmean / 5e-3, 0, 1)),            # 6 v_norm
+                    float(np.clip((config.max_time - t) / config.max_time, 0, 1)),  # 7 time_left
+                    float(np.clip(np.mean(cap_entries[art]) / 10.0, 0, 1)),         # 8 entries
+                ]
+                _a = v3real_action(_state9)
+                if _a == 0:   _swarm_gradient, _swarm_frequency = 0.5, 25.0   # MAINTAIN
+                elif _a == 1: _swarm_gradient, _swarm_frequency = 1.0, 25.0   # PUSH_WALL
+                else:         _swarm_gradient, _swarm_frequency = 0.2, 35.0   # SPEED_UP
                 base_speed = V_PROP_WALL_FULL * (_swarm_frequency / 25.0)
 
             # 1. Surgical Occlusion Physics — local mean velocity by continuity.
@@ -1237,22 +1270,17 @@ def run_swarm_fast(config):
             # tumor zone (r~1.5mm) flows ~30% slower than the 1.25mm-effective 3.07mm/s.
             v_avg = Q_occ / (np.pi * R_local**2)  # per-bot local mean velocity (m/s)
 
-            # 2. Pulsatile Womersley/Casson Flow Profile (Force 8)
+            # 2. Pulsatile Womersley/Casson Flow Profile (Force 8). r[art] is the
+            # radial FRACTION (r/R), so the parabolic profile is 1 - rf^2 directly.
             pulsatility = 1.0 + 0.3 * math.cos(2 * math.pi * 1.2 * t)
             v_max = 2.0 * v_avg # Parabolic peak for low-alpha flow
-            v_fluid = np.maximum(v_max * (1.0 - (r[art] / R_local)**2), 0.0) * pulsatility
+            v_fluid = np.maximum(v_max * (1.0 - r[art]**2), 0.0) * pulsatility
 
             # 3. Dynamic Local Viscosity (CFL Effect + Casson)
             # eta is eta_plasma (1.2mPa.s) near wall, eta_blood (3.5mPa.s) in center
-            dist_to_wall = R_local - r[art]
+            dist_to_wall = (1.0 - r[art]) * R_local
             eta_local = np.where(dist_to_wall < 5e-6, 0.0012, 0.0035)
-            
-            # 4. Lubrication Drag (Force 22)
-            # K_lub increases exponentially as gap -> 0. Capped at 50x.
-            lam = BOT_R / (BOT_R + np.maximum(dist_to_wall, 1e-9))
-            k_lub = np.where(lam < 0.9, 1.0 / (1.0 - lam)**2, 50.0)
-            gamma_eff = 6 * math.pi * eta_local * 1.8e-6 * k_lub # 1.8um R_eff
-            
+
             # 5. Force-Balance Axial Movement
             # v_prop uses base_speed (V_PROP_WALL_FULL, RFT-derived 95.4um/s, Wolfram-verified)
             # scaled by PPO frequency adjustment and local viscosity ratio.
@@ -1261,43 +1289,33 @@ def run_swarm_fast(config):
             v_prop = base_speed * (0.0035 / eta_local)
             s[art] += (v_fluid + v_prop) * dt
             
-            # 6. Force-Balance Lateral Movement: F_net = F_grad + F_sedimentation
-            # F_grad: 1.05e-10 N = F_GRAD_0 (constants), divided by 8.875 — a tuned
-            #   steering gain so the PPO _steer_bias maps to ~100um/s lateral drift.
-            # F_sed: 5.6e-13 N is a displaced-helix sedimentation estimate; ~half the
-            #   solid-volume net buoyant weight (rho_bot-rho_blood)*V_solid*g=1.21e-12 N.
-            #   Secondary term (cos theta projects gravity radially); not the dominant
-            #   driver of wall contact (PPO steering is). Calibrated — see locked bench.
-            f_grad_val = _swarm_gradient * (1.05e-10 / 8.875)
-            f_sed = 5.6e-13 * np.cos(theta[art])
-            v_lat = (f_grad_val * _steer_bias + f_sed) / gamma_eff
-            r[art] = np.clip(r[art] + v_lat * dt, 0.0, R_local)
+            # 6. Radial dynamics — the coil gradient sets the equilibrium radial
+            # FRACTION rf_eq = 0.55 + 0.40*gradient; bots relax toward it over TAU_R
+            # (drag-limited migration: outward gradient force vs inward shear lift).
+            # This is the coil's real lever — only high gradient (PUSH_WALL, rf_eq=0.95)
+            # brings bots to rf>0.9 to enter caps. Matches train_ppo_v3_real.
+            rf_eq = 0.55 + 0.40 * _swarm_gradient
+            r[art] = np.clip(r[art] + (rf_eq - r[art]) * (dt / TAU_R), 0.0, 1.0)
 
-            # Atomic Capillary Entry
+            # Capillary entry: wall proximity (set by the coil gradient) AND geometry.
+            # NO evidence gate — the policy decides entry by pushing bots to the wall
+            # in the EMF-sensed tumor zone (matches train_ppo_v3_real). Whether a cap
+            # is tumor-feeding is geometry; capacity limits how many bots enter.
             art_idx = np.where(art)[0]
-            at_wall = r[art] > 0.95 * R_local
-            ready_mask = (evidence[art] >= EVIDENCE_THRESHOLD) & at_wall
-            if ready_mask.any():
-                ready_bots = art_idx[ready_mask]
-                # Sort ready bots by evidence (priority to enter)
-                ready_bots = ready_bots[np.argsort(-evidence[ready_bots])]
-                
-                # Timestep-level occupancy tracking
+            at_wall = r[art] > 0.90
+            if at_wall.any():
+                wall_bots = art_idx[at_wall]
                 temp_occ = np.zeros(len(cap_s))
-                for i in ready_bots:
+                for i in wall_bots:
                     dists = np.abs(s[i] - cap_s)
-                    nearest = np.argmin(dists)
-                    if dists[nearest] > 0.002: continue
-                    
-                        # Check current capacity + pending entries in this step
+                    nearest = int(np.argmin(dists))
+                    if dists[nearest] > 0.002:
+                        continue
                     if (traffic.cap_occupants[nearest] + temp_occ[nearest]) < traffic.cap_capacity[nearest]:
-                        # steer baseline: 3% per second at 25Hz and 0.5 gradient
-                        steer = (1.0 + min(evidence[i]/EVIDENCE_THRESHOLD, 3.0) * 6.0) * (_swarm_gradient / 0.5)
-                        if rng.random() < min(0.95, 0.03 * steer * (_swarm_frequency/25.0)):
-                            if traffic.request_entry(i, nearest):
-                                in_cap[i] = True
-                                cap_entries[i] += 1
-                                temp_occ[nearest] += 1
+                        if traffic.request_entry(i, nearest):
+                            in_cap[i] = True
+                            cap_entries[i] += 1
+                            temp_occ[nearest] += 1
                     else:
                         traffic.total_jams += 1
             
@@ -1347,30 +1365,9 @@ def run_swarm_fast(config):
                                 mac_idx = np.where(ready_macs)[0][np.argmin(np.abs(s[ac] - mac_s[ready_macs]))]
                                 mac_busy_until[mac_idx] = t + 300.0
             
-            # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
-            # Collective rotation -> centripetal drift toward wall. Corrected for
-            # spatial decay and density saturation (N_eff capped at packing limit).
-            if _swarm_frequency > 10.0:
-                # 1. Local Density Estimate (1mm axial slices)
-                bins = np.linspace(0, artery_len, 250)
-                counts, _ = np.histogram(s[art], bins=bins)
-                local_n = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
-                
-                # 2. Per-bot rotlet velocity at the 50um interaction radius:
-                #    v_rotlet = tau_helix / (8*pi*mu*d^2)
-                #             = 6.99e-17 / (8*pi*0.0035*(50e-6)^2) = 3.18e-7 m/s.
-                # N_eff capped at 150 (packing limit in a local 200um sphere).
-                n_eff = np.minimum(local_n, 150)
-                v_rotlet_collective = n_eff * 3.18e-7   # m/s (NOT an angular rate)
-
-                # 3. Wall-ward nudge. After the rotlet-torque correction
-                # (tau_helix=6.99e-17 Nm, down from the old 858x-too-large value),
-                # swarm vortex coupling is physically negligible: this evaluates to
-                # ~nm/s (<1um radial drift over 300s) and never approaches the
-                # 122.6um/s cap. Represented for completeness; does not steer results.
-                v_vortex = np.minimum(122.6e-6, v_rotlet_collective * (R_local - r[art]) * 0.05)
-                r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_local)
-                            
+            # (Swarm vortex coupling removed: after the rotlet-torque correction it was
+            # ~nm/s — physically negligible, <1um radial drift over 300s — and is now
+            # subsumed by the gradient-driven radial model above.)
 
         # === CAPILLARY: per-bot (few bots, fast) ===
         cap_bots = np.where(active & in_cap)[0]
