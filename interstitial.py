@@ -250,18 +250,19 @@ class InterstitialSpace:
 
 def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad, bot_speed=None):
     """
-    Hertz contact + DLC amplification + SLS viscoelastic.
-    
-    DERIVED from first principles:
+    Hertz contact + DLC amplification -> membrane line tension.
+
+    PRODUCTION OUTPUT is delta_sigma (membrane tension per contact, mN/m):
       E* = 1/((1-ν_bot²)/E_bot + (1-ν_cell²)/E_cell)
       R* = (R_bot·R_cell)/(R_bot+R_cell)
-      F = (4/3)·E*·√R*·δ^(3/2)
-      σ = F/(π·a²) where a = √(R*·δ)
-      σ_DLC = σ × 7.5 (Persson 2023)
-      σ_eff = σ_DLC × SLS(t_contact) (Fung 1993)
-      fatigue = σ_eff × t_contact
-    
-    Parameters match forces.py exactly (ν_bot=0.3, ν_cell=0.5).
+      δ  = (3F/(4E*√R*))^(2/3);  a = √(R*·δ)   [Hertz contact radius]
+      delta_sigma = F_grad·DLC_AMP / (2π·a) × 1000   [mN/m]
+    Cancer: 0.342 mN/m, healthy: 0.610 mN/m per contact (Wolfram-verified).
+
+    NOTE: stress_dlc (first return) and the SLS block (Steps 6-7) are vestigial
+    from the retired stress×time fatigue model. They are NOT used by the kill
+    (simulate_interstitial accumulates delta_sigma only). Kept for reference.
+    ν_bot=0.3, ν_cell=0.5 (Fung 1993).
     """
     import math
     from constants import E_DLC, DLC_AMPLIFICATION, BOT_R, ECM_BOT_SPEED_MS
