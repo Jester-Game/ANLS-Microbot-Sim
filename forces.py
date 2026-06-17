@@ -87,24 +87,17 @@ def stokes_drag(velocity, radius, viscosity):
 # ═══════════════════════════════════════════════════
 # FORCE 5: Casson Viscosity Model
 # ═══════════════════════════════════════════════════
-def casson_viscosity(shear_rate, tau_y=4e-3, eta_inf=3.0e-3):
+def casson_viscosity(shear_rate, tau_y=14e-3, eta_inf=3.0e-3):
     """
-    Apparent viscosity of blood using the Casson model.
+    Apparent blood viscosity, Casson model.
 
-    √τ = √τ_y + √(η_∞ · γ̇)
-    η_apparent = τ / γ̇ = (√τ_y + √(η_∞ · γ̇))² / γ̇
+    η = (√τ_y + √(η_∞·γ̇))² / γ̇
 
-    Ref: Pries et al. 1992, Circ. Res. 75:904-915
-    - shear_rate: γ̇ (1/s), typical 100-1000 in arterioles
-    - tau_y: yield stress (Pa), 4e-3 (model parameter, NOT measured value)
-    # Published whole-blood Casson yield stress: 13.8-14.4 mPa (Kim 2009)
-    # 4 mPa used as lower bound; sensitivity analysis at 14 mPa required
-    - eta_inf: high-shear viscosity (Pa·s), 3.0e-3
+    Ref: Pries 1992; Kim 2009 (whole-blood τ_y = 13.8-14.4 mPa, Hct=0.45).
+    Default τ_y = 14 mPa (project standard; callers pass constants.TAU_Y).
+    - shear_rate: γ̇ (1/s)
+    - eta_inf: high-shear viscosity (Pa·s)
     Returns: apparent viscosity (Pa·s)
-
-    Note: tau_y=4mPa is the Casson model parameter for blood in
-    microvasculature (Pries 1992), NOT the bulk yield stress of
-    whole blood (~14mPa). This distinction matters.
     """
     if shear_rate < 1e-6:
         return eta_inf * 100.0  # Numerical regularization: Casson diverges at γ̇→0. Cap at 350mPa·s.
@@ -217,21 +210,14 @@ def fahraeus_lindqvist_ratio(vessel_diameter_um):
     d = vessel_diameter_um
     if d > 300:
         return 1.0  # no correction in large vessels
-    if d < 5:
-        d = 5  # clamp to avoid singularity
-    # Pries 1992 empirical fit
-    # Pries 1992 empirical fit (reference only — simplified model used below)
-    eta_45 = 220 * math.exp(-1.3 * d) + 3.2 - 2.44 * math.exp(-0.06 * d ** 0.645)
-    eta_rel = (1 + (eta_45 - 1) * ((1 - 0.45) ** (-1) - 1) /
-               ((1 - 0.45) ** (-1) - 1))
-    # Simplified: just return the ratio from Pries curve
-    # Use actual Pries 1992 empirical correlation (not linear approximation)
-    # η_rel for Hct=0.45, fitted to in-vivo measurements
-    C = 0.168  # empirical constant
-    mu_045 = 6.0 * math.exp(-0.085 * d) + 3.2 - 2.44 * math.exp(-0.06 * d**0.645)
-    eta_rel = (1 + (mu_045 - 1) * (1 - 0.45)**(-1) * ((1 - 0.45)**C - 1) / 
-               ((1 - 0.45)**(-1) * ((1 - 0.45)**C - 1)))
-    return max(0.5, min(eta_rel / 3.2, 1.0))  # normalize to bulk viscosity ratio
+    if d < 3.5:
+        d = 3.5  # clamp near RBC diameter (model floor)
+    # Pries 1992 relative apparent viscosity at Hct=0.45 (relative to plasma):
+    #   eta_0.45(D) = 220*exp(-1.3 D) + 3.2 - 2.44*exp(-0.06 D^0.645)
+    # Bulk blood (large D) -> 3.2x plasma. Ratio vs bulk = eta_0.45(D)/3.2.
+    # Classic Fahraeus-Lindqvist dip: minimum ~0.39 near D=7um, rising to 1.0 by 300um.
+    eta_045 = 220 * math.exp(-1.3 * d) + 3.2 - 2.44 * math.exp(-0.06 * d ** 0.645)
+    return max(0.35, min(eta_045 / 3.2, 1.0))
 
 
 # ═══════════════════════════════════════════════════
@@ -466,9 +452,8 @@ def gravitational_force(mass, g=9.81):
     - g: gravitational acceleration (m/s²)
     Returns: force (N)
 
-    Note: At bot mass 8.2e-14 kg, F_g ≈ 8e-13 N.
-    This is ~0.5% of the magnetic gradient force (with corrected BOT_MASS) (1.05e-10 N).
-    Negligible for navigation but included for completeness.
+    Note: At BOT_MASS=1.75e-13 kg, F_g ≈ 1.7e-12 N — ~1.6% of the
+    magnetic gradient force (1.05e-10 N). Negligible for navigation.
     """
     return mass * g
 
