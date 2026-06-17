@@ -25,23 +25,26 @@ class EMFSensor:
     
     def __init__(self):
         self.tau_magnetic = MAG_MOM * B_FIELD  # max magnetic torque
-        # Calibrated so phase lag spans 3° (healthy) to 30° (tumor)
-        # Product A×θ chosen so ratio = E_wall × A × θ / τ_mag = 0.05-0.5
+        # Calibrated so phase lag spans 15.9° (healthy E_wall=4250) to 30° (tumor 7750).
+        # ratio = E_wall*tc/tau_mag = E_wall/15500. This is the PRODUCTION signal
+        # used by PPO v3 (ppo_integration._emf_phase_norm). Verified 2026-06-17.
         self._torque_coupling = 0.5 * self.tau_magnetic / 7750  # calibrated to tumor
-    
+
     def phase_lag(self, E_wall):
-        """Phase lag from wall stiffness (radians)."""
+        """Phase lag from wall stiffness (radians). PRODUCTION signal (PPO v3)."""
         tau_resist = E_wall * self._torque_coupling
         ratio = min(tau_resist / self.tau_magnetic, 0.99)
         return math.asin(ratio)
-    
+
     def single_bot_emf(self, E_wall):
-        """Back-EMF voltage from one bot (Tesla)."""
+        """Rotational EMF proxy = m*omega*sin(phi). NOT a 15mm dipole B-field and
+        NOT used in production. The detectability figure (14.5 nT aggregate) comes
+        from the dipole calc in constants.AGGREGATE_EMF_T, not this. Old-training only."""
         phi = self.phase_lag(E_wall)
         return MAG_MOM * OMEGA * math.sin(phi)
-    
+
     def aggregate_emf(self, E_wall, n_bots=20000):
-        """Aggregate EMF from swarm — coherent at drive frequency."""
+        """Swarm rotational-EMF proxy (old-training only; see single_bot_emf note)."""
         single = self.single_bot_emf(E_wall)
         # Coherent addition: signal adds, noise averages out
         # SNR improves as sqrt(N)

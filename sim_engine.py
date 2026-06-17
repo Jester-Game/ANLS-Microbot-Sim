@@ -298,9 +298,9 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                 bot, v_flow, r_frac=rf_actual, R_vessel=cp.r,
                 gap=gap, t=t, cardiac_phase=0.0, mu_wall=0.30)
             
-            # Dean flow correction
+            # Dean flow correction (secondary tangential flow in curved sections)
             if config.use_dean and cp.curvature > 0:
-                v_dean = dean_secondary_velocity(V_CENTER, cp.curvature, rf)
+                v_dean = dean_secondary_velocity(V_CENTER, cp.curvature, rf, cp.r)
                 bot.theta += (v_dean / max(bot.r, 1e-9)) * config.dt
             
             # Brownian thermal noise on all 3 coordinates

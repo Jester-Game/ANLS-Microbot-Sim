@@ -155,13 +155,16 @@ def womersley_number(R_vessel: float, viscosity: float = None) -> float:
 # ═══════════════════════════════════════════════════
 DEAN_FACTOR = 0.01  # monolith line 212
 
-def dean_secondary_velocity(v_center, curvature, rf, dean_factor=DEAN_FACTOR):
+def dean_secondary_velocity(v_center, curvature, rf, R_vessel, dean_factor=DEAN_FACTOR):
     """
-    Secondary flow from vessel curvature.
-    v_dean = k * V_center * kappa * (1 - (r/R)^2)
+    Secondary (tangential) flow from vessel curvature.
+    v_dean = k * V_center * (kappa * R_vessel) * (1 - (r/R)^2)   [m/s]
+    kappa*R_vessel = R_vessel/R_curvature is the dimensionless curvature ratio
+    (d/Rc scaling for small Dean number). Without R_vessel the expression has
+    units 1/s, not velocity — fixed 2026-06-17.
     Ref: Dean 1927, Phil. Mag. 4:208-223
     """
-    return dean_factor * v_center * curvature * (1.0 - rf ** 2)
+    return dean_factor * v_center * (curvature * R_vessel) * (1.0 - rf ** 2)
 
 
 def dean_number(velocity, diameter, radius_curvature, viscosity=None):
