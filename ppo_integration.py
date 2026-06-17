@@ -1,4 +1,19 @@
-# NEEDS RETRAINING on interstitial model (23-dim state, 6 actions)
+# PPO deployment controller. Production default = v3 (9D EMF-sensing state, 3
+# actions); legacy v2 (8D direct-stiffness) via ANLS_PPO=v2.
+#
+# AUDIT NOTE (2026-06-17): the SENSING model is realistic (back-EMF phase lag,
+# no ground-truth stiffness cheat). The TRAINED v3 POLICY, however, is
+# near-degenerate: softmax sits at ~[0.32, 0.28, 0.40] (MAINTAIN/PUSH_WALL/
+# SPEED_UP) almost independently of state, so argmax defaults to SPEED_UP.
+# Measured contribution at the locked benchmark (seed42, 500 bots, 200s):
+#   use_ai=True  -> 1584c/20h, sel 98.8%
+#   use_ai=False -> 1625c/30h, sel 98.2%
+# i.e. enabling the policy changes kills by ~-3% and selectivity by ~+0.6pp —
+# marginal. The swarm's ~98% selectivity is produced by GEOMETRIC capillary
+# gating (cap_tumor from the 3D mesh in sim_engine.run_swarm_fast), NOT by AI
+# steering. Likely cause: geometry makes selectivity "free", so the RL reward
+# offered no gradient to learn steering. Do not claim the AI navigates by EMF
+# without retraining first. (Retraining is a user-gated decision.)
 
 import torch
 import os

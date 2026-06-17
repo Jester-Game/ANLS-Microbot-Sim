@@ -212,7 +212,7 @@ def local_gamma(r_frac: float, R_vessel: float, pulse_f: float = 1.0) -> tuple:
 
 
 def compute_axial_velocity(bot: BotState, v_flow: float, 
-                           r_frac: float = 0.99, R_vessel: float = 1.577e-3,
+                           r_frac: float = 0.99, R_vessel: float = 1.332e-3,
                            gap: float = 0.5e-6, t: float = 0.0,
                            cardiac_phase: float = 0.0,
                            mu_wall: float = 0.30) -> float:
