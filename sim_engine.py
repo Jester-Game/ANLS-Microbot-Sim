@@ -1261,8 +1261,13 @@ def run_swarm_fast(config):
             v_prop = base_speed * (0.0035 / eta_local)
             s[art] += (v_fluid + v_prop) * dt
             
-            # 6. Force-Balance Lateral Movement
-            # F_net = F_grad + F_sedimentation
+            # 6. Force-Balance Lateral Movement: F_net = F_grad + F_sedimentation
+            # F_grad: 1.05e-10 N = F_GRAD_0 (constants), divided by 8.875 — a tuned
+            #   steering gain so the PPO _steer_bias maps to ~100um/s lateral drift.
+            # F_sed: 5.6e-13 N is a displaced-helix sedimentation estimate; ~half the
+            #   solid-volume net buoyant weight (rho_bot-rho_blood)*V_solid*g=1.21e-12 N.
+            #   Secondary term (cos theta projects gravity radially); not the dominant
+            #   driver of wall contact (PPO steering is). Calibrated — see locked bench.
             f_grad_val = _swarm_gradient * (1.05e-10 / 8.875)
             f_sed = 5.6e-13 * np.cos(theta[art])
             v_lat = (f_grad_val * _steer_bias + f_sed) / gamma_eff
@@ -1343,33 +1348,30 @@ def run_swarm_fast(config):
                                 mac_busy_until[mac_idx] = t + 300.0
             
             # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
-            # Collective rotation creates centripetal drift toward wall
-            # --- FORCE 23: Swarm Vortex Coupling (Rotlet Superposition) ---
-            # Corrected for Spatial Decay and Density Saturation
+            # Collective rotation -> centripetal drift toward wall. Corrected for
+            # spatial decay and density saturation (N_eff capped at packing limit).
             if _swarm_frequency > 10.0:
                 # 1. Local Density Estimate (1mm axial slices)
                 bins = np.linspace(0, artery_len, 250)
                 counts, _ = np.histogram(s[art], bins=bins)
                 local_n = counts[np.clip((s[art]/artery_len*249).astype(int), 0, 248)]
                 
-                # 2. Saturating Rotlet Math: omega ~ tau * N_eff / (8*pi*mu*R^2)
-                # We limit N_eff to 150 (Physical packing limit in local 200um sphere)
+                # 2. Per-bot rotlet velocity at the 50um interaction radius:
+                #    v_rotlet = tau_helix / (8*pi*mu*d^2)
+                #             = 6.99e-17 / (8*pi*0.0035*(50e-6)^2) = 3.18e-7 m/s.
+                # N_eff capped at 150 (packing limit in a local 200um sphere).
                 n_eff = np.minimum(local_n, 150)
-                # omega_per_bot = 3.18e-7 (Wolfram-derived, tau_helix=6.99e-17)
-                omega_vortex = n_eff * 3.18e-7
-                
-                # 3. Collective Velocity (negligible at correct torque)
-                v_vortex = np.minimum(122.6e-6, omega_vortex * (R_local - r[art]) * 0.05)
+                v_rotlet_collective = n_eff * 3.18e-7   # m/s (NOT an angular rate)
+
+                # 3. Wall-ward nudge. After the rotlet-torque correction
+                # (tau_helix=6.99e-17 Nm, down from the old 858x-too-large value),
+                # swarm vortex coupling is physically negligible: this evaluates to
+                # ~nm/s (<1um radial drift over 300s) and never approaches the
+                # 122.6um/s cap. Represented for completeness; does not steer results.
+                v_vortex = np.minimum(122.6e-6, v_rotlet_collective * (R_local - r[art]) * 0.05)
                 r[art] = np.clip(r[art] + v_vortex * dt, 0.0, R_local)
                             
-            # Coating decay (vectorized)
-            coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # proper 96hr half-life
-            
-            # Exit artery
-            exited = s[art] >= artery_len
-            if exited.any():
-                active[art_idx[exited]] = False
-        
+
         # === CAPILLARY: per-bot (few bots, fast) ===
         cap_bots = np.where(active & in_cap)[0]
         for i in cap_bots:
