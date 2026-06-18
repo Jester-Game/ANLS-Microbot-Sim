@@ -1127,6 +1127,8 @@ def run_swarm_fast(config):
     cap_contacts = np.zeros(n, dtype=int)
     c_kills = np.zeros(n, dtype=int)
     h_kills = np.zeros(n, dtype=int)
+    ot_harm = np.zeros(n)   # off-target harm: healthy-kill-equivalents of sub-lethal
+                            # membrane stress delivered to healthy tissue (real toxicity)
     cap_entries = np.zeros(n, dtype=int)
     cap_chain_size = np.ones(n, dtype=int)
     immune_caught = np.zeros(n, dtype=bool)
@@ -1406,6 +1408,7 @@ def run_swarm_fast(config):
                 hk_this = ir.get("healthy_kills", 0)
                 c_kills[i] += ck_this
                 h_kills[i] += hk_this
+                ot_harm[i] += ir.get("offtarget_equiv", 0.0)   # sub-lethal healthy damage
                 if ck_this > 0 or hk_this > 0:
                     for _ in range(ck_this + hk_this):
                         kill_s.append(s[i])
@@ -1414,21 +1417,30 @@ def run_swarm_fast(config):
     ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
     ne = int((~active & ~immune_caught).sum()) - ic
     stats = traffic.stats()
-    
+    # Off-target harm = total healthy-kill-equivalents of sub-lethal membrane damage
+    # delivered to healthy tissue. Total healthy harm folds in actual kills too.
+    ot = float(ot_harm.sum())
+    healthy_harm = hk + ot
+    # Therapeutic index: tumor kill per unit healthy harm (the real figure of merit).
+    ti = ck / max(healthy_harm, 1e-9)
+
     if traj_f:
         traj_f.close()
-    
+
     print(f"  === SWARM RESULTS ===")
     print(f"  {ck} cancer, {hk} healthy kills")
     print(f"  {ce} cap entries, {stats['total_jams']} jams")
     print(f"  {ic} immune captured, {ne} exited")
     if ck + hk > 0: print(f"  Selectivity: {ck/(ck+hk)*100:.2f}%")
+    print(f"  Off-target harm: {ot:.0f} eq | Therapeutic index: {ti:.1f}")
     print(f"  Avg kills/bot: {ck/n:.1f}")
-    
+
     class _R: pass
     out = _R()
     out.swarm_cancer_kills = ck
     out.swarm_healthy_kills = hk
+    out.swarm_offtarget_harm = ot
+    out.swarm_therapeutic_index = ti
     out.swarm_cap_entries = ce
     out.immune_captured = ic
     out.exited = ne

@@ -486,9 +486,19 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                     space.bot_y += dy / mag * nudge
                     space.bot_z += dz / mag * nudge
     
+    # Off-target harm: cumulative membrane stress delivered to HEALTHY cells (mN/m),
+    # INCLUDING sub-lethal stress that did not reach the 3.83 rupture threshold. This
+    # is real mechano-damage (sub-lethal poration, inflammation) — the physical cost
+    # of a bot operating in healthy tissue. Reported in "healthy-rupture-equivalents"
+    # (stress / sigma_rupture_healthy) so it shares units with healthy_kills.
+    healthy_stress = sum(c.sigma_membrane for c in space.cells if c.cell_type == 'healthy')
+    cancer_stress  = sum(c.sigma_membrane for c in space.cells if c.cell_type == 'cancer')
     return {
         'cancer_kills': cancer_kills,
         'healthy_kills': healthy_kills,
+        'healthy_stress': healthy_stress,          # mN/m delivered to healthy cells
+        'cancer_stress': cancer_stress,            # mN/m delivered to cancer cells
+        'offtarget_equiv': healthy_stress / sigma_rupture_healthy,  # healthy-kill-equivalents
         'total_contacts': total_contacts,
         'cells_total': len(space.cells),
         'cells_cancer': sum(1 for c in space.cells if c.cell_type == 'cancer'),
