@@ -112,6 +112,10 @@ class SimConfig:
     # makes flooding kill healthy tissue, the regime where targeting should win.
     sigma_rupture_cancer: float = 1.5
     sigma_rupture_healthy: float = 3.83
+    # Live 3D position stream (Blender demo). OPT-IN: when stream_port is None this
+    # is entirely inert and run_swarm_fast is byte-identical to the locked benchmark.
+    stream_port: Optional[int] = None   # e.g. 5556 -> ZeroMQ PUB on tcp://127.0.0.1:5556
+    stream_every: int = 25              # publish one frame every N steps (25*2ms = 50ms sim-time ~20fps)
 
 
 # ════════════════════════════════════════
@@ -1186,6 +1190,17 @@ def run_swarm_fast(config):
     EMF_NOISE = 0.05     # rad, aggregate EMF phase measurement noise (~2.9°)
     _prev_phase_meas = _PHASE_MIN
     _ctrl_every = max(1, int(0.5 / dt))   # 2 Hz coil control (matches training DT_CTRL)
+
+    # Live 3D position stream (opt-in). Inert unless config.stream_port is set, so
+    # the locked benchmark stays byte-identical. See stream.py / stream_receiver.py.
+    _streamer = None
+    _stream_every = max(1, int(getattr(config, 'stream_every', 25)))
+    if getattr(config, 'stream_port', None):
+        from stream import BotStreamPublisher
+        import time as _t
+        _streamer = BotStreamPublisher(config.stream_port, centerline)
+        _t.sleep(0.3)  # PUB/SUB slow-joiner: let subscribers finish connecting
+        print(f"  streaming bot positions on tcp://127.0.0.1:{config.stream_port} every {_stream_every} steps")
     
     print(f"  Swarm: {n} bots, {steps} steps, {len(cap_s)} branches")
     
@@ -1419,7 +1434,17 @@ def run_swarm_fast(config):
                 if ck_this > 0 or hk_this > 0:
                     for _ in range(ck_this + hk_this):
                         kill_s.append(s[i])
-    
+
+        # === LIVE STREAM: broadcast active-bot 3D world positions (opt-in) ===
+        if _streamer is not None and step % _stream_every == 0:
+            if active.any():
+                _si = np.where(active)[0]
+                _sidx = np.clip((s[_si] / artery_len * 9999).astype(int), 0, 9999)
+                _streamer.publish(step, s[_si], r[_si] * rad_table[_sidx],
+                                  theta[_si], c_kills[_si], in_cap[_si].astype(np.float32))
+
+    if _streamer is not None:
+        _streamer.close()
     ck = int(c_kills.sum()); hk = int(h_kills.sum())
     ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
     ne = int((~active & ~immune_caught).sum()) - ic
