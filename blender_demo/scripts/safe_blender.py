@@ -41,7 +41,10 @@ def main():
     print(f"[safe] baseline available RAM {a0:.1f} GB — limits: RSS<{RSS_KILL_GB}GB avail>{AVAIL_MIN_GB}GB", flush=True)
     if a0 < AVAIL_MIN_GB + 0.5:
         sys.exit(f"[safe] REFUSING to launch: only {a0:.1f} GB available (too tight)")
-    p = subprocess.Popen([BLENDER, "--background", "--factory-startup", "--python", script] + extra)
+    cmd = [BLENDER, "--background", "--factory-startup", "--python", script]
+    if extra:
+        cmd += ["--"] + extra          # args after '--' reach the script via sys.argv
+    p = subprocess.Popen(cmd)
     peak = 0.0
     while p.poll() is None:
         r = rss_gb(p.pid); a = avail_gb(); peak = max(peak, r)
