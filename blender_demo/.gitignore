@@ -1,0 +1,5 @@
+deps/
+assets/
+output/
+labels/
+*.blend1
