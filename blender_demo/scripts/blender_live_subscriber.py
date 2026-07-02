@@ -32,7 +32,7 @@ from stream import parse_frame
 def get_bot_proxy():
     if "BotProxy" in bpy.data.objects:
         return bpy.data.objects["BotProxy"]
-    bpy.ops.wm.obj_import(filepath=ASSETS + "/bot_proxy.obj")
+    bpy.ops.wm.obj_import(filepath=ASSETS + "/bot_lod_real.obj")   # real-derived bot LOD
     src = [o for o in bpy.context.selected_objects if o.type == "MESH"][0]
     src.name = "BotProxy"
     src.hide_set(True)                 # source hidden; only instances render
