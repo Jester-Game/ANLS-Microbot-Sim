@@ -7,8 +7,10 @@ RSS > RSS_KILL_GB or available < AVAIL_MIN_GB (protects the 16GB machine).
 import subprocess, sys, time, signal
 
 BLENDER = "/Applications/Blender.app/Contents/MacOS/Blender"
-RSS_KILL_GB = 4.0      # kill Blender if its resident set exceeds this
-AVAIL_MIN_GB = 1.5     # kill if system available RAM drops below this
+RSS_KILL_GB = 9.0      # kill Blender if its resident set exceeds this (16GB machine
+                       #   handles ~6GB fine per Activity Monitor 2026-07-08; 9 leaves headroom)
+AVAIL_MIN_GB = 0.8     # kill if system available RAM drops below this (macOS compresses/swaps
+                       #   gracefully; 1.5 was too preemptive and killed a valid render)
 PAGE = 16384
 
 

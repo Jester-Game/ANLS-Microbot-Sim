@@ -107,6 +107,7 @@ class SimConfig:
     use_immune: bool = True    # enable immune interactions
     use_dean: bool = True      # enable Dean flow correction
     healthy_stiffness: float = 5000.0  # healthy ECM stiffness (Pa) — for sensitivity sweep
+    interstitial_dwell_time: float = 25.0  # s perivascular dwell before IFP opposes penetration; IFP-sweep knob (default = locked 25s, byte-identical)
     # Membrane rupture thresholds (mN/m). The gap between them is the MECHANICAL
     # SELECTIVITY contrast — lowering sigma_rupture_healthy toward the cancer value
     # makes flooding kill healthy tissue, the regime where targeting should win.
@@ -1418,9 +1419,9 @@ def run_swarm_fast(config):
                 space = InterstitialSpace(is_tumor=is_tumor_branch)
                 space.populate(py_rng, n_cells=120)
                 
-                # Simulate 3D interstitial navigation (25s dwell)
+                # Simulate 3D interstitial navigation (dwell = config knob, default locked 25s)
                 ir = simulate_interstitial(
-                    space, py_rng, dwell_time=25.0, guidance='evidence',
+                    space, py_rng, dwell_time=config.interstitial_dwell_time, guidance='evidence',
                     bot_speed_um_s=0.2117,
                     sigma_rupture_cancer=config.sigma_rupture_cancer,
                     sigma_rupture_healthy=config.sigma_rupture_healthy

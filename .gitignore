@@ -66,3 +66,13 @@ raw_vectors.txt
 trace_output.txt
 AUDIT_ALL_CODE.txt
 emf_raw_sample.npy
+
+# Large binary assets + regenerable render outputs (kept local, 2026-07-12)
+*.obj
+*.stl
+*.fbx
+*.mp4
+blender_demo/assets/
+blender_demo/deps/
+blender_demo/output/
+blender_demo/_MASTER_BACKUPS/
