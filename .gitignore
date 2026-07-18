@@ -76,3 +76,7 @@ blender_demo/assets/
 blender_demo/deps/
 blender_demo/output/
 blender_demo/_MASTER_BACKUPS/
+
+# Phase-1 render outputs
+blender_demo/output/
+*.mp4
