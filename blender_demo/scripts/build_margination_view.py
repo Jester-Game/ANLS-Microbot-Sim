@@ -9,7 +9,9 @@ Args after --: <out.blend> [still]
 import bpy, sys, math, numpy as np
 from mathutils import Vector, Matrix, Quaternion
 sys.path.insert(0, "/Users/sid/Downloads/ANLS_Rebuild")
+sys.path.insert(0, "/Users/sid/Downloads/ANLS_Rebuild/blender_demo/scripts")
 from constants import FREQ, OMEGA, V_PROP_WALL_FULL
+from bot_geometry import nose_dir, describe   # TRUE nose axis measured from the mesh points
 
 a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["marg_view.blend", "still"]
 OUTB = a[0]; STILL = (len(a) > 1 and a[1] == "still")
@@ -63,12 +65,13 @@ m = bpy.data.materials.new("MBM"); m.use_nodes = True; b = m.node_tree.nodes.get
 b.inputs["Base Color"].default_value = (0.60, 0.67, 0.82, 1); b.inputs["Metallic"].default_value = 0.72; b.inputs["Roughness"].default_value = 0.3
 b.inputs["Emission Color"].default_value = (0.25, 0.85, 1, 1); b.inputs["Emission Strength"].default_value = 2.0
 mb.data.materials.clear(); mb.data.materials.append(m); mb.rotation_mode = "QUATERNION"
-dims = mb.dimensions; LONG = Vector([(1 if k == int(np.argmax([dims.x, dims.y, dims.z])) else 0) for k in range(3)])
+NOSE = nose_dir(mb)                       # tail->nose, measured from the actual mesh (nose = pointy end)
+print(f"[marg] bot geometry: {describe(mb)}", flush=True)
 FLOW = Vector((1, 0, 0)); wall_y = 0.84 * R
 bot_x0 = -0.32 * LEN
 def bot_state(f):
     t = f * DT; loc = Vector((bot_x0 + V_PROP_WALL_FULL * t, wall_y, 0.0))
-    return loc, Quaternion(FLOW, OMEGA * t) @ LONG.rotation_difference(FLOW)
+    return loc, Quaternion(FLOW, OMEGA * t) @ NOSE.rotation_difference(FLOW)   # NOSE leads (drill-first)
 try: bpy.context.preferences.edit.keyframe_new_interpolation_type = "LINEAR"
 except Exception: pass
 for f in range(NF):

@@ -14,7 +14,9 @@ import bpy, sys, json, math, numpy as np
 from mathutils import Vector, Matrix, Quaternion
 
 sys.path.insert(0, "/Users/sid/Downloads/ANLS_Rebuild")
+sys.path.insert(0, "/Users/sid/Downloads/ANLS_Rebuild/blender_demo/scripts")
 from constants import FREQ, OMEGA, V_PROP_WALL_FULL
+from bot_geometry import nose_dir, describe   # TRUE nose axis measured from the mesh points
 
 a = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else ["closeup_live.blend", "240"]
 OUTBLEND = a[0]; NF = int(a[1]) if len(a) > 1 else 240
@@ -108,8 +110,8 @@ b.inputs["Base Color"].default_value = (0.60, 0.67, 0.82, 1); b.inputs["Metallic
 b.inputs["Emission Color"].default_value = (0.25, 0.85, 1, 1); b.inputs["Emission Strength"].default_value = 1.6
 mb.data.materials.clear(); mb.data.materials.append(mm)
 mb.rotation_mode = "QUATERNION"
-dims = mb.dimensions; long_i = int(np.argmax([dims.x, dims.y, dims.z]))
-LOCAL_LONG = Vector([(1 if k == long_i else 0) for k in range(3)])
+LOCAL_LONG = nose_dir(mb)                 # tail->nose from the actual mesh: the NOSE leads (drill-first)
+print(f"[live] bot geometry: {describe(mb)}", flush=True)
 bot_start = bubble_c - Tv * (BOX[2] * 0.32)      # start a third back so it swims across the bubble
 def bot_state(f):
     t = f * DT
