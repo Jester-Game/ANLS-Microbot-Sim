@@ -35,7 +35,13 @@ p = np.array([714, 1, 36], float); p /= p.sum()
 ctype = rng.choice(3, size=N, p=p).astype(np.int8)   # 0=RBC 1=WBC 2=PLT
 is_rbc, is_wbc, is_plt = ctype == 0, ctype == 1, ctype == 2
 rf = np.empty(N, dtype=np.float64)
-rf[is_rbc] = np.sqrt(rng.uniform(0, 1, int(is_rbc.sum()))) * 0.93  # RBC core + ~7% cell-free layer at the wall
+_nr = int(is_rbc.sum())
+_rrbc = np.sqrt(rng.uniform(0, 1, _nr))                     # RBC uniform-areal (some DO reach the wall)
+# Cell-free layer = a DEPLETION, not a vacuum: thin ~80% of near-wall RBCs inward, leave ~20% at the wall.
+_near = _rrbc > 0.88
+_drop = _near & (rng.uniform(0, 1, _nr) < 0.80)
+_rrbc[_drop] = rng.uniform(0.30, 0.88, int(_drop.sum()))
+rf[is_rbc] = _rrbc
 rf[is_wbc] = rng.beta(7.0, 1.6, int(is_wbc.sum()))          # WBC marginated to the wall (leukocyte rolling)
 rf[is_plt] = rng.beta(9.0, 1.6, int(is_plt.sum()))          # platelets strongly marginated into the cell-free layer
 # (representative arteriole-scale margination; direction is exact, magnitude is a labeled demo choice)
