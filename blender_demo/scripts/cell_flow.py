@@ -25,12 +25,20 @@ CX, CY, CZ, CR = col("x"), col("y"), col("z"), col("r")
 NX, NY, NZ = col("nx"), col("ny"), col("nz")
 BX, BY, BZ = col("bx"), col("by"), col("bz")
 
-# seed cells: uniform s, uniform-in-disk radial, random angle; types by ratio RBC:WBC:PLT = 714:1:36
+# seed cells: uniform s, random angle. Types by ratio RBC:WBC:PLT = 714:1:36, WITH MARGINATION:
+# RBCs fill the core (uniform-areal); platelets & WBCs are shoved toward the wall by RBC collisions
+# (Fahraeus-Lindqvist cell-free layer + platelet/leukocyte margination). This is why the wall-stuck
+# bots meet platelets. Refs: Aarts 1988, Eckstein 1988, Firrell & Lipowsky 1989, Fedosov & Gompper 2014.
 s = rng.uniform(s0, s1, N)
-rf = np.sqrt(rng.uniform(0, 1, N))            # sqrt -> uniform areal density
 th = rng.uniform(0, 2*np.pi, N)
 p = np.array([714, 1, 36], float); p /= p.sum()
 ctype = rng.choice(3, size=N, p=p).astype(np.int8)   # 0=RBC 1=WBC 2=PLT
+is_rbc, is_wbc, is_plt = ctype == 0, ctype == 1, ctype == 2
+rf = np.empty(N, dtype=np.float64)
+rf[is_rbc] = np.sqrt(rng.uniform(0, 1, int(is_rbc.sum()))) * 0.93  # RBC core + ~7% cell-free layer at the wall
+rf[is_wbc] = rng.beta(7.0, 1.6, int(is_wbc.sum()))          # WBC marginated to the wall (leukocyte rolling)
+rf[is_plt] = rng.beta(9.0, 1.6, int(is_plt.sum()))          # platelets strongly marginated into the cell-free layer
+# (representative arteriole-scale margination; direction is exact, magnitude is a labeled demo choice)
 
 def project(s_arr, rf_arr, th_arr):
     x = np.interp(s_arr, cs, CX); y = np.interp(s_arr, cs, CY); z = np.interp(s_arr, cs, CZ)
