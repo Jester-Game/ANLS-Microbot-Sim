@@ -1415,9 +1415,18 @@ def run_swarm_fast(config):
                 import random
                 py_rng = random.Random(int(i * 1000 + step))
                 
-                # Create true 3D space
-                space = InterstitialSpace(is_tumor=is_tumor_branch)
-                space.populate(py_rng, n_cells=120)
+                # Create true 3D space. TUMOR branches draw from the ONE SHARED VoxelTumorGrid and
+                # DEPLETE it (record_lysis below) so bots can no longer re-kill the same cells
+                # (fixes the double-kill: previously a fresh independent 120-cell tumor per visit,
+                # which over-counts kills unboundedly at high swarm N). Non-tumor tissue uses a
+                # fresh healthy field (effectively infinite -> no shared depletion needed).
+                bot_pos_3d = None
+                if is_tumor_branch:
+                    bot_pos_3d = to_3d(s[i], 1.5e-3, float(theta[i]), centerline)
+                    space = InterstitialSpace.from_voxel_grid(voxel_grid, bot_pos_3d, 12000.0, py_rng)
+                else:
+                    space = InterstitialSpace(is_tumor=is_tumor_branch)
+                    space.populate(py_rng, n_cells=120)
                 
                 # Simulate 3D interstitial navigation (dwell = config knob, default locked 25s)
                 ir = simulate_interstitial(
@@ -1429,6 +1438,9 @@ def run_swarm_fast(config):
                 
                 ck_this = ir.get("cancer_kills", 0)
                 hk_this = ir.get("healthy_kills", 0)
+                if bot_pos_3d is not None and (ck_this or hk_this):
+                    voxel_grid.record_lysis(bot_pos_3d, 'cancer', ck_this)   # deplete the shared tumor
+                    voxel_grid.record_lysis(bot_pos_3d, 'healthy', hk_this)
                 c_kills[i] += ck_this
                 h_kills[i] += hk_this
                 ot_harm[i] += ir.get("offtarget_equiv", 0.0)   # sub-lethal healthy damage

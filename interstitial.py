@@ -467,10 +467,15 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                 stress, delta_sigma = compute_contact_stress(
                     1.5e-6, cell.radius, cell.stiffness, f_grad, bot_speed_um_s * 1e-6)
                 
-                cell.sigma_membrane += delta_sigma
+                # Only KILLABLE cells (cancer/healthy) accumulate membrane tension. neoendo/stromal
+                # are inert obstacles here (fixes the silent-sink bug where their stress was
+                # accumulated but never used or resolved). Anti-angiogenic neoendo lysis is a
+                # deferred fidelity item, not folded into the cancer/healthy headline.
+                if cell.cell_type in ('cancer', 'healthy'):
+                    cell.sigma_membrane += delta_sigma
                 cell.n_contacts += 1
                 total_contacts += 1
-                
+
                 # Check kill threshold
                 if cell.cell_type == 'cancer' and cell.sigma_membrane >= sigma_rupture_cancer:
                     cell.alive = False
