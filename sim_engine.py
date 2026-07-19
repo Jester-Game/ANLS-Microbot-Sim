@@ -1442,7 +1442,8 @@ def run_swarm_fast(config):
                 _si = np.where(active)[0]
                 _sidx = np.clip((s[_si] / artery_len * 9999).astype(int), 0, 9999)
                 _streamer.publish(step, s[_si], r[_si] * rad_table[_sidx],
-                                  theta[_si], c_kills[_si], in_cap[_si].astype(np.float32))
+                                  theta[_si], c_kills[_si], in_cap[_si].astype(np.float32),
+                                  bot_id=_si)   # _si = true backend bot indices -> 1:1 visual correspondence
 
     if _streamer is not None:
         _streamer.close()

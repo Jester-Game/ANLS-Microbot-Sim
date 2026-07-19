@@ -24,7 +24,7 @@ import struct
 import numpy as np
 
 MAGIC = b'BOTS'
-STRIDE = 5          # floats per bot in the payload
+STRIDE = 6          # floats per bot: x,y,z,cum_kills,in_cap,bot_id (id appended -> 1:1 backend correspondence)
 HEADER_FMT = '<II'  # frame_idx, n_bots
 
 
@@ -84,14 +84,17 @@ class BotStreamPublisher:
         self.cl_s, self.cl_pos, self.cl_T = centerline_arrays(centerline)
         self.n_sent = 0
 
-    def publish(self, frame_idx, s_bot, r_abs, theta, cum_kills, in_cap):
-        """Project active bots and broadcast one frame."""
+    def publish(self, frame_idx, s_bot, r_abs, theta, cum_kills, in_cap, bot_id=None):
+        """Project active bots and broadcast one frame.
+        bot_id = each bot's true backend index so the visual side maps 1:1 to the sim
+        (and can compute per-bot heading across frames as the active set changes)."""
         xyz = project_bots_3d(s_bot, r_abs, theta, self.cl_s, self.cl_pos, self.cl_T)
         n = xyz.shape[0]
         blob = np.empty((n, STRIDE), dtype=np.float32)
         blob[:, 0:3] = xyz
         blob[:, 3] = np.asarray(cum_kills, dtype=np.float32)
         blob[:, 4] = np.asarray(in_cap, dtype=np.float32)
+        blob[:, 5] = np.arange(n, dtype=np.float32) if bot_id is None else np.asarray(bot_id, dtype=np.float32)
         msg = MAGIC + struct.pack(HEADER_FMT, int(frame_idx) & 0xFFFFFFFF, n) + blob.tobytes()
         self.sock.send(msg)
         self.n_sent += 1
@@ -104,7 +107,8 @@ class BotStreamPublisher:
 
 
 def parse_frame(msg):
-    """Decode one stream message -> (frame_idx, arr[n,5]) or None if not a BOTS frame."""
+    """Decode one stream message -> (frame_idx, arr[n,6]) or None if not a BOTS frame.
+    Columns: 0:3=xyz, 3=cum_kills, 4=in_cap, 5=bot_id (true backend index)."""
     if len(msg) < 12 or msg[:4] != MAGIC:
         return None
     frame_idx, n = struct.unpack(HEADER_FMT, msg[4:12])
