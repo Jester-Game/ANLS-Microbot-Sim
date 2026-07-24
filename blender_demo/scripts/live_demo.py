@@ -92,7 +92,10 @@ def load_bot():
         d.objects = ["Microbot_Asy"]
     mb = [o for o in d.objects if o][0]; mb.name = "MicrobotSrc"
     bpy.context.collection.objects.link(mb)
-    for o in bpy.context.selected_objects: o.select_set(False)
+    # NB: use view_layer.objects, NOT context.selected_objects — the latter does not exist yet
+    # when a script runs at Blender GUI startup (works headless, fails in GUI).
+    for o in bpy.context.view_layer.objects:
+        if o.select_get(): o.select_set(False)
     mb.select_set(True); bpy.context.view_layer.objects.active = mb
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     from mathutils import Matrix
@@ -189,30 +192,32 @@ def push_frame(me, arr):
 
 
 # ---------------------------------------------------------------- run
-art = build_stage()
-botsrc, nose = load_bot()
-swarm_ob, swarm_me = build_swarm(botsrc, nose)
+def _run():
+    """Build the stage + swarm, then either self-test or connect to the live stream."""
+    art = build_stage()
+    botsrc, nose = load_bot()
+    swarm_ob, swarm_me = build_swarm(botsrc, nose)
 
-if HEADLESS_TEST:
-    # offline self-test: synthesise a frame so we can verify orientation wiring without a live sim
-    n = HEADLESS_TEST
-    t = np.linspace(0, 1, n)
-    arr = np.zeros((n, 6), dtype=np.float32)
-    arr[:, 0] = 0.02 + 0.15 * t; arr[:, 1] = 0.01 * np.sin(6 * t); arr[:, 2] = -0.005
-    arr[:, 4] = (t > 0.7).astype(np.float32); arr[:, 5] = np.arange(n)
-    push_frame(swarm_me, arr)                     # frame 1 (no history -> default heading)
-    arr[:, 0] += 0.004                            # frame 2 -> real velocity appears
-    push_frame(swarm_me, arr)
-    dg = bpy.context.evaluated_depsgraph_get()
-    inst = sum(1 for i in dg.object_instances if i.is_instance)
-    print(f"[live] HEADLESS TEST: {n} bots pushed, {inst} instances realised, "
-          f"attrs={'head' in swarm_me.attributes},{'state' in swarm_me.attributes}", flush=True)
-    out = REPO + "/blender_demo/output/live_demo_test.png"
-    bpy.context.scene.render.filepath = out
-    bpy.context.scene.render.image_settings.file_format = "PNG"
-    bpy.ops.render.render(write_still=True)
-    print(f"[live] TEST RENDER -> {out}", flush=True)
-else:
+    if HEADLESS_TEST:
+        n = HEADLESS_TEST
+        t = np.linspace(0, 1, n)
+        arr = np.zeros((n, 6), dtype=np.float32)
+        arr[:, 0] = 0.02 + 0.15 * t; arr[:, 1] = 0.01 * np.sin(6 * t); arr[:, 2] = -0.005
+        arr[:, 4] = (t > 0.7).astype(np.float32); arr[:, 5] = np.arange(n)
+        push_frame(swarm_me, arr)          # frame 1: no history -> default heading
+        arr[:, 0] += 0.004
+        push_frame(swarm_me, arr)          # frame 2: real velocity appears
+        dg = bpy.context.evaluated_depsgraph_get()
+        inst = sum(1 for i in dg.object_instances if i.is_instance)
+        print(f"[live] HEADLESS TEST: {n} bots pushed, {inst} instances realised, "
+              f"attrs={'head' in swarm_me.attributes},{'state' in swarm_me.attributes}", flush=True)
+        out = REPO + "/blender_demo/output/live_demo_test.png"
+        bpy.context.scene.render.filepath = out
+        bpy.context.scene.render.image_settings.file_format = "PNG"
+        bpy.ops.render.render(write_still=True)
+        print(f"[live] TEST RENDER -> {out}", flush=True)
+        return
+
     import zmq
     from stream import parse_frame
     _ctx = zmq.Context.instance(); _sock = _ctx.socket(zmq.SUB)
@@ -221,7 +226,7 @@ else:
     print(f"[live] SUB connected on {PORT} — start the sim with stream_port={PORT}", flush=True)
     _stats = {"frames": 0}
 
-    if "--live-capture" in ARGS:      # headless end-to-end proof: take N REAL frames, render, exit
+    if "--live-capture" in ARGS:        # headless end-to-end proof: N REAL frames, render, exit
         import time
         want = int(ARGS[ARGS.index("--live-capture") + 1]); got = 0; last = None; t0 = time.time()
         while got < want and time.time() - t0 < 180:
@@ -230,7 +235,7 @@ else:
             p = parse_frame(msg)
             if p: last = p[1]; push_frame(swarm_me, last); got += 1
         if last is None:
-            print("[live] LIVE CAPTURE FAILED: no frames from the sim", flush=True); sys.exit(2)
+            print("[live] LIVE CAPTURE FAILED: no frames from the sim", flush=True); return
         dg = bpy.context.evaluated_depsgraph_get()
         inst = sum(1 for i in dg.object_instances if i.is_instance)
         ic = int(last[:, 4].sum()); ids = last[:, 5].astype(int)
@@ -241,7 +246,7 @@ else:
         bpy.context.scene.render.image_settings.file_format = "PNG"
         bpy.ops.render.render(write_still=True)
         print(f"[live] LIVE RENDER -> {out}", flush=True)
-        sys.exit(0)
+        return
 
     def _tick():
         try:
@@ -258,3 +263,16 @@ else:
         return 0.03
 
     bpy.app.timers.register(_tick, persistent=True)
+    print("[live] streaming — bots will appear as the sim publishes", flush=True)
+
+
+def start():
+    """One-shot deferred entry for GUI mode (context is not ready at --python startup)."""
+    _run()
+    return None
+
+
+if bpy.app.background:
+    _run()                                               # headless: context ready immediately
+else:
+    bpy.app.timers.register(start, first_interval=0.5)   # GUI: wait one tick for a valid context
