@@ -41,7 +41,8 @@ HR = 1.2
 BOT_SIZE = 2.2e-4          # exaggerated so bots read at whole-vessel scale in the overview cameras
 CELL_SPACING = 5.85e-6
 CELL_BOX = (1.5e-4, 1.5e-4, 4.0e-4)
-CELL_TIME_SCALE = 0.0015   # labeled slowdown: core blood crosses this box in ~1 ms in real time
+CELL_TIME_SCALE = 0.030    # labeled slowdown. Real core blood crosses this box in ~1 ms, which is
+                           # a blur; this is fast enough to read as flowing while staying watchable.
 HERO_LENS = 55.0
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -66,7 +67,7 @@ def join_selected(name):
 
 
 def load_asset(path, target, name, rgba, is_obj=False, decimate=None, emit=0.0,
-               metal=0.0, rough=0.4, state_ramp=False, only=None):
+               metal=0.0, rough=0.4, state_ramp=False, only=None, tex=None):
     """only: exact object name to pull from a .blend. Without it we would join EVERY object in the
     file into one mesh (that silently turned the 26um microbot into a 220um blob of the whole scene)."""
     if is_obj:
@@ -97,16 +98,19 @@ def load_asset(path, target, name, rgba, is_obj=False, decimate=None, emit=0.0,
     if state_ramp:
         at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_type = "INSTANCER"; at.attribute_name = "state"
         rp = nt.nodes.new("ShaderNodeValToRGB")
-        rp.color_ramp.elements[0].color = (0.18, 0.88, 1.0, 1)     # transit: cyan
-        rp.color_ramp.elements[1].color = (1.0, 0.10, 0.75, 1)      # in capillary: magenta, so the
-        # DEVICE never reads as one of the gold platelets packed around it
+        # The bot is a POLISHED STEEL DEVICE, so it reads by specular highlights on its helix, not
+        # by glowing. Emission was blowing it to a featureless white lozenge. State is now a subtle
+        # tint on top of the metal instead of a floodlight.
+        rp.color_ramp.elements[0].color = (0.02, 0.10, 0.16, 1)     # transit: whisper of cool
+        rp.color_ramp.elements[1].color = (0.16, 0.02, 0.09, 1)     # in capillary: whisper of magenta
         nt.links.new(at.outputs["Fac"], rp.inputs["Fac"])
         nt.links.new(rp.outputs["Color"], b.inputs["Emission Color"])
-        nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
         b.inputs["Emission Strength"].default_value = emit
     elif emit > 0:
         b.inputs["Emission Color"].default_value = rgba
         b.inputs["Emission Strength"].default_value = emit
+    if tex:
+        wire_pbr(mat, tex)
     ob.data.materials.clear(); ob.data.materials.append(mat)
     bpy.ops.object.shade_smooth()
     ob.location = (0, 0, 0)
@@ -115,6 +119,53 @@ def load_asset(path, target, name, rgba, is_obj=False, decimate=None, emit=0.0,
     # framing an 8.7 m void around parked sources.
     ob.hide_viewport = ob.hide_render = True
     return ob
+
+
+MODELS = "/Users/sid/Downloads/ANLS_Models"
+TEX = {
+    # Real downloaded PBR sets. Note the double extension (.jpg.png) - that is how they are on disk.
+    "RBC": dict(base=f"{MODELS}/04_BloodClot_Fibrin/RBC_Base_Color.jpg.png",
+                rough=f"{MODELS}/04_BloodClot_Fibrin/RBC_Roughness.jpg.png",
+                metal=f"{MODELS}/04_BloodClot_Fibrin/RBC_Metallic.jpg.png",
+                normal=f"{MODELS}/04_BloodClot_Fibrin/RBC_Normal_OpenGL.jpg.png"),
+    "WBC": dict(base=f"{MODELS}/04_BloodClot_Fibrin/Lymphocyte_Base_Color.jpg.png",
+                rough=f"{MODELS}/04_BloodClot_Fibrin/Lymphocyte_Roughness.jpg.png",
+                metal=f"{MODELS}/04_BloodClot_Fibrin/Lymphocyte_Metallic.jpg.png",
+                normal=f"{MODELS}/04_BloodClot_Fibrin/Lymphocyte_Normal_OpenGL.jpg.png"),
+    "PLT": dict(base=f"{MODELS}/04_BloodClot_Fibrin/platelets_Base_Color.jpg.png",
+                rough=f"{MODELS}/04_BloodClot_Fibrin/platelets_Roughness.jpg.png",
+                metal=f"{MODELS}/04_BloodClot_Fibrin/platelets_Metallic.jpg.png",
+                normal=f"{MODELS}/04_BloodClot_Fibrin/platelets_Normal_OpenGL.jpg.png"),
+}
+
+
+def wire_pbr(mat, maps):
+    """Wire a real PBR map set into the Principled BSDF. Flat colours are what made the cells look
+    like plastic; these are Sid's own downloaded maps and the meshes carry UVs."""
+    nt = mat.node_tree
+    b = nt.nodes.get("Principled BSDF")
+    import os
+    def img(path, non_color):
+        if not os.path.exists(path):
+            print(f"[build] MISSING TEXTURE {path}", flush=True)
+            return None
+        n = nt.nodes.new("ShaderNodeTexImage")
+        n.image = bpy.data.images.load(path, check_existing=True)
+        if non_color:
+            n.image.colorspace_settings.name = "Non-Color"
+        return n
+    n = img(maps.get("base"), False)
+    if n: nt.links.new(n.outputs["Color"], b.inputs["Base Color"])
+    n = img(maps.get("rough"), True)
+    if n: nt.links.new(n.outputs["Color"], b.inputs["Roughness"])
+    n = img(maps.get("metal"), True)
+    if n: nt.links.new(n.outputs["Color"], b.inputs["Metallic"])
+    n = img(maps.get("normal"), True)
+    if n:
+        nm = nt.nodes.new("ShaderNodeNormalMap")
+        nt.links.new(n.outputs["Color"], nm.inputs["Color"])
+        nt.links.new(nm.outputs["Normal"], b.inputs["Normal"])
+    return mat
 
 
 def centerline():
@@ -208,10 +259,13 @@ am.use_backface_culling = False
 art.data.materials.append(am)
 
 w = bpy.data.worlds.new("W"); w.use_nodes = True
-w.node_tree.nodes["Background"].inputs[0].default_value = (0.025, 0.007, 0.007, 1)
+w.node_tree.nodes["Background"].inputs[0].default_value = (0.075, 0.020, 0.020, 1)  # warm bounce
 sc.world = w
-for rot, e in (((0.7, 0.2, 0.4), 3.2), ((-0.6, -0.3, 1.1), 2.0), ((0.2, 1.0, 0.5), 1.3)):
-    l = bpy.data.lights.new("Fill", "SUN"); l.energy = e
+for rot, e, col in (((0.7, 0.2, 0.4), 3.6, (1.0, 0.94, 0.88)),      # warm key
+                    ((-0.6, -0.3, 1.1), 1.5, (0.86, 0.90, 1.0)),     # cool fill
+                    ((0.2, 1.0, 0.5), 1.1, (1.0, 0.86, 0.80))):      # warm rim
+    l = bpy.data.lights.new("Fill", "SUN"); l.energy = e; l.color = col
+    l.angle = 0.35                                                    # soft shadows, not clinical
     o = bpy.data.objects.new("Fill", l); o.rotation_euler = rot
     bpy.context.collection.objects.link(o)
 
@@ -236,12 +290,14 @@ bpy.ops.object.shade_smooth()
 botsrc.location = (0, 0, 0)
 botsrc.hide_viewport = botsrc.hide_render = True
 
-herosrc = load_asset(BOT_SRC, 26e-6, "MicrobotHeroSrc", (0.62, 0.72, 0.88, 1),
-                     metal=0.75, rough=0.26, emit=6.0, state_ramp=True, only="Microbot_Asy")
+herosrc = load_asset(BOT_SRC, 26e-6, "MicrobotHeroSrc", (0.90, 0.92, 0.95, 1),
+                     metal=1.0, rough=0.14, emit=0.12, state_ramp=True, only="Microbot_Asy")
 print(f"[build] hero bot {describe(herosrc)}", flush=True)
-rbc = load_asset(RBC_OBJ, 8e-6, "RBCsrc", (0.72, 0.11, 0.09, 1), is_obj=True, decimate=0.05)
-wbc = load_asset(LIB + "/lymphocyte.blend", 12e-6, "WBCsrc", (0.93, 0.95, 1.0, 1), emit=0.25, decimate=0.10)
-plt = load_asset(LIB + "/platelet.blend", 4e-6, "PLTsrc", (1.0, 0.66, 0.06, 1), emit=0.5)
+rbc = load_asset(RBC_OBJ, 8e-6, "RBCsrc", (0.72, 0.11, 0.09, 1), is_obj=True, tex=TEX["RBC"])   # FULL 15,600 polys
+wbc = load_asset(LIB + "/lymphocyte.blend", 12e-6, "WBCsrc", (0.93, 0.95, 1.0, 1), tex=TEX["WBC"])   # FULL res
+# NO texture on the platelet: its 48-poly template carries no usable UVs, so the real map projects
+# as black/white speckle and they render as golf balls. A clean material beats a broken texture.
+plt = load_asset(LIB + "/platelet.blend", 4e-6, "PLTsrc", (0.94, 0.72, 0.34, 1), rough=0.35, metal=0.0)
 
 
 # ---------------------------------------------------------------- baked swarm
@@ -360,7 +416,7 @@ drop = (ctype == 0) & (rf > 0.88) & (rng.uniform(0, 1, len(rf)) < 0.70)   # cell
 # down -Z at it; without this, cells between lens and bot bury it completely. A swimming 26um bot
 # does displace the cells immediately around it, so a small clearance is physical, but the length
 # of the tunnel toward the camera is a labelled viewing device, not a claim about the flow.
-R_TUNNEL, Z_TUNNEL = 42e-6, 40e-6
+R_TUNNEL, Z_TUNNEL = 20e-6, 18e-6
 tunnel = (np.sqrt(P[:, 1] ** 2 + P[:, 2] ** 2) < R_TUNNEL) & (P[:, 0] < Z_TUNNEL)
 drop = drop | tunnel
 keep = (~drop) & (rf <= 1.0)
@@ -458,7 +514,7 @@ c = cams[1].constraints.new("TRACK_TO"); c.target = tgt
 c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
 cams[4].data.type = "ORTHO"; cams[4].data.ortho_scale = 0.26
 
-HERO_BACK = 2.6e-4   # broadside standoff: 26um bot spans ~15% of frame at 55mm
+HERO_BACK = 9.0e-5   # broadside: 26um bot spans ~45% of frame; 8um RBC ~14% (Sid's reference scale)
 for k in range(NF):
     hp = Vector(tuple(hero_track[k]))
     nxt = Vector(tuple(hero_track[min(k + 1, NF - 1)]))
@@ -544,7 +600,7 @@ view.write(
     "    close = n in (2, 3)          # close views use the REAL 26um microbot\n"
     "    for k in ('RBCcloud','WBCcloud','PLTcloud'):\n"
     "        o = bpy.data.objects[k]; o.hide_viewport = o.hide_render = not hero\n"
-    "    for k, on in (('Swarm', not close), ('SwarmTrueScale', close), ('Artery', not hero)):\n"
+    "    for k, on in (('Swarm', not close), ('SwarmTrueScale', close), ('Artery', True)):\n"
     "        o = bpy.data.objects[k]; o.hide_viewport = o.hide_render = not on\n"
     "    for a in bpy.context.screen.areas:\n"
     "        if a.type == 'VIEW_3D':\n"
