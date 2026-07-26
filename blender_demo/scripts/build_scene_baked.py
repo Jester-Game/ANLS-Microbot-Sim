@@ -97,10 +97,12 @@ def load_asset(path, target, name, rgba, is_obj=False, decimate=None, emit=0.0,
     if state_ramp:
         at = nt.nodes.new("ShaderNodeAttribute"); at.attribute_type = "INSTANCER"; at.attribute_name = "state"
         rp = nt.nodes.new("ShaderNodeValToRGB")
-        rp.color_ramp.elements[0].color = (0.18, 0.88, 1.0, 1)
-        rp.color_ramp.elements[1].color = (1.0, 0.32, 0.08, 1)
+        rp.color_ramp.elements[0].color = (0.18, 0.88, 1.0, 1)     # transit: cyan
+        rp.color_ramp.elements[1].color = (1.0, 0.10, 0.75, 1)      # in capillary: magenta, so the
+        # DEVICE never reads as one of the gold platelets packed around it
         nt.links.new(at.outputs["Fac"], rp.inputs["Fac"])
         nt.links.new(rp.outputs["Color"], b.inputs["Emission Color"])
+        nt.links.new(rp.outputs["Color"], b.inputs["Base Color"])
         b.inputs["Emission Strength"].default_value = emit
     elif emit > 0:
         b.inputs["Emission Color"].default_value = rgba
@@ -327,6 +329,13 @@ gy = (np.arange(ny) - (ny - 1) / 2) * CELL_SPACING
 gz = (np.arange(nz) - (nz - 1) / 2) * CELL_SPACING
 P = np.stack(np.meshgrid(gx, gy, gz, indexing="ij"), -1).reshape(-1, 3)
 P += rng.uniform(-0.3, 0.3, P.shape) * CELL_SPACING
+# Push the field downstream: span [-0.18L, +0.82L] instead of [-0.5L, +0.5L] so the near face sits
+# well beyond the lens and the hero bot is not occluded by giant foreground cells.
+# The hero camera views the bot BROADSIDE (across the flow), because looking ALONG the flow shows a
+# 26um bot end-on as a 3um dot. So the field is shifted off the camera along N (local x), and the
+# flow axis (local z) stays symmetric so cells stream across the frame.
+BOX_SHIFT = 0.34 * CELL_BOX[0]
+P[:, 0] += BOX_SHIFT
 
 # radial fraction of each cell, measured at the hero's own position in the vessel
 # Sample the blood composition where the bot ends up doing its work (wall-adherent at the tumor),
@@ -347,6 +356,13 @@ ctype = np.zeros(len(rf), dtype=np.int8)
 ctype[roll < p_plt] = 2
 ctype[(roll >= p_plt) & (roll < p_plt + p_wbc)] = 1
 drop = (ctype == 0) & (rf > 0.88) & (rng.uniform(0, 1, len(rf)) < 0.70)   # cell-free layer: a depletion
+# CLEARANCE TUNNEL in front of the hero bot. The bot sits at local (0,0,0) and the camera looks
+# down -Z at it; without this, cells between lens and bot bury it completely. A swimming 26um bot
+# does displace the cells immediately around it, so a small clearance is physical, but the length
+# of the tunnel toward the camera is a labelled viewing device, not a claim about the flow.
+R_TUNNEL, Z_TUNNEL = 42e-6, 40e-6
+tunnel = (np.sqrt(P[:, 1] ** 2 + P[:, 2] ** 2) < R_TUNNEL) & (P[:, 0] < Z_TUNNEL)
+drop = drop | tunnel
 keep = (~drop) & (rf <= 1.0)
 vz = V_CENTER * (1.0 - np.clip(rf, 0, 1) ** 2)      # Poiseuille speed at each cell's own radius
 print(f"[build] blood @ rf={math.sqrt(u0*u0+v0*v0)/R0:.2f}: "
@@ -442,7 +458,7 @@ c = cams[1].constraints.new("TRACK_TO"); c.target = tgt
 c.track_axis = "TRACK_NEGATIVE_Z"; c.up_axis = "UP_Y"
 cams[4].data.type = "ORTHO"; cams[4].data.ortho_scale = 0.26
 
-HERO_BACK = CELL_BOX[2] / 2.0 + 60e-6
+HERO_BACK = 2.6e-4   # broadside standoff: 26um bot spans ~15% of frame at 55mm
 for k in range(NF):
     hp = Vector(tuple(hero_track[k]))
     nxt = Vector(tuple(hero_track[min(k + 1, NF - 1)]))
@@ -460,7 +476,7 @@ for k in range(NF):
     # hero: stand off along the VESSEL tangent so we are never inside the blood box
     _, _, Nv, Bv, Tv = frame_at(cl, nearest_s(cl, np.array(hp)))
     cams[3].data.lens = HERO_LENS
-    cams[3].location = hp - Tv * HERO_BACK + Nv * (CELL_BOX[0] * 0.12) + Bv * (CELL_BOX[1] * 0.08)
+    cams[3].location = hp - Nv * HERO_BACK + Bv * (CELL_BOX[1] * 0.10) + Tv * (CELL_BOX[2] * 0.05)
     cams[3].rotation_euler = (hp - cams[3].location).to_track_quat("-Z", "Y").to_euler()
     cams[3].keyframe_insert("location", frame=k + 1); cams[3].keyframe_insert("rotation_euler", frame=k + 1)
     cams[4].location = Vector((ctr.x, ctr.y, ctr.z + 0.30))
