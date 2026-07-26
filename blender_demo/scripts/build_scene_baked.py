@@ -107,8 +107,11 @@ def load_asset(path, target, name, rgba, is_obj=False, decimate=None, emit=0.0,
         b.inputs["Emission Strength"].default_value = emit
     ob.data.materials.clear(); ob.data.materials.append(mat)
     bpy.ops.object.shade_smooth()
-    ob.location = (5, 5, 5)                       # park sources well outside the vessel
-    ob.hide_render = ob.hide_viewport = False     # a hidden source hides its instances
+    ob.location = (0, 0, 0)
+    # MEASURED in Blender 5.0: hiding an instance SOURCE does NOT hide its instances (3/3 survive
+    # hide_render and hide_viewport). Hiding them keeps the outliner clean and stops View-All from
+    # framing an 8.7 m void around parked sources.
+    ob.hide_viewport = ob.hide_render = True
     return ob
 
 
@@ -225,10 +228,11 @@ _rp.color_ramp.elements[1].color = (1.0, 0.32, 0.08, 1)
 _nt.links.new(_at.outputs["Fac"], _rp.inputs["Fac"])
 _nt.links.new(_rp.outputs["Color"], _b.inputs["Emission Color"])
 _nt.links.new(_rp.outputs["Color"], _b.inputs["Base Color"])
-_b.inputs["Emission Strength"].default_value = 7.0
+_b.inputs["Emission Strength"].default_value = 2.0   # AgX washes anything brighter to pure white
 botsrc.data.materials.clear(); botsrc.data.materials.append(_mm)
 bpy.ops.object.shade_smooth()
-botsrc.hide_render = botsrc.hide_viewport = False
+botsrc.location = (0, 0, 0)
+botsrc.hide_viewport = botsrc.hide_render = True
 
 herosrc = load_asset(BOT_SRC, 26e-6, "MicrobotHeroSrc", (0.62, 0.72, 0.88, 1),
                      metal=0.75, rough=0.26, emit=6.0, state_ramp=True, only="Microbot_Asy")
@@ -431,7 +435,7 @@ for idx, nm in ((1, "Cam1_Overview"), (2, "Cam2_InLumenFollow"), (3, "Cam3_HeroF
 allp = PTS
 mid = allp.mean(axis=0)
 cams[1].data.lens = 35
-cams[1].location = Vector((mid[0] + 0.16, mid[1] - 0.20, mid[2] + 0.12))
+cams[1].location = Vector((mid[0] + 0.115, mid[1] - 0.145, mid[2] + 0.085))
 tgt = bpy.data.objects.new("CamTarget", None); tgt.location = Vector(tuple(mid))
 bpy.context.collection.objects.link(tgt)
 c = cams[1].constraints.new("TRACK_TO"); c.target = tgt
@@ -472,13 +476,24 @@ for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE"):
         sc.render.engine = e; break
     except TypeError:
         continue
+sc.view_settings.view_transform = "Standard"      # AgX turned the emissive swarm into a white blob
 for scr in bpy.data.screens:
     for ar in scr.areas:
         if ar.type == "VIEW_3D":
             for sp in ar.spaces:
                 if sp.type == "VIEW_3D":
                     sp.clip_start, sp.clip_end = 1e-6, 100.0
-                    sp.shading.type = "RENDERED"
+                    # MEASURED: "RENDERED" does NOT survive a headless save (reloads as SOLID).
+                    # "MATERIAL" does, and with scene world+lights it looks the same here.
+                    sp.shading.type = "MATERIAL"
+                    sp.shading.use_scene_world = True
+                    sp.shading.use_scene_lights = True
+                    sp.overlay.show_floor = False          # a 1 m grid dwarfs a 0.23 m artery
+                    sp.overlay.show_axis_x = sp.overlay.show_axis_y = False
+                    sp.overlay.show_extras = False
+                    sp.show_gizmo = False
+                    if sp.region_3d is not None:
+                        sp.region_3d.view_perspective = "CAMERA"
 
 # a text datablock so the .blend documents itself inside Blender
 txt = bpy.data.texts.new("ANLS_README")
