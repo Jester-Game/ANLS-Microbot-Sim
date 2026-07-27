@@ -1,0 +1,87 @@
+# ANLS Project — Claude Code Rules
+
+## This file is ONLY for ~/Downloads/ANLS_Rebuild/
+## Global rules are in ~/.claude/CLAUDE.md
+
+## Session Start (MANDATORY — run these before any work)
+```bash
+# 1. Open ANLS brain
+cat ~/Documents/ANLSVault/07-Brain/ANLS-Brain.md
+
+# 2. Git state
+cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
+
+# 3. Sanity benchmark (use_ai=True — the realistic v3-real controller is REQUIRED;
+#    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
+#    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
+#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~1389c/98.7%
+#    (2026-07-18: shared-tumor fix — bots now DEPLETE one VoxelTumorGrid instead of each getting a
+#    fresh independent 120-cell tumor. *** CORRECTION 2026-07-26: the claim that kills use the real
+#    zoned composition is FALSE. MEASURED: activate_cells returns EMPTY on 83.4% of calls, so
+#    interstitial.py:197-215 silently falls back to a HARDCODED 72% cancer field. See
+#    vault 08-Codebase/CRITICAL-2026-07-26-kill-pipeline.md. Kill counts are NOT a trustworthy
+#    yield (re-entry inflation 1.9x-5.9x, no visited_caps guard in run_swarm_fast, 31 of 44 caps
+#    unreachable). SELECTIVITY (~98.7%) does survive. ***
+#    Cancer kills dropped from the inflated 2178 to the honest ~1389; selectivity held 98.7%. NOT a
+#    regression — the old number double-counted. STATUS check still passes at sel>90.)
+env -u PYTHONPATH OMP_NUM_THREADS=1 /Users/sid/miniforge3/envs/chrono_env/bin/python -c "
+from sim_engine import SimConfig, run_swarm_fast
+res = run_swarm_fast(SimConfig(n_heroes=0, seed=42, dt=2e-3, max_time=120.0, use_immune=True, use_ai=True, n_swarm=300, save_trajectory=False, centerline_csv='centerline_blender_FULL.csv', tumor_s_absolute=0.050))
+tc=res.swarm_cancer_kills; th=res.swarm_healthy_kills
+sel=tc/(tc+max(th,1))*100
+print(f'SANITY: {tc}c/{th}h sel={sel:.1f}%')
+print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEED')
+" 2>&1 | grep -E "SANITY:|STATUS:"
+```
+
+## Physics Rules (NEVER VIOLATE)
+- sigma_rupture_cancer = 1.5 mN/m — cancer cells SOFTER, NEVER change without Wolfram + citation
+- sigma_rupture_healthy = 3.83 mN/m (Tan 2011)
+- rotlet torque = 6.99e-17 Nm — was 858x wrong, never again
+- V_PROP_WALL = 95.4 um/s (Rodenborn 2013)
+- F_GRAD_0 = 1.054e-10 N
+- 8 tumor gates: 47.84, 50.97, 53.08, 53.69, 66.07, 69.63, 72.52, 76.83mm
+- No try/except/pass anywhere
+- Bot moves WITH flow. Never upstream.
+- Every constant needs: Wolfram output + physical reasoning + citation
+
+## Reference Benchmark (a tripwire for MY regressions — NOT a floor to enforce)
+# Updated 2026-06-17 (PM): REALISTIC v3-real deployment. run_swarm_fast now uses the
+# global-coil controller (ppo_v3_real_best.pth) sensing only aggregate back-EMF,
+# gradient-driven radial model (rf_eq=0.55+0.40*grad, relax over TAU_R), entry by
+# wall-proximity+geometry (no ground-truth evidence gate). use_ai=False => 0 kills
+# (control is now physically essential — the old "no-AI" free-ride rig is gone).
+# 1000 bots, 300s, use_ai=True, catheter spawn s=5mm. SINGLE-THREAD (OMP_NUM_THREADS=1).
+# Updated 2026-07-18 (shared-tumor fix, commit 5765747): bots now DEPLETE one VoxelTumorGrid
+# *** 2026-07-26: the 'kills use the real zoned composition' claim here is FALSE - see the
+# correction at the top of this file. These kill counts carry 1.9x-5.9x re-entry inflation and
+# come overwhelmingly from a hardcoded 72% fallback field. Treat them as a REGRESSION TRIPWIRE
+# ONLY, never as a therapeutic yield. The selectivity column IS meaningful. ***
+seed=42:  8825c/112h  sel=98.7%
+seed=100: 8608c/133h  sel=98.5%
+seed=200: 8472c/109h  sel=98.7%
+# PRE-FIX (pre-2026-07-18, per-visit independent tumors, INFLATED): seed42 13186c/198h,
+# seed100 12858c/196h, seed200 12881c/204h. Selectivity unchanged (~98.5-98.7%, physical:
+# cancer-soft + geometry). entries metric dropped (counts grants; varies) — track kills+sel only.
+
+## After Any sim_engine.py Change (MANDATORY)
+Run the 3-seed benchmark and COMPARE to the reference above.
+- If a change moves kills/selectivity, find out WHY before doing anything.
+- Revert ONLY if the change introduced a bug (non-physical behaviour). NEVER revert
+  a change just because it revealed LOWER true performance — report the honest number.
+- The ~95% figure is NOT a floor to enforce. Physics alone gives ~94-96% selectivity
+  (healthy caps yield ~0 kills; tumor caps ~3.83c/0.11h per entry — measured 2026-06-17).
+  The evidence gate adds the rest. Rigging = hiding honest results. We do not do that.
+
+## After Completing Any Task (MANDATORY)
+1. Save to agentmemory with what changed and what comes next
+2. Update ~/Documents/ANLSVault/06-Daily/YYYY-MM-DD.md
+3. Git commit if benchmark passes
+
+## Wolfram Required For
+Any physics formula, constant derivation, or numerical verification.
+Use: mcp__Wolfram__WolframLanguageEvaluator
+Show output before implementing.
+
+## Pre-Video Task List
+See ~/Documents/ANLSVault/02-Simulation/Tasks.md
