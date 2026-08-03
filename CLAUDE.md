@@ -14,7 +14,7 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 # 3. Sanity benchmark (use_ai=True — the realistic v3-real controller is REQUIRED;
 #    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
 #    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
-#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~1389c/98.7%
+#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~824c/96.6% (2026-08-03 real-geometry rebuild; was 1389c/98.7%)
 #    (2026-07-18: shared-tumor fix — bots now DEPLETE one VoxelTumorGrid instead of each getting a
 #    fresh independent 120-cell tumor. *** CORRECTION 2026-07-26: the claim that kills use the real
 #    zoned composition is FALSE. MEASURED: activate_cells returns EMPTY on 83.4% of calls, so
@@ -72,10 +72,31 @@ print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEE
 # come overwhelmingly from a hardcoded 72% fallback field. Treat them as a REGRESSION TRIPWIRE
 # ONLY, never as a therapeutic yield. The selectivity column IS meaningful. ***
 # Updated 2026-08-02 (commit 06c856a): ONE VISIT PER FENESTRATION + capillary tie-break.
+# *** SUPERSEDED 2026-08-03 by the real-geometry rebuild. Kept for the record only. ***
 seed=42:  6256c/76h   sel=98.80%
 seed=100: 6101c/101h  sel=98.37%
 seed=200: 6000c/76h   sel=98.75%
-# RE-VERIFIED 2026-08-03 after correcting F_GRAD_0 (1.054e-10 -> 1.084038e-10, +2.85%) AND
+#
+# ================== CURRENT REFERENCE (2026-08-03, real capillary geometry) ==================
+# The engine now uses the 523 real vessel paths from vessel_endpoints_mapped_523.csv, grouped by
+# their shared roots into 28 real arteriole mouths feeding 523 terminals. Kills are sampled at the
+# terminal the bot actually travelled to, not at the artery wall.
+seed=42:  1337c/68h   sel=95.16%
+seed=100: 1345c/54h   sel=96.14%
+seed=200: 1291c/53h   sel=96.06%
+# tumor grid returned EMPTY on 0.0% of visits on all three seeds (was 84.6%).
+# THIS IS THE FIRST BENCHMARK WHERE EVERY KILL COMES FROM THE REAL ZONED TUMOUR.
+# Cancer fell 6256 -> 1337 (-79%) across three compounding corrections, each measured separately:
+#   1. artery-wall sampling -> real terminal:   6256 -> 2950   (killed the 72% synthetic field)
+#   2. azimuthal choice of fenestration:        2950 -> ~2950  (correct, but small: mouths sharing
+#                                                               a root have IDENTICAL azimuth)
+#   3. one visit per real ARTERIOLE, not per path: -> 1337     (cap_visited was per-PATH, so a bot
+#      could re-enter the SAME physical fenestration up to 80 times — a third re-entry inflation)
+# Seed variance also collapsed: spread was 1736-4768 (175%) before step 3, now 1291-1345 (4%).
+# Reproduce the geometry claims with: python tools/verify_tumor_geometry.py  (exit 0 = all hold)
+# SANITY (120s, 300 bots) is now 824c/29h/96.6%, replacing the old 1389c/18h/98.7%.
+#
+# HISTORICAL NOTE on the superseded block above — RE-VERIFIED 2026-08-03 after correcting F_GRAD_0 (1.054e-10 -> 1.084038e-10, +2.85%) AND
 # unshadowing it in interstitial.py. All three seeds came back BYTE-IDENTICAL to the numbers above.
 # *** HOW SENSITIVE THIS TRIPWIRE ACTUALLY IS — MEASURED, READ THIS BEFORE TRUSTING IT ***
 # The kill model is QUANTIZED. One contact never ruptures a cell (delta_sigma = 0.349 mN/m vs a

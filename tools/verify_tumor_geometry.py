@@ -135,7 +135,19 @@ def main():
         print("  [PASS] feeding-gate tips sit inside the shell, so activate_cells returns real "
               "cells and the hardcoded 72% fallback is never reached")
 
-    print("\n6. Shell constants agree between sim_engine.py and tumor.py")
+    print("\n6. Topology: the 523 rows are PATHS, not independent vessels")
+    ur = np.unique(np.round(root, 9), axis=0)
+    ut = np.unique(np.round(tip, 9), axis=0)
+    print(f"  distinct ROOT points (real arteriole mouths off the artery): {len(ur)}")
+    print(f"  distinct TIP  points (terminals in tissue):                  {len(ut)}")
+    if len(ur) >= len(rows) * 0.5:
+        fails.append("roots are not shared — topology assumption wrong")
+        print("  [FAIL] roots are not shared, so grouping rows into arterioles is wrong")
+    else:
+        print(f"  [PASS] rows share roots ({len(rows)} paths -> {len(ur)} mouths), so sim_engine "
+              f"is right to group them; a row is NOT a fenestration")
+
+    print("\n7. Shell constants agree between sim_engine.py and tumor.py")
     se = open(os.path.join(ROOT, "sim_engine.py")).read()
     tu = open(os.path.join(ROOT, "tumor.py")).read()
     se_ok = "_ACTIVATION_SHELL = 1.5 * 0.006" in se

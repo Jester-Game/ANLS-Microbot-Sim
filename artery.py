@@ -115,30 +115,66 @@ def to_3d(s: float, r: float, theta: float,
     if r < 1e-6 or cp.r < 1e-6:
         return center
     
+    frame = radial_frame(cp)
+    if frame is None:
+        return center
+    N, B = frame
+
+    offset = r * (math.cos(theta) * N + math.sin(theta) * B)
+    return center + offset
+
+
+def radial_frame(cp):
+    """The (N, B) basis of the cross-section at a centerline point, or None if degenerate.
+
+    Extracted verbatim out of to_3d 2026-08-03 so exactly ONE definition of "which way is theta=0"
+    exists. azimuth_of() below is the angular inverse of to_3d and MUST use the same basis;
+    duplicating these eight lines would let the forward and inverse maps drift apart silently,
+    which is the same defect class as a physics constant re-typed in two places.
+    """
     T = cp.T
     T_norm = np.linalg.norm(T)
     if T_norm < 1e-10:
-        return center
+        return None
     T = T / T_norm
-    
+
     # Stable normal computation using double cross product
     # Pick reference vector most perpendicular to T
     ref = np.array([0, 0, 1])
     if abs(np.dot(T, ref)) > 0.9:
         ref = np.array([1, 0, 0])
-    
+
     # First cross gives a vector perpendicular to T
     N = np.cross(T, ref)
     n_norm = np.linalg.norm(N)
     if n_norm < 1e-10:
-        return center
+        return None
     N = N / n_norm
-    
+
     # B completes the right-handed frame
     B = np.cross(T, N)
-    
-    offset = r * (math.cos(theta) * N + math.sin(theta) * B)
-    return center + offset
+    return N, B
+
+
+def azimuth_of(point, s: float, cl: List[CenterlinePoint]) -> float:
+    """Azimuth theta of a world-space point about the centerline at arc-length s.
+
+    The angular inverse of to_3d: to_3d(s, r, azimuth_of(P, s, cl), cl) lies on the ray from the
+    centerline through P, for any r > 0. Used to ask WHICH of the many capillaries sharing one
+    branch site a wall-pinned bot is actually next to, rather than taking whichever happened to be
+    first in the CSV. Returns 0.0 where the frame is degenerate or the point sits on the axis.
+    """
+    cp = interpolate_centerline(cl, s)
+    center = np.array([cp.x, cp.y, cp.z])
+    frame = radial_frame(cp)
+    if frame is None:
+        return 0.0
+    N, B = frame
+    v = np.asarray(point, dtype=float) - center
+    v_n, v_b = float(np.dot(v, N)), float(np.dot(v, B))
+    if abs(v_n) < 1e-15 and abs(v_b) < 1e-15:
+        return 0.0
+    return math.atan2(v_b, v_n)
 
 
 def wall_distance(s: float, r: float,

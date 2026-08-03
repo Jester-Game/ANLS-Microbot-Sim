@@ -66,7 +66,7 @@ from constants import (
 from artery import (
     CenterlinePoint, load_centerline_from_csv,
     interpolate_centerline, to_3d, wall_distance,
-    clamp_radial_position,
+    clamp_radial_position, azimuth_of,
 )
 from bot import (
     BotState, STATE_TRAVEL, STATE_TUMOR, STATE_CAP, STATE_DONE,
@@ -1084,13 +1084,46 @@ def run_swarm_fast(config):
     if not _vrows:
         raise RuntimeError(f"{_vep} is empty — real capillary geometry is required, there is no "
                            f"fallback. Regenerate it with scripts/map_endpoints.py.")
-    cap_s        = np.array([float(r["nearest_s"]) for r in _vrows])
-    cap_tip_3d   = np.array([[float(r["tip_x"]), float(r["tip_y"]), float(r["tip_z"])]
-                             for r in _vrows])
-    cap_radius   = np.array([float(r["radius"]) for r in _vrows])
+    # WHAT THE 523 ROWS ACTUALLY ARE — measured, because the naming misleads. Each row is named
+    # `dijkstra_skel<N>_<M>_tip<K>`: it is a PATH through a skeletonised vessel tree, not an
+    # independent vessel off the artery. MEASURED: 523 rows resolve to only 28 DISTINCT ROOT points
+    # but 521 DISTINCT TIPS, and rows sharing a root share it exactly (all 80 rows at s=47.84mm have
+    # byte-identical roots and therefore an azimuthal spread of exactly zero).
+    #
+    # So the real topology is 28 arteriole mouths off the artery, each feeding a tree that ends in
+    # many terminals. Treating each row as its own capillary was wrong twice: it gave one arteriole
+    # 111 independent capacities, and — because arc-length and azimuth cannot separate rows that
+    # share a root — selection fell through to CSV order, so every bot entering an arteriole came
+    # out at the SAME single tip and lysed the same patch of tumour over and over.
+    _row_s    = np.array([float(r["nearest_s"]) for r in _vrows])
+    _row_tip  = np.array([[float(r["tip_x"]), float(r["tip_y"]), float(r["tip_z"])] for r in _vrows])
+    _row_root = np.array([[float(r["root_x"]), float(r["root_y"]), float(r["root_z"])]
+                          for r in _vrows])
+    _row_rad  = np.array([float(r["radius"]) for r in _vrows])
+
+    # Group rows into real arterioles by their shared root point.
+    _uniq_roots, _row_group = np.unique(np.round(_row_root, 9), axis=0, return_inverse=True)
+    _n_art = len(_uniq_roots)
+    cap_root_3d = _uniq_roots
+    cap_s       = np.array([_row_s[_row_group == g][0] for g in range(_n_art)])
+    cap_radius  = np.array([_row_rad[_row_group == g][0] for g in range(_n_art)])
+    # Every terminal each arteriole can deliver a bot to. This is where lysis actually happens.
+    cap_tips    = [_row_tip[_row_group == g] for g in range(_n_art)]
+    print(f"  capillary topology: {len(_vrows)} skeleton paths -> {_n_art} real arteriole mouths, "
+          f"{sum(len(t) for t in cap_tips)} terminals")
     # Seed the voxel grid's angiotropism from the real TERMINI, not from artery-wall points. Tumour
     # vasculature is densest where vessels end, which is what the 4x boost is meant to represent.
-    cap_positions_3d = [tuple(p) for p in cap_tip_3d]
+    # Seed angiotropism from EVERY real terminal, not one point per arteriole: tumour vasculature is
+    # densest where vessels end, and there are 521 terminals against 28 mouths.
+    cap_positions_3d = [tuple(p) for p in _row_tip]
+
+    # AZIMUTH of each arteriole mouth around the artery, from its real root.
+    # Arc-length alone cannot separate mouths — MEASURED: the 28 mouths sit at only 22 distinct
+    # arc-lengths, so some are exactly tied on s. A wall-pinned bot enters the fenestration it is
+    # physically NEXT TO, and azimuth_of() is the exact angular inverse of to_3d (verified to
+    # 2e-14 rad over 2000 random round-trips), so that is decidable from real geometry.
+    cap_theta = np.array([azimuth_of(cap_root_3d[k], float(cap_s[k]), centerline)
+                          for k in range(_n_art)])
 
     voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006,
                                capillary_positions=cap_positions_3d, seed=config.seed)
@@ -1138,10 +1171,21 @@ def run_swarm_fast(config):
     # A capillary is tumour-feeding iff its real TIP lies inside the SAME shell activate_cells uses.
     # One threshold, one source of truth, no window where the two disagree.
     _ACTIVATION_SHELL = 1.5 * 0.006          # must equal tumor.py activate_cells: 1.5 * self.radius
-    _cap_tip_dist = np.linalg.norm(cap_tip_3d - _tc, axis=1)
-    cap_tumor = _cap_tip_dist <= _ACTIVATION_SHELL
-    print(f"  cap_tumor (real tips vs {_ACTIVATION_SHELL*1e3:.0f}mm activation shell): "
-          f"{int(cap_tumor.sum())}/{len(cap_s)} caps tumor-feeding")
+    # Per TERMINAL, because that is where the bot ends up. An arteriole is tumour-feeding if any of
+    # its terminals reaches the shell, but whether a GIVEN bot meets tumour depends on which
+    # terminal it came out at, so the authoritative test is applied per exit, not per arteriole.
+    _tip_is_tumor = [np.linalg.norm(t - _tc, axis=1) <= _ACTIVATION_SHELL for t in cap_tips]
+    cap_tumor = np.array([bool(m.any()) for m in _tip_is_tumor])
+    _n_tum_tips = int(sum(int(m.sum()) for m in _tip_is_tumor))
+    print(f"  tumor-feeding (real terminals vs {_ACTIVATION_SHELL*1e3:.0f}mm activation shell): "
+          f"{int(cap_tumor.sum())}/{_n_art} arterioles, {_n_tum_tips}/"
+          f"{sum(len(t) for t in cap_tips)} terminals")
+    # Round-robin cursor per arteriole. Successive bots down the same arteriole come out at
+    # DIFFERENT terminals instead of all arriving at the same one. This is a modelling choice, not
+    # a derived result: the real determinant is which branch a bot takes at each bifurcation, which
+    # this engine does not resolve. Stated plainly so it is never quoted as physics. Deterministic,
+    # so runs stay reproducible.
+    cap_tip_cursor = np.zeros(_n_art, dtype=np.int64)
     
     # Occupancy capacity per capillary: at most 10% of the lumen cross-section may be bot.
     # Radius now comes from the real vessel geometry (the `radius` column of the mapped CSV, the
@@ -1177,6 +1221,8 @@ def run_swarm_fast(config):
     # "physically cannot re-enter same fenestration") and that this engine never had.
     # n x 44 booleans: 44 MB even at n=1e6, which is affordable and is the honest way to track it.
     cap_visited = np.zeros((n, len(cap_s)), dtype=bool)
+    # Which terminal of its current arteriole each bot is heading for; -1 = not assigned.
+    _bot_tip_idx = np.full(n, -1, dtype=np.int64)
     # INVARIANTS. These exist so the numbers are CHECKABLE instead of trusted. They are reported at
     # the end of every run; silence is not evidence, the counters are.
     _inv = {"entries": 0, "caps_used": set(), "reentries": 0,
@@ -1375,11 +1421,24 @@ def run_swarm_fast(config):
                     dmin = float(dists.min())
                     if dmin > 0.002:
                         continue
-                    # TIE-BREAK, not argmin. cap_s has 44 entries but only 13 DISTINCT arc-lengths
-                    # (branches are stacked 2 and 4 deep at one site). np.argmin returns the FIRST
-                    # minimum on ties, so 31 of the 44 capillaries were structurally unreachable and
-                    # only 2 of the 8 tumor gates were ever visited. Choose among all tied candidates.
-                    cand = np.where(dists <= dmin + 1e-9)[0]
+                    # NEAREST UNVISITED WITHIN THE ENTRY WINDOW.
+                    #
+                    # This used to be `dists <= dmin + 1e-9` — a tie window written when cap_s was
+                    # the hardcoded 44-entry array with only 13 DISTINCT arc-lengths, where the job
+                    # was to stop np.argmin from always picking the first of a stack of duplicates.
+                    # On the real 523-vessel geometry the arc-lengths are essentially all distinct,
+                    # so that window matches exactly ONE capillary and silently collapses back to
+                    # argmin. A bot sitting next to a capillary it had already spent would give up
+                    # rather than try the second-nearest, so only 11-13 of 523 capillaries were ever
+                    # reached and seed variance was large (1736-4768 cancer kills).
+                    #
+                    # The window is already defined: `dmin > 0.002` above says a bot can enter any
+                    # capillary whose mouth is within 2mm. So consider ALL of them, ordered by
+                    # distance, and take the nearest that is unvisited and has room. Nothing about
+                    # the physics changes — same 2mm reach, same one-visit-per-fenestration rule,
+                    # same capacity limit — it just stops discarding the legal alternatives.
+                    cand = np.where(dists <= 0.002)[0]
+                    cand = cand[np.argsort(dists[cand], kind="stable")]
                     # ONE VISIT PER FENESTRATION. run_hero_trial has enforced this since the start
                     # (sim_engine.py:425 "physically cannot re-enter same fenestration"), but this
                     # engine never did. A capillary transit does not move the bot (s and r are only
@@ -1393,7 +1452,14 @@ def run_swarm_fast(config):
                     if free.size == 0:
                         traffic.total_jams += 1
                         continue
-                    nearest = int(free[0])
+                    # Choose by AZIMUTH, not by array order. `free` is still ordered by arc-length
+                    # distance, but at a branch site 80-111 of these are exactly tied on s, so
+                    # free[0] meant "lowest CSV row" — every bot piling into the same capillary.
+                    # A wall-pinned bot enters the fenestration it is physically next to, so among
+                    # the legal candidates take the one whose mouth is angularly closest.
+                    _dth = np.abs(np.arctan2(np.sin(cap_theta[free] - theta[i]),
+                                             np.cos(cap_theta[free] - theta[i])))
+                    nearest = int(free[int(np.argmin(_dth))])
                     if traffic.request_entry(i, nearest):
                         in_cap[i] = True
                         cap_entries[i] += 1
@@ -1456,9 +1522,16 @@ def run_swarm_fast(config):
         cap_bots = np.where(active & in_cap)[0]
         for i in cap_bots:
             ci = traffic.bot_cap_id[i]
-            is_tumor_branch = cap_tumor[ci]
-            # 3D-validated: cap_tumor derived from arteriole_mouths_blender.csv distances.
-            # is_tumor_branch is authoritative — no redundant 1D arc-length re-check needed.
+            # Which TERMINAL of this arteriole this bot is heading for. Assigned once on the first
+            # step inside, then fixed for the transit, so the exit position and the tumour/healthy
+            # classification agree with each other.
+            if _bot_tip_idx[i] < 0:
+                _tips = cap_tips[ci]
+                _bot_tip_idx[i] = int(cap_tip_cursor[ci] % len(_tips))
+                cap_tip_cursor[ci] += 1
+            is_tumor_branch = bool(_tip_is_tumor[ci][_bot_tip_idx[i]])
+            # Authoritative: decided by where THIS bot's capillary actually ends, not by a property
+            # averaged over the whole arteriole. No redundant 1D arc-length re-check needed.
             in_tumor = is_tumor_branch
             spd = 45.4e-6 if in_tumor else 58.3e-6  # force-balanced
             cap_prog[i] += spd * dt
@@ -1470,7 +1543,11 @@ def run_swarm_fast(config):
                 cap_prog[i] = 0
                 cap_contacts[i] = 0
                 traffic.exit_capillary(i)
-                
+                # Take the terminal this bot travelled to, then release the assignment so its next
+                # capillary transit picks a fresh one. `ci` is still the arteriole it just left.
+                _tip_i = int(_bot_tip_idx[i])
+                _bot_tip_idx[i] = -1
+
                 from interstitial import InterstitialSpace, simulate_interstitial
                 import random
                 py_rng = random.Random(int(i * 1000 + step))
@@ -1491,7 +1568,7 @@ def run_swarm_fast(config):
                     # activation shell, so activate_cells returned EMPTY on 84.6% of visits and every
                     # one of those kills came from interstitial.py's hardcoded 72% cancer field
                     # rather than the real zoned tumour. Real tips sit at a median 4.47-6.53mm.
-                    bot_pos_3d = tuple(cap_tip_3d[ci])
+                    bot_pos_3d = tuple(cap_tips[ci][_tip_i])
                     # INVARIANT: how often does the shared tumor grid actually return cells? When it
                     # returns nothing, InterstitialSpace falls back to a HARDCODED 72% cancer field
                     # (interstitial.py:197-215) and the kill is NOT from the real tumor. Measured at
