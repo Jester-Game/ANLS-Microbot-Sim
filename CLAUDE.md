@@ -61,6 +61,17 @@ print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEE
 seed=42:  6256c/76h   sel=98.80%
 seed=100: 6101c/101h  sel=98.37%
 seed=200: 6000c/76h   sel=98.75%
+# RE-VERIFIED 2026-08-03 after correcting F_GRAD_0 (1.054e-10 -> 1.084038e-10, +2.85%) AND
+# unshadowing it in interstitial.py. All three seeds came back BYTE-IDENTICAL to the numbers above.
+# *** HOW SENSITIVE THIS TRIPWIRE ACTUALLY IS — MEASURED, READ THIS BEFORE TRUSTING IT ***
+# The kill model is QUANTIZED. One contact never ruptures a cell (delta_sigma = 0.349 mN/m vs a
+# 1.5 mN/m cancer threshold); tension ACCUMULATES and a kill needs ceil(threshold/delta_sigma)
+# contacts: 5 for cancer, 7 for healthy. That count is an integer, so kills are a STEP FUNCTION of
+# contact stress. Consequences:
+#   (a) The benchmark CANNOT detect a physics error below about +7% in f_grad. "Benchmark unchanged"
+#       does NOT mean "constant verified". Verify constants against their DERIVATION, not the sim.
+#   (b) The margins are asymmetric the wrong way: healthy needs only +7.5% in f_grad to drop 7->6
+#       contacts, cancer needs +11.2% to drop 5->4. An upward force error degrades SELECTIVITY first.
 # PRE-FIX (re-entry inflated): seed42 8825c/112h, seed100 8608c/133h, seed200 8472c/109h.
 # Cancer -29%, SELECTIVITY HELD (re-entry scaled numerator and denominator alike). NOT a regression.
 # STILL NOT A YIELD: ~85% of interstitial visits still hit interstitial.py's hardcoded 72% fallback

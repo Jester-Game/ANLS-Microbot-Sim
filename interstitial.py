@@ -39,6 +39,13 @@ def compute_wall_deformation(bot_diameter_m, cap_diameter_m):
     return wall_strain, gap_formed, gap_size
 
 from forces import hertzian_contact_stress, dlc_amplified_stress
+# SINGLE SOURCE OF TRUTH for the physics constants this file consumes (added 2026-08-03).
+# Before this, simulate_interstitial() declared `f_grad: float = 1.054e-10` as a DEFAULT ARGUMENT
+# and sim_engine.py:1490 never passed it. A default argument silently SHADOWS constants.py: it reads
+# like a parameter so no duplicate-constant check flags it, but it wins on every call. Net effect:
+# the production kill pipeline never once read constants.F_GRAD_0, which is why correcting that
+# NEVER-VIOLATE constant moved the 3-seed benchmark by exactly zero. Import it, never re-type it.
+from constants import F_GRAD_0, ECM_BOT_SPEED_MS, INTERSTITIAL_DWELL_TIME_S
 # NOTE: compute_contact_stress kept for backward compat, delegates to forces.py
 # TODO: consolidate to single implementation
 """
@@ -350,9 +357,9 @@ def compute_contact_stress(bot_r_um, cell_r_um, cell_stiffness_pa, f_grad, bot_s
     return stress_dlc, delta_sigma
 
 def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
-                          dwell_time: float = 25.0,  # 25s in perivascular space before IFP-driven flow opposes penetration
-                          bot_speed_um_s: float = 0.2117,  # 0.2117 um/s derived from Brinkman-Ogston
-                          f_grad: float = 1.054e-10,
+                          dwell_time: float = INTERSTITIAL_DWELL_TIME_S,  # 25s perivascular dwell before IFP opposes penetration
+                          bot_speed_um_s: float = ECM_BOT_SPEED_MS * 1e6,  # 0.2117 um/s, Brinkman-Ogston
+                          f_grad: float = F_GRAD_0,  # was the literal 1.054e-10; see shadowing note at the import
                           guidance: str = 'evidence',
                           sigma_rupture_cancer: float = 1.5,
                           # mN/m — ESTIMATED. PMC8152666 measures resting tension (0.15-0.19 mN/m),
@@ -495,7 +502,26 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
                 cell.n_contacts += 1
                 total_contacts += 1
 
-                # Check kill threshold
+                # Check kill threshold.
+                #
+                # THE KILL MODEL IS QUANTIZED, and this has a consequence worth stating (2026-08-03).
+                # One contact does NOT rupture anything: delta_sigma is 0.349 mN/m against a 1.5 mN/m
+                # cancer threshold, i.e. 0.23x. A kill needs ceil(threshold / delta_sigma) contacts:
+                #     cancer  ceil(1.50 / 0.3494) = 5 contacts
+                #     healthy ceil(3.83 / 0.6082) = 7 contacts
+                # Because that count is an INTEGER, kill totals are a STEP FUNCTION of contact
+                # stress. Correcting f_grad by +2.85% (1.054e-10 -> 1.084038e-10) moved delta_sigma
+                # by +1.89% and moved the 3-seed benchmark by EXACTLY ZERO — all three seeds stayed
+                # byte-identical, because no cell crossed an integer boundary. MEASURED, not assumed.
+                #
+                # Two things follow, and neither is optional reading:
+                #  1. The benchmark is a WEAK tripwire for constants. It cannot detect a physics
+                #     error below roughly 7% in f_grad. Do not read "benchmark unchanged" as
+                #     "constant verified" — verify constants against their derivation, not the sim.
+                #  2. The margins are ASYMMETRIC and the asymmetry runs the wrong way: healthy needs
+                #     only +7.5% in f_grad to drop from 7 contacts to 6, cancer needs +11.2% to drop
+                #     from 5 to 4. So an upward error in the pinning force degrades SELECTIVITY
+                #     first, killing healthy cells more readily before cancer cells follow.
                 if cell.cell_type == 'cancer' and cell.sigma_membrane >= sigma_rupture_cancer:
                     cell.alive = False
                     cancer_kills += 1

@@ -46,10 +46,14 @@ V_AVG        = 3.07e-3       # occluded flow mean (m/s)
 V_PROP_BASE  = 95.4e-6       # RFT wall propulsion at eta=3.5 mPa·s
 ETA_BLOOD    = 3.5e-3        # blood viscosity (Pa·s)
 ETA_PLASMA   = 1.2e-3        # plasma viscosity near wall (Pa·s)
-MAG_MOM      = 1.221e-11     # A·m² (from constants.py, Wolfram verified)
 R_ART        = 1.25e-3       # artery radius (m)
 R_EFF        = 1.8e-6        # effective bot radius for Stokes drag (m)
-F_GRAD_0     = 1.054e-10     # gradient pinning force at full gradient (N)
+# MAG_MOM and F_GRAD_0 are now IMPORTED, not re-typed (2026-08-03). They were stale local copies:
+# F_GRAD_0 sat at 1.054e-10 while constants.py had been corrected to 1.084038e-10 (+2.85%).
+# KNOWN TRAIN/DEPLOY MISMATCH: the shipped policy ppo_v3_real_best.pth was trained against the OLD
+# 1.054e-10. run_swarm_fast now deploys it at 1.084038e-10. The 3-seed benchmark below the fix is
+# the measurement of whether that 2.85% gap matters; it is NOT closed until the policy is retrained.
+from constants import MAG_MOM, F_GRAD_0
 DT_CTRL      = 0.5           # control timestep (2 Hz coil)
 MAX_TIME     = 300.0         # treatment window (s)
 EVIDENCE_THR = 0.35

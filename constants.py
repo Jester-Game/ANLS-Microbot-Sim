@@ -70,11 +70,11 @@ OMEGA = 2 * math.pi * FREQ  # angular velocity (rad/s)
 # USAGE: Alternate magnetic propulsion calc. Keep for model validation and comparison.
 V_MAG = math.pi * (BOT_R**2 - (BOT_R - NI_THICKNESS)**2) * BOT_LENGTH * FILL_FRACTION
 # USAGE: Alternate magnetic propulsion calc. Keep for model validation and comparison.
-MAG_MOM = M_SAT * V_MAG     # ~1.19e-11 A·m²
+MAG_MOM = M_SAT * V_MAG     # 1.2215e-11 A·m² (recomputed 2026-08-03; the old '~1.19e-11' was stale)
 
 # Gradient force
 GRAD_B = 8.875              # field gradient (T/m), from coil geometry
-F_GRAD = MAG_MOM * GRAD_B   # ~1.05e-10 N
+F_GRAD = MAG_MOM * GRAD_B   # 1.0840e-10 N (recomputed 2026-08-03; the old '~1.05e-10' was stale)
 
 # Propulsion
 # ── Propulsion from Resistive Force Theory (Lighthill 1976, Rodenborn 2013) ──
@@ -247,12 +247,21 @@ MACROPHAGE_SPEED = 10e-6    # ~10 μm/s migration speed
 # ════════════════════════════════════════════
 # VELOCITY MODEL (from monolith lines 159-210)
 # ════════════════════════════════════════════
-F_GRAD_0 = 1.054e-10           # gradient pinning force (N) = 1.2nN × VOL_RATIO
-# VOL_RATIO = (1.5^2 × 20)/(4.0^2 × 32) = 0.0879 — scales from original 4μm bot
-# NOTE: F_GRAD = MAG_MOM * GRAD_B = 1.221e-11 * 8.875 = 1.084e-10 N (computed above).
-# F_GRAD_0 (1.054e-10) differs by 2.85% from F_GRAD (1.084e-10) due to fill fraction
-# rounding (0.30 vs 0.283 effective). Both are valid within measurement uncertainty.
-# Kill path (interstitial.py) uses F_GRAD_0 = 1.054e-10 as default. Consistent.
+# Gradient pinning force. DERIVED, not hardcoded: F = m . grad(B) for a magnetic dipole in a field
+# gradient, so F_GRAD_0 is by definition MAG_MOM * GRAD_B and cannot drift away from its own inputs.
+#
+# CORRECTED 2026-08-03 (Wolfram-verified). It was hardcoded as 1.054e-10, taken from a legacy route:
+# a 1.2 nN figure for an ORIGINAL 4 um BOT scaled by VOL_RATIO = (1.5^2*20)/(4.0^2*32) = 0.0879.
+# That route is wrong twice over:
+#   1. it belongs to a different bot design (4 um, not this 3 um one), and
+#   2. VOL_RATIO scales as a SOLID CYLINDER (r^2 L), but the magnetic material here is an ANNULAR
+#      NICKEL SHELL. The correct shell-volume ratio is pi(1.5^2-1.2^2)*20 / pi(4.0^2-3.7^2)*32
+#      = 0.219, i.e. 2.5x larger. The old number landing within 3% of the right answer was a
+#      coincidence of two errors, not agreement.
+# The previous comment claimed the 2.85% gap was "fill fraction rounding" and that "both are valid".
+# Neither is true: the gap is a wrong scaling law, and only the dipole form is defensible.
+# m . grad(B): Jackson, Classical Electrodynamics, 3rd ed., sec 5.7 (force on a magnetic dipole).
+F_GRAD_0 = F_GRAD              # = MAG_MOM * GRAD_B = 1.0840e-10 N
 PULSE_AMP = 0.30               # velocity pulsatility amplitude (NOT wall compliance)
 WOMERSLEY_PHASE_COEFF = 0.35   # phase lag coefficient for pulsatile flow
 # SLIP_WALL duplicate REMOVED (was 0.95, overwriting correct 0.09)
