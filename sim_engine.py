@@ -1053,8 +1053,44 @@ def run_swarm_fast(config):
     tumor = TumorConfig(center_s=_tumor_s_3d,
                         stiffness_healthy=config.healthy_stiffness)
 
-    cap_s = np.array([0.047,0.047,0.0517,0.0517,0.0517,0.0517,0.0557,0.0557,0.0661,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1496,0.1646,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.1793,0.192,0.192,0.192,0.192])
-    cap_positions_3d = [to_3d(cs, 1.5e-3, 0.0, centerline) for cs in cap_s]
+    # === REAL CAPILLARY GEOMETRY (2026-08-03) — replaces a hardcoded 44-entry stand-in ===
+    #
+    # WHAT THIS REPLACED AND WHY. cap_s used to be a hand-typed array of 44 arc-lengths holding only
+    # 13 DISTINCT values, and every capillary's 3D position was taken as to_3d(cs, 1.5e-3, 0.0),
+    # i.e. a point on the ARTERY WALL at theta=0. Three audited defects came out of that:
+    #   1. 31 of the 44 entries were structurally unreachable (duplicate arc-lengths, argmin picked
+    #      the first); the 3-seed benchmark only ever reached 5 of 44.
+    #   2. The interstitial sample point was the artery wall, but a bot that has exited a capillary
+    #      is ~2mm away in tissue. MEASURED: the wall sits 8.51-12.25mm from the tumour centre
+    #      (median 10.40) against a 9mm activation shell, so tumor.activate_cells returned EMPTY on
+    #      84.6% of visits and interstitial.py silently substituted a hardcoded 72% cancer field.
+    #   3. "Tumour-feeding" was decided by arc-length proximity of the arteriole MOUTH, not by where
+    #      the capillary actually ends.
+    #
+    # The real geometry was already in the repo, unused: vessel_endpoints_mapped_523.csv, produced by
+    # scripts/map_endpoints.py from the 523 vessel curves in ANLS_no_trace.blend. It carries, per
+    # vessel, the root (at the artery), the TIP (the terminus in tissue), and nearest_s on the
+    # centerline. MEASURED against the same 9mm shell: real tips reach a median of 4.47-6.53mm from
+    # the tumour centre at the four near gates, i.e. INSIDE it. 189 of 523 tips land inside.
+    #
+    # A capillary is now tumour-feeding iff its TIP is inside the activation shell. That is the
+    # physically meaningful test: the bot lyses cells where the vessel ENDS, not where it begins.
+    _vep = os.path.join(os.path.dirname(os.path.abspath(config.centerline_csv)) or ".",
+                        "vessel_endpoints_mapped_523.csv")
+    if not os.path.exists(_vep):
+        _vep = "vessel_endpoints_mapped_523.csv"
+    with open(_vep) as _f:
+        _vrows = list(csv.DictReader(_f))
+    if not _vrows:
+        raise RuntimeError(f"{_vep} is empty — real capillary geometry is required, there is no "
+                           f"fallback. Regenerate it with scripts/map_endpoints.py.")
+    cap_s        = np.array([float(r["nearest_s"]) for r in _vrows])
+    cap_tip_3d   = np.array([[float(r["tip_x"]), float(r["tip_y"]), float(r["tip_z"])]
+                             for r in _vrows])
+    cap_radius   = np.array([float(r["radius"]) for r in _vrows])
+    # Seed the voxel grid's angiotropism from the real TERMINI, not from artery-wall points. Tumour
+    # vasculature is densest where vessels end, which is what the 4x boost is meant to represent.
+    cap_positions_3d = [tuple(p) for p in cap_tip_3d]
 
     voxel_grid = VoxelTumorGrid(center_3d=tumor_3d_center, radius=0.006,
                                capillary_positions=cap_positions_3d, seed=config.seed)
@@ -1088,65 +1124,39 @@ def run_swarm_fast(config):
     # Q = dP * pi * R_eff^4 / (8 eta L)  (Hagen-Poiseuille, dP=13.33 Pa occluded)
     Q_occ = 13.33 * math.pi * _R_eff4 / (8 * 0.0035 * artery_len)
 
-    # === 3D cap_tumor derivation from arteriole_mouths_blender.csv ===
-    # For each cap_s position, find the nearest arteriole mouth by arc-length,
-    # then check its 3D distance to the tumor center.
-    # Buffer = 12mm = tumor radius (6mm) + 6mm peri-tumoral angiogenic zone (Jain 1994).
-    # Validated result:
-    #   47.0mm  → Branch32  (d=11.7mm) → TUMOR
-    #   51.7mm  → Branch17  (d= 8.8mm) → TUMOR
-    #   55.7mm  → Branch29  (d= 9.1mm) → TUMOR
-    #   66.1mm  → Branch9   (d=16.2mm) → HEALTHY (outside buffer)
-    #   79.7mm  → Branch20  (d=27.6mm) → HEALTHY (outside buffer)
-    import csv as _csv_mod, os as _os_mod
-    _TUMOR_BUFFER = 0.012  # 12mm in metres
-    _mouths_csv = _os_mod.path.join(_os_mod.path.dirname(_os_mod.path.abspath(__file__)),
-                                    'arteriole_mouths_blender.csv')
-    _mouth_s_to_d = {}  # {arc-length on centerline: 3D distance to tumor center}
-    if _os_mod.path.exists(_mouths_csv):
-        with open(_mouths_csv) as _mf:
-            for _row in _csv_mod.DictReader(_mf):
-                _mpos = np.array([float(_row['mouth_x']),
-                                   float(_row['mouth_y']),
-                                   float(_row['mouth_z'])])
-                _s_m = float(_cl_s[np.argmin(np.linalg.norm(_cl_3d - _mpos, axis=1))])
-                _d_m = float(np.linalg.norm(_mpos - _tc))
-                # Keep the closest-to-tumor mouth if multiple map to same arc-length
-                if _s_m not in _mouth_s_to_d or _d_m < _mouth_s_to_d[_s_m]:
-                    _mouth_s_to_d[_s_m] = _d_m
-
-    def _is_tumor_cap_3d(cs):
-        if not _mouth_s_to_d:
-            return False
-        nearest_s = min(_mouth_s_to_d, key=lambda s: abs(s - cs))
-        return _mouth_s_to_d[nearest_s] <= _TUMOR_BUFFER
-
-    cap_tumor = np.array([_is_tumor_cap_3d(cs) for cs in cap_s])
-    print(f"  cap_tumor (3D validated): {int(cap_tumor.sum())}/44 caps tumor-feeding")
+    # === cap_tumor, from where each capillary actually ENDS ===
+    #
+    # SUPERSEDED 2026-08-03: this used to read arteriole_mouths_blender.csv, map each cap_s to the
+    # nearest arteriole MOUTH by arc-length, and call it tumour-feeding if that mouth was within
+    # _TUMOR_BUFFER = 12mm of the tumour centre (6mm radius + 6mm peri-tumoral zone, Jain 1994).
+    # Two things were wrong with that. It tested the mouth, which is at the artery, when what
+    # matters is the terminus in tissue. And the 12mm buffer did not agree with tumor.py, whose
+    # activate_cells() returns EMPTY beyond 1.5 x radius = 9mm — so every capillary judged
+    # tumour-feeding at 9-12mm was guaranteed to find no cells and silently fall back to
+    # interstitial.py's hardcoded 72% cancer field. That accounted for 84.6% of visits.
+    #
+    # A capillary is tumour-feeding iff its real TIP lies inside the SAME shell activate_cells uses.
+    # One threshold, one source of truth, no window where the two disagree.
+    _ACTIVATION_SHELL = 1.5 * 0.006          # must equal tumor.py activate_cells: 1.5 * self.radius
+    _cap_tip_dist = np.linalg.norm(cap_tip_3d - _tc, axis=1)
+    cap_tumor = _cap_tip_dist <= _ACTIVATION_SHELL
+    print(f"  cap_tumor (real tips vs {_ACTIVATION_SHELL*1e3:.0f}mm activation shell): "
+          f"{int(cap_tumor.sum())}/{len(cap_s)} caps tumor-feeding")
     
-    # Derive capacities for the 44 capillaries in cap_s from cap_radii_33
+    # Occupancy capacity per capillary: at most 10% of the lumen cross-section may be bot.
+    # Radius now comes from the real vessel geometry (the `radius` column of the mapped CSV, the
+    # bevel_depth of each curve in ANLS_no_trace.blend) instead of a hand-typed 33-entry table that
+    # had to be index-cycled onto the 44 stand-in entries.
+    #
+    # HONESTY NOTE on that radius: it is 60 um and IDENTICAL on all 523 rows, because it is one
+    # authoring constant in the source .blend, not a per-vessel measurement. It is real geometry but
+    # it carries no per-vessel variation, so capacity is uniform. That is acceptable here only
+    # because capacity does not bind — see the jam count printed at the end of the run. If jams ever
+    # become non-zero, this needs per-vessel radii, not a uniform bevel.
     a_bot = np.pi * (1.5e-6)**2
-    cap_radii_33 = np.array([0.39e-3, 0.29e-3, 0.44e-3, 0.44e-3, 0.49e-3, 0.58e-3, 0.87e-3, 0.87e-3, 0.26e-3, 0.20e-3, 0.26e-3, 0.28e-3, 0.43e-3, 0.43e-3, 0.22e-3, 0.35e-3, 0.22e-3, 0.35e-3, 0.83e-3, 0.83e-3, 0.43e-3, 0.61e-3, 0.61e-3, 0.31e-3, 0.29e-3, 0.47e-3, 0.47e-3, 0.30e-3, 0.34e-3, 0.34e-3, 0.87e-3, 0.87e-3, 0.48e-3])
-    cap_positions_33 = np.array([0.047, 0.0517, 0.0517, 0.0517, 0.0557, 0.0661, 0.0661, 0.0661, 0.0797, 0.0797, 0.0797, 0.0968, 0.0968, 0.0968, 0.1158, 0.1158, 0.1158, 0.1158, 0.1258, 0.1258, 0.1258, 0.149, 0.149, 0.1496, 0.1646, 0.1646, 0.1646, 0.1793, 0.1793, 0.1793, 0.192, 0.192, 0.192])
-    
-    unique_positions = np.unique(cap_positions_33)
-    pos_to_radii = {}
-    for pos in unique_positions:
-        indices = np.where(np.isclose(cap_positions_33, pos))[0]
-        pos_to_radii[pos] = [cap_radii_33[idx] for idx in indices]
-        
-    radii_44 = []
-    counts = {}
-    for cs in cap_s:
-        closest_pos = unique_positions[np.argmin(np.abs(unique_positions - cs))]
-        radii_list = pos_to_radii[closest_pos]
-        idx = counts.get(closest_pos, 0)
-        radii_44.append(radii_list[idx % len(radii_list)])
-        counts[closest_pos] = idx + 1
-        
-    radii_44 = np.array(radii_44)
-    capacities_44 = np.floor(0.10 * np.pi * radii_44**2 / a_bot).astype(int)
-    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=capacities_44)
+    cap_capacities = np.floor(0.10 * np.pi * cap_radius**2 / a_bot).astype(int)
+    cap_capacities = np.maximum(cap_capacities, 1)
+    traffic = SwarmTrafficManager(n, len(cap_s), cap_capacity=cap_capacities)
     
     # State arrays (ALL numpy)
     rng_init = np.random.default_rng(config.seed)
@@ -1472,7 +1482,16 @@ def run_swarm_fast(config):
                 # fresh healthy field (effectively infinite -> no shared depletion needed).
                 bot_pos_3d = None
                 if is_tumor_branch:
-                    bot_pos_3d = to_3d(s[i], 1.5e-3, float(theta[i]), centerline)
+                    # The bot is in the INTERSTITIUM, having exited the capillary at its terminus.
+                    # So sample the tumour where that vessel actually ENDS.
+                    #
+                    # This line used to be to_3d(s[i], 1.5e-3, theta[i], centerline) — a point on the
+                    # ARTERY WALL, which is where the capillary BEGINS. MEASURED consequence: the
+                    # wall lies 8.51-12.25mm from the tumour centre (median 10.40mm) against a 9mm
+                    # activation shell, so activate_cells returned EMPTY on 84.6% of visits and every
+                    # one of those kills came from interstitial.py's hardcoded 72% cancer field
+                    # rather than the real zoned tumour. Real tips sit at a median 4.47-6.53mm.
+                    bot_pos_3d = tuple(cap_tip_3d[ci])
                     # INVARIANT: how often does the shared tumor grid actually return cells? When it
                     # returns nothing, InterstitialSpace falls back to a HARDCODED 72% cancer field
                     # (interstitial.py:197-215) and the kill is NOT from the real tumor. Measured at

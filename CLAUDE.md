@@ -39,8 +39,22 @@ print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEE
 - sigma_rupture_healthy = 3.83 mN/m (Tan 2011)
 - rotlet torque = 6.99e-17 Nm — was 858x wrong, never again
 - V_PROP_WALL = 95.4 um/s (Rodenborn 2013)
-- F_GRAD_0 = 1.054e-10 N
+- F_GRAD_0 = 1.084038e-10 N — CORRECTED 2026-08-03. It was 1.054e-10, which contradicted its own
+  derivation (MAG_MOM * GRAD_B) by +2.85%. The old value was wrong twice over: it belongs to a 4um
+  bot, not this 3um one, and it scaled VOL_RATIO as a SOLID CYLINDER when the magnetic material is
+  an ANNULAR NICKEL SHELL (correct shell ratio 0.219 vs the 0.0879 used, 2.5x out). Now DERIVED in
+  constants.py, never typed. It must appear as a literal in exactly one place.
 - 8 tumor gates: 47.84, 50.97, 53.08, 53.69, 66.07, 69.63, 72.52, 76.83mm
+  # ANNOTATED 2026-08-03 (list unchanged — these are all real branch positions from map_endpoints.py).
+  # MEASURED: only the FIRST FOUR actually feed the tumour. Checking each gate's capillary TIPS
+  # against the 9mm activation shell (tumor.py activate_cells = 1.5 x 6mm radius):
+  #   47.84mm  80 vessels,  55 tips inside,  median tip->tumour  6.53mm  <- feeds tumour
+  #   50.97mm   9 vessels,   9 tips inside,  median tip->tumour  5.64mm  <- feeds tumour
+  #   53.08mm 111 vessels,  90 tips inside,  median tip->tumour  6.05mm  <- feeds tumour
+  #   53.69mm  35 vessels,  35 tips inside,  median tip->tumour  4.47mm  <- feeds tumour
+  #   66.07 / 69.63 / 72.52 / 76.83mm — 147 vessels, ZERO tips inside, tips 25-31mm away.
+  # So "8 tumor gates" means 8 branch positions in the 40-90mm window, NOT 8 tumour-feeding gates.
+  # Do not quote the 8 as if all of them reach the tumour. 189 of 523 vessels have tips inside.
 - No try/except/pass anywhere
 - Bot moves WITH flow. Never upstream.
 - Every constant needs: Wolfram output + physical reasoning + citation
