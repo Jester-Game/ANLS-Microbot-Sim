@@ -15,15 +15,20 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 #    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
 #    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
 #    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~824c/96.6% (2026-08-03 real-geometry rebuild; was 1389c/98.7%)
-#    (2026-07-18: shared-tumor fix — bots now DEPLETE one VoxelTumorGrid instead of each getting a
-#    fresh independent 120-cell tumor. *** CORRECTION 2026-07-26: the claim that kills use the real
-#    zoned composition is FALSE. MEASURED: activate_cells returns EMPTY on 83.4% of calls, so
-#    interstitial.py:197-215 silently falls back to a HARDCODED 72% cancer field. See
-#    vault 08-Codebase/CRITICAL-2026-07-26-kill-pipeline.md. Kill counts are NOT a trustworthy
-#    yield (re-entry inflation 1.9x-5.9x, no visited_caps guard in run_swarm_fast, 31 of 44 caps
-#    unreachable). SELECTIVITY (~98.7%) does survive. ***
-#    Cancer kills dropped from the inflated 2178 to the honest ~1389; selectivity held 98.7%. NOT a
-#    regression — the old number double-counted. STATUS check still passes at sel>90.)
+#    *** RESOLVED 2026-08-03 (commits 968d561, a57092a). The 2026-07-26 warning that used to sit
+#    here — "activate_cells returns EMPTY on 83.4% of calls, so interstitial.py silently falls back
+#    to a HARDCODED 72% cancer field" — is FIXED. Every run now prints that percentage, and it is
+#    0.0% on all three benchmark seeds. Cause was sampling the tumour at the ARTERY WALL (outside
+#    the 9mm activation shell) instead of the real capillary terminal. See
+#    vault 08-Codebase/CRITICAL-2026-07-26-kill-pipeline.md for the full history.
+#    All THREE re-entry inflations are also closed: (1) no visited_caps guard in run_swarm_fast
+#    (fixed 06c856a), (2) 31 of 44 caps unreachable via argmin (fixed 06c856a), (3) cap_visited
+#    indexed per PATH so one physical fenestration could be re-entered up to 80 times (fixed
+#    a57092a). Kill counts are now believable as a MODEL OUTPUT rather than a synthetic artefact —
+#    still not a clinical yield, because only 5 of 28 arterioles feed the tumour and the terminal a
+#    bot reaches is a round-robin modelling choice, not resolved bifurcation physics. ***
+#    History of the headline number: 2178 (inflated) -> 1389 -> 824. Each drop was a fix, not a
+#    regression. STATUS check still passes at sel>90.
 env -u PYTHONPATH OMP_NUM_THREADS=1 /Users/sid/miniforge3/envs/chrono_env/bin/python -c "
 from sim_engine import SimConfig, run_swarm_fast
 res = run_swarm_fast(SimConfig(n_heroes=0, seed=42, dt=2e-3, max_time=120.0, use_immune=True, use_ai=True, n_swarm=300, save_trajectory=False, centerline_csv='centerline_blender_FULL.csv', tumor_s_absolute=0.050))
