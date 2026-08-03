@@ -1,3 +1,16 @@
+"""ANLS CAPILLARY TRAFFIC MANAGER — how many bots may occupy a capillary at once.
+
+Enforces per-capillary occupancy against a capacity derived from the arteriole cross-section
+(floor(0.10 * pi * r^2 / a_bot), i.e. a 10% volume fraction). Entry requests that exceed capacity
+are refused and counted as jams.
+
+This is the ONLY bot-to-bot interaction in the production engine. It is statistical, not
+hydrodynamic: there is no pairwise coupling term anywhere in run_swarm_fast. That is a deliberate
+compute simplification, and it is defensible for the collective mean-field term (the swarm vortex
+is ~nm/s at any achievable density), but it does NOT capture near-field pairwise effects, which
+reach ~90 um/s between bots in contact inside a capillary queue.
+"""
+
 import numpy as np
 
 class SwarmTrafficManager:

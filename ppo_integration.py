@@ -1,3 +1,18 @@
+"""ANLS PPO CONTROLLER DEPLOYMENT — loading the policy and turning a state into a coil command.
+
+Production path is v3real_action(): the global-coil controller. It senses ONLY the aggregate
+back-EMF phase of the whole bolus and issues ONE gradient+frequency command for the entire swarm at
+2 Hz, because a single external Helmholtz coil physically cannot address bots individually. That
+constraint is real and must not be "optimised" away.
+
+HONEST STATUS: the SENSING model is realistic (back-EMF phase lag, no ground-truth stiffness
+cheat), but the TRAINED POLICY is near-degenerate: its softmax sits near [0.32, 0.28, 0.40] almost
+independently of state. Measured contribution is about -3% kills and +0.6 pp selectivity. The
+~98% selectivity comes from GEOMETRIC capillary gating, NOT from AI steering. Do not claim the AI
+navigates by EMF without retraining first, and retrain only against a sim whose kill pipeline is
+fixed, or it will learn from the wrong signal.
+"""
+
 # PPO deployment controllers.
 #
 # PRODUCTION (2026-06-17): sim_engine.run_swarm_fast now uses v3real_action() — the

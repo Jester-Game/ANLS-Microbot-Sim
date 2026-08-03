@@ -1,3 +1,22 @@
+"""ANLS INTERSTITIAL KILL MODEL — what actually decides a cell lives or dies.
+
+This is the production kill mechanism. A bot that exits a capillary navigates a small interstitial
+volume; every contact adds a membrane line-tension increment (Hertzian contact amplified by the DLC
+nano-asperity factor), and a cell dies when its cumulative sigma_membrane crosses a rupture
+threshold:
+    cancer  1.50 mN/m   <- SOFTER. This contrast IS the selectivity mechanism.
+    healthy 3.83 mN/m   (Tan 2011)
+The 1.50 figure is ESTIMATED, not measured, and is flagged as such at its definition. Selectivity
+claims rest on it, so it is the single most important number to replace with a real measurement.
+
+Cells come from one of two sources, and which one matters enormously:
+  from_voxel_grid()  the REAL shared tumour (tumor.py VoxelTumorGrid), depleted as cells die
+  populate()         a synthetic field for non-tumour tissue
+KNOWN DEFECT: when the voxel grid returns nothing, from_voxel_grid falls back to a hardcoded 72%
+cancer field. Measured at ~85% of visits. That fallback is silent and is the reason kill counts are
+not trustworthy. It must be made loud or removed.
+"""
+
 
 def compute_wall_deformation(bot_diameter_m, cap_diameter_m):
     """

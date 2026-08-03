@@ -1,3 +1,26 @@
+"""ANLS SIMULATION ENGINE — the three run paths, and which one the numbers come from.
+
+  run_swarm_fast(config)   PRODUCTION. Every benchmark number in CLAUDE.md comes from here.
+                           Vectorised swarm transport: continuity + occluded Hagen-Poiseuille flow,
+                           a gradient-driven radial model (rf_eq = 0.55 + 0.40*gradient relaxed over
+                           TAU_R), capillary entry by wall-proximity and geometry, and one
+                           interstitial kill episode per capillary exit. It deliberately does NOT
+                           resolve per-bot Newtonian forces; that abstraction is why it is fast.
+  run_hero_trial(config)   ONE bot, FULL physics: every force in forces.py/bot.py, Womersley and
+                           Dean flow, IFP, the immune module, K+ tracking. Used for visualisation
+                           and for checking the abstraction, never for the headline numbers.
+  run_swarm(config)        DEPRECATED, raises NotImplementedError. Broken kill model. Do not use.
+
+TWO-ENGINE SPLIT: the rich physics lives in the hero path, the benchmarks come from the fast path.
+Any claim about "the physics" must say which engine it refers to.
+
+KNOWN LIVE DEFECT (2026-08-02): ~85% of interstitial visits find no tumour cells, so those kills
+come from interstitial.py's hardcoded 72% fallback rather than the voxel tumour. Every run prints
+this percentage as a loud warning. Kill COUNTS are a regression tripwire, not a therapeutic yield.
+SELECTIVITY (~98.7%) is meaningful and is physics: cancer membranes are softer plus capillary
+geometry. See vault 08-Codebase/CRITICAL-2026-07-26-kill-pipeline.md.
+"""
+
 import os
 """
 ANLS Simulation Engine

@@ -1,0 +1,896 @@
+{
+ "ai_models.py": {
+  "cls": "PRODUCTION",
+  "loc": 285,
+  "doc": "ANLS AI Models",
+  "dead": 4
+ },
+ "archive/anls_full_test.py": {
+  "cls": "ARCHIVE",
+  "loc": 710,
+  "doc": "ANLS COMPREHENSIVE SIMULATION TEST",
+  "dead": 0
+ },
+ "archive/anls_major_update.py": {
+  "cls": "ARCHIVE",
+  "loc": 716,
+  "doc": "ANLS Major Update: Fenestration, Endothelial Gaps, Particle Systems",
+  "dead": 0
+ },
+ "archive/apply_all_fixes.py": {
+  "cls": "ARCHIVE",
+  "loc": 728,
+  "doc": "ANLS COMPREHENSIVE FIX \u2014 applies EVERYTHING at once.",
+  "dead": 0
+ },
+ "archive/compare_monolith.py": {
+  "cls": "ARCHIVE",
+  "loc": 684,
+  "doc": "ANLS MONOLITH vs MODULAR \u2014 COMPLETE COMPARISON",
+  "dead": 0
+ },
+ "archive/comprehensive_path_test.py": {
+  "cls": "ARCHIVE",
+  "loc": 645,
+  "doc": "ANLS Comprehensive Path & Physics Test",
+  "dead": 0
+ },
+ "archive/diagnose.py": {
+  "cls": "ARCHIVE",
+  "loc": 246,
+  "doc": "ANLS Quick Diagnostic \u2014 traces one bot through the artery WITHOUT running the sim.",
+  "dead": 0
+ },
+ "archive/diagnose_full.py": {
+  "cls": "ARCHIVE",
+  "loc": 416,
+  "doc": "ANLS COMPREHENSIVE DIAGNOSTIC \u2014 checks EVERYTHING",
+  "dead": 0
+ },
+ "archive/diagnose_interstitial.py": {
+  "cls": "ARCHIVE",
+  "loc": 176,
+  "doc": "COMPREHENSIVE DIAGNOSTIC: Why does standalone interstitial give 6.2 kills",
+  "dead": 0
+ },
+ "archive/fenestration_patch.py": {
+  "cls": "ARCHIVE",
+  "loc": 16,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/fix_all_5.py": {
+  "cls": "ARCHIVE",
+  "loc": 189,
+  "doc": "Fix all 5 issues in one shot.",
+  "dead": 0
+ },
+ "archive/fix_all_audit.py": {
+  "cls": "ARCHIVE",
+  "loc": 377,
+  "doc": "ANLS AUDIT FIX SCRIPT \u2014 ALL 51 FINDINGS",
+  "dead": 0
+ },
+ "archive/fix_all_simplifications.py": {
+  "cls": "ARCHIVE",
+  "loc": 124,
+  "doc": "Fix all code-level simplifications in one shot.",
+  "dead": 0
+ },
+ "archive/fix_branches.py": {
+  "cls": "ARCHIVE",
+  "loc": 42,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/fix_cap_speed.py": {
+  "cls": "ARCHIVE",
+  "loc": 48,
+  "doc": "Derive capillary speed from force balance instead of hardcoding.",
+  "dead": 0
+ },
+ "archive/fix_remaining_23.py": {
+  "cls": "ARCHIVE",
+  "loc": 181,
+  "doc": "Fix all 23 remaining audit items in one shot.",
+  "dead": 0
+ },
+ "archive/fix_tissue_grid.py": {
+  "cls": "ARCHIVE",
+  "loc": 103,
+  "doc": "Fix VoxelTumorGrid: adaptive size, healthy margin, correct ratios.",
+  "dead": 0
+ },
+ "archive/fix_tumor_3d.py": {
+  "cls": "ARCHIVE",
+  "loc": 107,
+  "doc": "Fix tumor.py: 1D sleeve \u2192 3D sphere with radial stiffness.",
+  "dead": 0
+ },
+ "archive/full_diagnostic.py": {
+  "cls": "ARCHIVE",
+  "loc": 259,
+  "doc": "ANLS FULL SYSTEM DIAGNOSTIC \u2014 April 1, 2026",
+  "dead": 0
+ },
+ "archive/ifp_dwell_corrected.py": {
+  "cls": "ARCHIVE",
+  "loc": 29,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/ifp_dwell_derivation.py": {
+  "cls": "ARCHIVE",
+  "loc": 40,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/live_trial.py": {
+  "cls": "ARCHIVE",
+  "loc": 191,
+  "doc": "LIVE TRIAL MODE \u2014 real-time simulation with full physics.",
+  "dead": 1
+ },
+ "archive/lockIn_physics.py": {
+  "cls": "ARCHIVE",
+  "loc": 67,
+  "doc": "ANLS Lock-In EMF Physics Derivation",
+  "dead": 0
+ },
+ "archive/master_fix.py": {
+  "cls": "ARCHIVE",
+  "loc": 684,
+  "doc": "ANLS MASTER FIX SCRIPT \u2014 All Remaining Issues",
+  "dead": 0
+ },
+ "archive/mega_audit.py": {
+  "cls": "ARCHIVE",
+  "loc": 686,
+  "doc": "ANLS MEGA AUDIT \u2014 COMPREHENSIVE FACT CHECK",
+  "dead": 0
+ },
+ "archive/mega_diagnostic.py": {
+  "cls": "ARCHIVE",
+  "loc": 503,
+  "doc": "REAL DIAGNOSTIC \u2014 validates physics from FIRST PRINCIPLES.",
+  "dead": 0
+ },
+ "archive/mega_diagnostic_v2.py": {
+  "cls": "ARCHIVE",
+  "loc": 819,
+  "doc": "ANLS MEGA DIAGNOSTIC v2 \u2014 Comprehensive Code Audit",
+  "dead": 0
+ },
+ "archive/new_forces_reference.py": {
+  "cls": "ARCHIVE",
+  "loc": 328,
+  "doc": "NEW PHYSICS FORCES",
+  "dead": 0
+ },
+ "archive/phase2_all_fixes.py": {
+  "cls": "ARCHIVE",
+  "loc": 143,
+  "doc": "Phase 2: All fixes simultaneously.",
+  "dead": 0
+ },
+ "archive/reference_monolith.py": {
+  "cls": "ARCHIVE",
+  "loc": 4060,
+  "doc": "ANLS v35.0 \u2014 Crash fixes + Rotational Drag + vdW + DLVO + Section Trials",
+  "dead": 5
+ },
+ "archive/remap_all_capillaries.py": {
+  "cls": "ARCHIVE",
+  "loc": 166,
+  "doc": "Find and trace ALL untraced capillary paths on the artery mesh.",
+  "dead": 0
+ },
+ "archive/retrace_gaps.py": {
+  "cls": "ARCHIVE",
+  "loc": 74,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/sensitivity_analysis.py": {
+  "cls": "ARCHIVE",
+  "loc": 156,
+  "doc": "ANLS Sensitivity Analysis",
+  "dead": 0
+ },
+ "archive/state_dump.py": {
+  "cls": "ARCHIVE",
+  "loc": 191,
+  "doc": "ANLS State Dump \u2014 Run this, paste output to audit chat.",
+  "dead": 0
+ },
+ "archive/surgical_fix.py": {
+  "cls": "ARCHIVE",
+  "loc": 453,
+  "doc": "ANLS SURGICAL FIX \u2014 Repairs + Wires All Forces",
+  "dead": 0
+ },
+ "archive/test_ai_models.py": {
+  "cls": "ARCHIVE",
+  "loc": 117,
+  "doc": "Tests for AI model architectures and loading.",
+  "dead": 11
+ },
+ "archive/test_artery.py": {
+  "cls": "ARCHIVE",
+  "loc": 89,
+  "doc": "Tests for artery module.",
+  "dead": 8
+ },
+ "archive/test_blood.py": {
+  "cls": "ARCHIVE",
+  "loc": 120,
+  "doc": "Tests for blood flow module.",
+  "dead": 16
+ },
+ "archive/test_bot.py": {
+  "cls": "ARCHIVE",
+  "loc": 132,
+  "doc": "Tests for bot module.",
+  "dead": 12
+ },
+ "archive/test_empirical.py": {
+  "cls": "ARCHIVE",
+  "loc": 16,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/test_forces.py": {
+  "cls": "ARCHIVE",
+  "loc": 347,
+  "doc": "Unit tests for ANLS force library.",
+  "dead": 43
+ },
+ "archive/test_hero.py": {
+  "cls": "ARCHIVE",
+  "loc": 5,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/test_interstitial.py": {
+  "cls": "ARCHIVE",
+  "loc": 7,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/test_sim_engine.py": {
+  "cls": "ARCHIVE",
+  "loc": 144,
+  "doc": "Integration tests for the simulation engine.",
+  "dead": 11
+ },
+ "archive/test_tumor_lysis_immune.py": {
+  "cls": "ARCHIVE",
+  "loc": 233,
+  "doc": "Tests for tumor, lysis, and immune modules.",
+  "dead": 30
+ },
+ "archive/trace_all_centerlines.py": {
+  "cls": "ARCHIVE",
+  "loc": 382,
+  "doc": "ANLS Vessel Centerline Tracer \u2014 Blender Headless Script",
+  "dead": 0
+ },
+ "archive/train_bc_then_ppo.py": {
+  "cls": "ARCHIVE",
+  "loc": 164,
+  "doc": "",
+  "dead": 0
+ },
+ "archive/wire_everything.py": {
+  "cls": "ARCHIVE",
+  "loc": 691,
+  "doc": "WIRE EVERYTHING \u2014 connects all subsystems into sim_engine.",
+  "dead": 0
+ },
+ "archive/wire_grid_into_sim.py": {
+  "cls": "ARCHIVE",
+  "loc": 76,
+  "doc": "Wire VoxelTumorGrid into sim_engine.py and interstitial.py",
+  "dead": 0
+ },
+ "archive/wire_voxel_grid.py": {
+  "cls": "ARCHIVE",
+  "loc": 226,
+  "doc": "Port VoxelTumorGrid from monolith into tumor.py",
+  "dead": 0
+ },
+ "artery.py": {
+  "cls": "PRODUCTION",
+  "loc": 177,
+  "doc": "ANLS Artery Model",
+  "dead": 0
+ },
+ "blender/blender_add_trajectory.py": {
+  "cls": "ORPHAN",
+  "loc": 76,
+  "doc": "Add hero trajectory + trace paths through ALL vessel objects in scene.",
+  "dead": 0
+ },
+ "blender/blender_anls_visualization.py": {
+  "cls": "ORPHAN",
+  "loc": 390,
+  "doc": "ANLS Blender Visualization v2 \u2014 correct scale + real arteriole tubes.",
+  "dead": 0
+ },
+ "blender/blender_export_objs.py": {
+  "cls": "ORPHAN",
+  "loc": 52,
+  "doc": "Export all cell models as OBJ with modifiers applied for physics computation.",
+  "dead": 0
+ },
+ "blender/blender_find_gray.py": {
+  "cls": "ORPHAN",
+  "loc": 23,
+  "doc": "",
+  "dead": 0
+ },
+ "blender/blender_get_tumor_pos.py": {
+  "cls": "ORPHAN",
+  "loc": 17,
+  "doc": "",
+  "dead": 0
+ },
+ "blender/blender_load_particles.py": {
+  "cls": "ORPHAN",
+  "loc": 78,
+  "doc": "ANLS Blender Particle System Loader",
+  "dead": 0
+ },
+ "blender/blender_particles.py": {
+  "cls": "ORPHAN",
+  "loc": 127,
+  "doc": "Blender script: Add RBC, WBC, platelet particle systems to vessels.",
+  "dead": 0
+ },
+ "blender/blender_particles_camera.py": {
+  "cls": "ORPHAN",
+  "loc": 238,
+  "doc": "Blender script: particle systems + camera path + bot animation",
+  "dead": 0
+ },
+ "blender/blender_trace_all_vessels.py": {
+  "cls": "ORPHAN",
+  "loc": 207,
+  "doc": "Trace paths through EVERY vessel segment in the mesh.",
+  "dead": 0
+ },
+ "blender/blender_visualize_grid.py": {
+  "cls": "ORPHAN",
+  "loc": 246,
+  "doc": "v5: Fix ALL issues. Clean ALL curves. 1.2cm SMOOTH blob. Healthy zones. Missing paths.",
+  "dead": 0
+ },
+ "blender_demo/scripts/anls_ui.py": {
+  "cls": "ORPHAN",
+  "loc": 481,
+  "doc": "ANLS PHASE-1 IN-BLENDER CONTROL PANEL.",
+  "dead": 3
+ },
+ "blender_demo/scripts/blender_live_subscriber.py": {
+  "cls": "ORPHAN",
+  "loc": 88,
+  "doc": "Blender LIVE subscriber \u2014 drives a live microbot swarm from run_swarm_fast's stream.",
+  "dead": 0
+ },
+ "blender_demo/scripts/blender_validate_stream.py": {
+  "cls": "ORPHAN",
+  "loc": 62,
+  "doc": "Blender-headless VALIDATION of the sim->Blender live data path (no viewport).",
+  "dead": 0
+ },
+ "blender_demo/scripts/bot_geometry.py": {
+  "cls": "DEMO",
+  "loc": 47,
+  "doc": "Derive the microbot's TRUE geometric properties from its ACTUAL mesh points.",
+  "dead": 0
+ },
+ "blender_demo/scripts/bots_visible_render.py": {
+  "cls": "ORPHAN",
+  "loc": 73,
+  "doc": "Proof shot: 40K microbots instanced inside a TRANSLUCENT real artery, so the swarm",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_all_library.py": {
+  "cls": "ORPHAN",
+  "loc": 76,
+  "doc": "Bring the remaining assets into the ONE consolidated ASSET_LIBRARY as clean .blends",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_assets_blend.py": {
+  "cls": "ORPHAN",
+  "loc": 54,
+  "doc": "Headless: import the real ANLS assets, arrange, save to a .blend so it can be",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_base_scene.py": {
+  "cls": "ORPHAN",
+  "loc": 155,
+  "doc": "Foundational ANLS base scene, LIGHT + sim-exact.",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_closeup_anim.py": {
+  "cls": "ORPHAN",
+  "loc": 152,
+  "doc": "CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_closeup_live.py": {
+  "cls": "ORPHAN",
+  "loc": 208,
+  "doc": "CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible,",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_closeup_v2.py": {
+  "cls": "ORPHAN",
+  "loc": 194,
+  "doc": "CLOSE-UP v2 \u2014 the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past.",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_margination_view.py": {
+  "cls": "ORPHAN",
+  "loc": 160,
+  "doc": "MARGINATION VIEW \u2014 the physically-correct blood layering, visible in one shot.",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_overview_anim.py": {
+  "cls": "ORPHAN",
+  "loc": 107,
+  "doc": "OVERVIEW animation: the real captured microbot swarm trajectory streaming through the",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_scene_baked.py": {
+  "cls": "DEMO",
+  "loc": 616,
+  "doc": "BUILD THE FULL PHASE-1 SCENE, HEADLESS, AND SAVE IT AS A .blend THE USER JUST OPENS.",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_scene_real.py": {
+  "cls": "ORPHAN",
+  "loc": 96,
+  "doc": "CORRECTED base scene: the REAL full-detail artery (523-curve tree, no tube, no decimation)",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_swarm_asy.py": {
+  "cls": "ORPHAN",
+  "loc": 92,
+  "doc": "Fresh view scene with the REAL Microbot_Asy (128k faces) instanced at ACCURATE physical",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_swarm_view.py": {
+  "cls": "ORPHAN",
+  "loc": 81,
+  "doc": "Build a VIEWABLE swarm scene for Sid to navigate: his real base scene (artery + coil +",
+  "dead": 0
+ },
+ "blender_demo/scripts/build_tumor_scene.py": {
+  "cls": "DEMO",
+  "loc": 298,
+  "doc": "TUMOR CONTACT SCENE \u2014 the microbot at the cancer cell surface, with real assets and real textures.",
+  "dead": 0
+ },
+ "blender_demo/scripts/capture_and_verify.py": {
+  "cls": "ORPHAN",
+  "loc": 72,
+  "doc": "Subscribe to the LIVE bot stream, capture every frame, then verify each bot",
+  "dead": 0
+ },
+ "blender_demo/scripts/capture_anim.py": {
+  "cls": "ORPHAN",
+  "loc": 39,
+  "doc": "Capture the live swarm stream to raw binary per-frame animation data (no pickle):",
+  "dead": 0
+ },
+ "blender_demo/scripts/capture_stream.py": {
+  "cls": "TOOLING",
+  "loc": 66,
+  "doc": "Capture the live sim stream to disk, INCLUDING bot_id, so a Blender scene can be baked from a",
+  "dead": 0
+ },
+ "blender_demo/scripts/catalog_blends.py": {
+  "cls": "ORPHAN",
+  "loc": 65,
+  "doc": "Catalogue EVERY .blend: list objects/meshes/materials/images/collections WITHOUT",
+  "dead": 0
+ },
+ "blender_demo/scripts/catalogue_scene.py": {
+  "cls": "ORPHAN",
+  "loc": 68,
+  "doc": "Phase-1 catalogue: ONE of each main element (microbot, RBC, WBC, platelet) placed inside",
+  "dead": 0
+ },
+ "blender_demo/scripts/cell_flow.py": {
+  "cls": "ORPHAN",
+  "loc": 75,
+  "doc": "Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate",
+  "dead": 0
+ },
+ "blender_demo/scripts/debug_rbc.py": {
+  "cls": "ORPHAN",
+  "loc": 20,
+  "doc": "",
+  "dead": 0
+ },
+ "blender_demo/scripts/decimate_artery.py": {
+  "cls": "ORPHAN",
+  "loc": 15,
+  "doc": "One-time: bake a decimated LOD artery (~150k) from the full-res master (1.9M).",
+  "dead": 0
+ },
+ "blender_demo/scripts/diagnose_reshoot.py": {
+  "cls": "ORPHAN",
+  "loc": 61,
+  "doc": "Diagnose the blank/dark assets: print real dims (detect flat discs) and re-shoot",
+  "dead": 0
+ },
+ "blender_demo/scripts/dump_scene.py": {
+  "cls": "ORPHAN",
+  "loc": 29,
+  "doc": "Open each .blend passed after -- and report what's actually inside it",
+  "dead": 0
+ },
+ "blender_demo/scripts/dump_transforms.py": {
+  "cls": "ORPHAN",
+  "loc": 19,
+  "doc": "Read-only: open each .blend after -- and print transforms of the key objects",
+  "dead": 0
+ },
+ "blender_demo/scripts/extract_and_shoot.py": {
+  "cls": "ORPHAN",
+  "loc": 60,
+  "doc": "Extract ONE object (with its materials/textures) from a source .blend into a clean",
+  "dead": 0
+ },
+ "blender_demo/scripts/extract_library.py": {
+  "cls": "ORPHAN",
+  "loc": 82,
+  "doc": "Harvest the best version of each hero asset into its own clean, named .blend",
+  "dead": 0
+ },
+ "blender_demo/scripts/join_parts.py": {
+  "cls": "ORPHAN",
+  "loc": 41,
+  "doc": "Blender-headless: join a multi-part downloaded model (model_0.obj..model_N.obj in a",
+  "dead": 0
+ },
+ "blender_demo/scripts/live_demo.py": {
+  "cls": "DEMO",
+  "loc": 278,
+  "doc": "ANLS LIVE DEMO \u2014 the real sim streamed into Blender, per-bot.",
+  "dead": 0
+ },
+ "blender_demo/scripts/live_demo_full.py": {
+  "cls": "DEMO",
+  "loc": 716,
+  "doc": "ANLS LIVE DEMO (FULL) \u2014 sim streamed into Blender with corkscrew spin, real blood, 4 cameras.",
+  "dead": 1
+ },
+ "blender_demo/scripts/live_demo_simple.py": {
+  "cls": "DEMO",
+  "loc": 245,
+  "doc": "ANLS LIVE DEMO (SIMPLE) \u2014 camera INSIDE the artery, following the bolus, bots at TRUE scale.",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_bot_lod.py": {
+  "cls": "ORPHAN",
+  "loc": 40,
+  "doc": "Blender-headless: build a low-poly Microbot LOD for 20k-instance swarm rendering.",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_bot_lod_from_real.py": {
+  "cls": "ORPHAN",
+  "loc": 66,
+  "doc": "Blender-headless: build the swarm LOD from SID'S REAL Microbot_Asy (not a fabricated",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_bot_proxy.py": {
+  "cls": "ORPHAN",
+  "loc": 43,
+  "doc": "Blender-headless: build a clean LOW-POLY helical microbot proxy for the 20k swarm.",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_coil_hero.py": {
+  "cls": "ORPHAN",
+  "loc": 50,
+  "doc": "Replace the 6-face 'Portable Coil' stub with the REAL joined Helmholtz coil.",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_contact_sheet.py": {
+  "cls": "ORPHAN",
+  "loc": 38,
+  "doc": "Tile the hero-asset thumbnails into one labeled contact sheet.",
+  "dead": 0
+ },
+ "blender_demo/scripts/make_master_sheet.py": {
+  "cls": "ORPHAN",
+  "loc": 41,
+  "doc": "One master contact sheet of the ENTIRE consolidated ASSET_LIBRARY.",
+  "dead": 0
+ },
+ "blender_demo/scripts/open_assets_scene.py": {
+  "cls": "ORPHAN",
+  "loc": 56,
+  "doc": "Open the real ANLS assets in the Blender GUI so Sid can inspect them live.",
+  "dead": 0
+ },
+ "blender_demo/scripts/open_phase1.py": {
+  "cls": "DEMO",
+  "loc": 42,
+  "doc": "Open the baked Phase-1 scene on a chosen camera.",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_base_light.py": {
+  "cls": "ORPHAN",
+  "loc": 15,
+  "doc": "Light proof render of the already-saved base scene (small framebuffer keeps GPU",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_bot_check.py": {
+  "cls": "ORPHAN",
+  "loc": 54,
+  "doc": "Compare the bot LOD (voxel-remesh) against the full-detail original, 3/4 view,",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_real_scene.py": {
+  "cls": "ORPHAN",
+  "loc": 18,
+  "doc": "Read-only beauty render of Sid's edited base scene (opaque real artery, so no",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_sample.py": {
+  "cls": "ORPHAN",
+  "loc": 108,
+  "doc": "Blender-headless EEVEE render of the real ANLS assets \u2014 a quick 'cast of characters'",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_scene.py": {
+  "cls": "DEMO",
+  "loc": 29,
+  "doc": "Render an animation from the baked Phase-1 scene, with the correct visibility per camera.",
+  "dead": 0
+ },
+ "blender_demo/scripts/render_verify.py": {
+  "cls": "ORPHAN",
+  "loc": 88,
+  "doc": "Blender-headless EEVEE verification sheet of the ASSEMBLED / processed assets, so we can",
+  "dead": 0
+ },
+ "blender_demo/scripts/reshoot_cells.py": {
+  "cls": "ORPHAN",
+  "loc": 49,
+  "doc": "Re-shoot the micron-scale cell templates by scaling MESH DATA (vertices) to unit",
+  "dead": 0
+ },
+ "blender_demo/scripts/safe_blender.py": {
+  "cls": "ORPHAN",
+  "loc": 66,
+  "doc": "safe_blender.py \u2014 run Blender HEADLESS with continuous RAM monitoring + auto-kill.",
+  "dead": 0
+ },
+ "blender_demo/scripts/stress_density.py": {
+  "cls": "ORPHAN",
+  "loc": 84,
+  "doc": "STRESS TEST: how big a chunk of TRUE-density blood (5.85um spacing) can we render before",
+  "dead": 0
+ },
+ "blender_demo/scripts/test_live_demo_stack.py": {
+  "cls": "ORPHAN",
+  "loc": 73,
+  "doc": "Test the ACTUAL live-demo stack cost: the real scene (1.9M artery + coil + probe)",
+  "dead": 0
+ },
+ "blood.py": {
+  "cls": "PRODUCTION",
+  "loc": 178,
+  "doc": "ANLS Blood Flow Model",
+  "dead": 0
+ },
+ "bot.py": {
+  "cls": "PRODUCTION",
+  "loc": 504,
+  "doc": "ANLS Bot Model",
+  "dead": 0
+ },
+ "constants.py": {
+  "cls": "PRODUCTION",
+  "loc": 385,
+  "doc": "ANLS Physical Constants",
+  "dead": 0
+ },
+ "emf_environment.py": {
+  "cls": "PRODUCTION",
+  "loc": 242,
+  "doc": "Back-EMF Magnetic Field Environment for PPO Training",
+  "dead": 1
+ },
+ "forces.py": {
+  "cls": "PRODUCTION",
+  "loc": 703,
+  "doc": "ANLS Force Library",
+  "dead": 2
+ },
+ "immune.py": {
+  "cls": "PRODUCTION",
+  "loc": 304,
+  "doc": "ANLS Immune System Model",
+  "dead": 0
+ },
+ "interstitial.py": {
+  "cls": "PRODUCTION",
+  "loc": 561,
+  "doc": "",
+  "dead": 2
+ },
+ "lysis.py": {
+  "cls": "PRODUCTION",
+  "loc": 187,
+  "doc": "ANLS Lysis Model \u2014 Cumulative Fatigue",
+  "dead": 0
+ },
+ "make_demo_video.py": {
+  "cls": "TOOLING",
+  "loc": 100,
+  "doc": "Quick demo video from the live ANLS position stream (no Blender).",
+  "dead": 0
+ },
+ "ppo_integration.py": {
+  "cls": "PRODUCTION",
+  "loc": 314,
+  "doc": "",
+  "dead": 1
+ },
+ "scripts/blood_particles.py": {
+  "cls": "ORPHAN",
+  "loc": 260,
+  "doc": "Blood cell particle system \u2014 numpy-vectorized.",
+  "dead": 0
+ },
+ "scripts/ecm_speed_derivation.py": {
+  "cls": "ORPHAN",
+  "loc": 90,
+  "doc": "Derivation of ECM traversal speed using Brinkman hydrodynamics and Ogston steric hindrance.",
+  "dead": 0
+ },
+ "scripts/ecm_stepout_derivation.py": {
+  "cls": "ORPHAN",
+  "loc": 208,
+  "doc": "Standalone ECM step-out derivation for ANLS.",
+  "dead": 0
+ },
+ "scripts/find_tumor_vessels.py": {
+  "cls": "ORPHAN",
+  "loc": 32,
+  "doc": "",
+  "dead": 0
+ },
+ "scripts/generate_report.py": {
+  "cls": "ORPHAN",
+  "loc": 115,
+  "doc": "",
+  "dead": 0
+ },
+ "scripts/map_endpoints.py": {
+  "cls": "ORPHAN",
+  "loc": 72,
+  "doc": "",
+  "dead": 0
+ },
+ "sim_dashboard.py": {
+  "cls": "TOOLING",
+  "loc": 82,
+  "doc": "ANLS live sim dashboard \u2014 barebones foundational interface.",
+  "dead": 0
+ },
+ "sim_engine.py": {
+  "cls": "PRODUCTION",
+  "loc": 1574,
+  "doc": "",
+  "dead": 3
+ },
+ "stream.py": {
+  "cls": "PRODUCTION",
+  "loc": 116,
+  "doc": "ANLS live position stream \u2014 vectorized 3D projection + ZeroMQ publisher.",
+  "dead": 0
+ },
+ "stream_receiver.py": {
+  "cls": "TOOLING",
+  "loc": 74,
+  "doc": "Standalone test receiver for the ANLS live bot-position stream (no Blender).",
+  "dead": 0
+ },
+ "tools/audit_inventory.py": {
+  "cls": "TOOLING",
+  "loc": 176,
+  "doc": "CODE INVENTORY AUDIT \u2014 every symbol in the repo gets a determined purpose and a usage verdict.",
+  "dead": 6
+ },
+ "tools/audit_reachability.py": {
+  "cls": "TOOLING",
+  "loc": 171,
+  "doc": "AUDIT PASS 2 \u2014 REACHABILITY. Give every file an exact purpose, and prove what is orphaned.",
+  "dead": 0
+ },
+ "traffic.py": {
+  "cls": "PRODUCTION",
+  "loc": 72,
+  "doc": "",
+  "dead": 0
+ },
+ "training/retrain_coil_final.py": {
+  "cls": "TRAINING",
+  "loc": 307,
+  "doc": "FINAL PPO COIL RETRAIN",
+  "dead": 2
+ },
+ "training/retrain_ppo.py": {
+  "cls": "TRAINING",
+  "loc": 254,
+  "doc": "PPO RETRAIN \u2014 uses EXACT features from sim_engine branch decision points.",
+  "dead": 0
+ },
+ "training/train_ppo.py": {
+  "cls": "TRAINING",
+  "loc": 26,
+  "doc": "",
+  "dead": 0
+ },
+ "training/train_ppo_3d.py": {
+  "cls": "TRAINING",
+  "loc": 194,
+  "doc": "",
+  "dead": 0
+ },
+ "training/train_ppo_real.py": {
+  "cls": "TRAINING",
+  "loc": 133,
+  "doc": "REAL PPO with full physics feedback.",
+  "dead": 0
+ },
+ "training/train_ppo_real_coil.py": {
+  "cls": "TRAINING",
+  "loc": 432,
+  "doc": "REAL PPO \u2014 Controls magnetic coil based on raw EMF feedback.",
+  "dead": 0
+ },
+ "training/train_ppo_v2.py": {
+  "cls": "TRAINING",
+  "loc": 341,
+  "doc": "PPO v2 \u2014 Trained on correct simulation physics.",
+  "dead": 0
+ },
+ "training/train_ppo_v2_emf.py": {
+  "cls": "TRAINING",
+  "loc": 131,
+  "doc": "PPO v2 \u2014 trains on EMF gym environment with 19-dim state, 5 actions.",
+  "dead": 0
+ },
+ "training/train_ppo_v3.py": {
+  "cls": "TRAINING",
+  "loc": 329,
+  "doc": "PPO v3 \u2014 Physically accurate training environment.",
+  "dead": 0
+ },
+ "training/train_ppo_v3_real.py": {
+  "cls": "TRAINING",
+  "loc": 379,
+  "doc": "PPO v3-REAL \u2014 physically faithful training env where the AI genuinely matters.",
+  "dead": 0
+ },
+ "training/train_swarm_ppo.py": {
+  "cls": "TRAINING",
+  "loc": 287,
+  "doc": "SWARM COIL PPO \u2014 Controls ONE magnetic coil for ALL bots simultaneously.",
+  "dead": 0
+ },
+ "tumor.py": {
+  "cls": "PRODUCTION",
+  "loc": 356,
+  "doc": "ANLS Tumor Model",
+  "dead": 0
+ }
+}
