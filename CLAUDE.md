@@ -57,9 +57,14 @@ print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEE
 # correction at the top of this file. These kill counts carry 1.9x-5.9x re-entry inflation and
 # come overwhelmingly from a hardcoded 72% fallback field. Treat them as a REGRESSION TRIPWIRE
 # ONLY, never as a therapeutic yield. The selectivity column IS meaningful. ***
-seed=42:  8825c/112h  sel=98.7%
-seed=100: 8608c/133h  sel=98.5%
-seed=200: 8472c/109h  sel=98.7%
+# Updated 2026-08-02 (commit 06c856a): ONE VISIT PER FENESTRATION + capillary tie-break.
+seed=42:  6256c/76h   sel=98.80%
+seed=100: 6101c/101h  sel=98.37%
+seed=200: 6000c/76h   sel=98.75%
+# PRE-FIX (re-entry inflated): seed42 8825c/112h, seed100 8608c/133h, seed200 8472c/109h.
+# Cancer -29%, SELECTIVITY HELD (re-entry scaled numerator and denominator alike). NOT a regression.
+# STILL NOT A YIELD: ~85% of interstitial visits still hit interstitial.py's hardcoded 72% fallback
+# because the tumor grid returns empty. Every run now PRINTS that percentage as a loud warning.
 # PRE-FIX (pre-2026-07-18, per-visit independent tumors, INFLATED): seed42 13186c/198h,
 # seed100 12858c/196h, seed200 12881c/204h. Selectivity unchanged (~98.5-98.7%, physical:
 # cancer-soft + geometry). entries metric dropped (counts grants; varies) — track kills+sel only.
