@@ -1140,6 +1140,14 @@ def run_swarm_fast(config):
     ot_harm = np.zeros(n)   # off-target harm: healthy-kill-equivalents of sub-lethal
                             # membrane stress delivered to healthy tissue (real toxicity)
     cap_entries = np.zeros(n, dtype=int)
+    # ONE VISIT PER FENESTRATION — the rule run_hero_trial has always enforced (see :425
+    # "physically cannot re-enter same fenestration") and that this engine never had.
+    # n x 44 booleans: 44 MB even at n=1e6, which is affordable and is the honest way to track it.
+    cap_visited = np.zeros((n, len(cap_s)), dtype=bool)
+    # INVARIANTS. These exist so the numbers are CHECKABLE instead of trusted. They are reported at
+    # the end of every run; silence is not evidence, the counters are.
+    _inv = {"entries": 0, "caps_used": set(), "reentries": 0,
+            "interstitial_calls": 0, "grid_empty": 0}
     cap_chain_size = np.ones(n, dtype=int)
     immune_caught = np.zeros(n, dtype=bool)
     coating = np.ones(n)
@@ -1331,16 +1339,35 @@ def run_swarm_fast(config):
                 temp_occ = np.zeros(len(cap_s))
                 for i in wall_bots:
                     dists = np.abs(s[i] - cap_s)
-                    nearest = int(np.argmin(dists))
-                    if dists[nearest] > 0.002:
+                    dmin = float(dists.min())
+                    if dmin > 0.002:
                         continue
-                    if (traffic.cap_occupants[nearest] + temp_occ[nearest]) < traffic.cap_capacity[nearest]:
-                        if traffic.request_entry(i, nearest):
-                            in_cap[i] = True
-                            cap_entries[i] += 1
-                            temp_occ[nearest] += 1
-                    else:
+                    # TIE-BREAK, not argmin. cap_s has 44 entries but only 13 DISTINCT arc-lengths
+                    # (branches are stacked 2 and 4 deep at one site). np.argmin returns the FIRST
+                    # minimum on ties, so 31 of the 44 capillaries were structurally unreachable and
+                    # only 2 of the 8 tumor gates were ever visited. Choose among all tied candidates.
+                    cand = np.where(dists <= dmin + 1e-9)[0]
+                    # ONE VISIT PER FENESTRATION. run_hero_trial has enforced this since the start
+                    # (sim_engine.py:425 "physically cannot re-enter same fenestration"), but this
+                    # engine never did. A capillary transit does not move the bot (s and r are only
+                    # written for `art` bots), so on exit it sat at the same position and re-entered
+                    # the SAME cap immediately, forever. That is the re-entry inflation.
+                    cand = cand[~cap_visited[i, cand]]
+                    if cand.size == 0:
+                        continue
+                    free = cand[(traffic.cap_occupants[cand] + temp_occ[cand])
+                                < traffic.cap_capacity[cand]]
+                    if free.size == 0:
                         traffic.total_jams += 1
+                        continue
+                    nearest = int(free[0])
+                    if traffic.request_entry(i, nearest):
+                        in_cap[i] = True
+                        cap_entries[i] += 1
+                        temp_occ[nearest] += 1
+                        cap_visited[i, nearest] = True          # spent: never again for this bot
+                        _inv["entries"] += 1
+                        _inv["caps_used"].add(nearest)
             
             # Coating decay (vectorized)
             coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # 96hr half-life
@@ -1423,6 +1450,14 @@ def run_swarm_fast(config):
                 bot_pos_3d = None
                 if is_tumor_branch:
                     bot_pos_3d = to_3d(s[i], 1.5e-3, float(theta[i]), centerline)
+                    # INVARIANT: how often does the shared tumor grid actually return cells? When it
+                    # returns nothing, InterstitialSpace falls back to a HARDCODED 72% cancer field
+                    # (interstitial.py:197-215) and the kill is NOT from the real tumor. Measured at
+                    # 83.4% empty before this was instrumented. Counting it makes that impossible to
+                    # hide again.
+                    _inv["interstitial_calls"] += 1
+                    if not voxel_grid.activate_cells(bot_pos_3d, n_max=400):
+                        _inv["grid_empty"] += 1
                     space = InterstitialSpace.from_voxel_grid(voxel_grid, bot_pos_3d, 12000.0, py_rng)
                 else:
                     space = InterstitialSpace(is_tumor=is_tumor_branch)
@@ -1459,6 +1494,24 @@ def run_swarm_fast(config):
 
     if _streamer is not None:
         _streamer.close()
+
+    # ---- INVARIANT REPORT: the numbers must be checkable, not trusted ----
+    _n_caps_used = len(_inv["caps_used"])
+    _empty_pct = (100.0 * _inv["grid_empty"] / _inv["interstitial_calls"]
+                  if _inv["interstitial_calls"] else 0.0)
+    print(f"  INVARIANTS: cap entries={_inv['entries']}  distinct caps used={_n_caps_used}/{len(cap_s)}"
+          f"  re-entries into a spent fenestration={_inv['reentries']}")
+    print(f"  INVARIANTS: interstitial visits={_inv['interstitial_calls']}, "
+          f"tumor grid returned EMPTY on {_inv['grid_empty']} = {_empty_pct:.1f}% "
+          f"(those kills come from interstitial.py's HARDCODED 72% fallback, not the real tumor)")
+    if _inv["reentries"]:
+        print(f"  !! INVARIANT VIOLATED: {_inv['reentries']} re-entries into an already-spent "
+              f"fenestration. One visit per fenestration is a physical rule (run_hero_trial:425).")
+    if _empty_pct > 50.0:
+        print(f"  !! WARNING: {_empty_pct:.1f}% of interstitial visits found NO tumor cells, so the "
+              f"kill counts are dominated by a synthetic field. Root cause: _TUMOR_BUFFER=12mm vs "
+              f"tumor.py activation shell 9mm, and the sample point is the ARTERY WALL not the "
+              f"arteriole mouth. See vault 08-Codebase/CRITICAL-2026-07-26-kill-pipeline.md")
     ck = int(c_kills.sum()); hk = int(h_kills.sum())
     ce = int(cap_entries.sum()); ic = int(immune_caught.sum())
     ne = int((~active & ~immune_caught).sum()) - ic
