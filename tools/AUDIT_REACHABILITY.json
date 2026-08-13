@@ -1,4 +1,82 @@
 {
+ "_QUARANTINE/blender/blender_find_gray.py": {
+  "cls": "QUARANTINED",
+  "loc": 23,
+  "doc": "",
+  "dead": 0
+ },
+ "_QUARANTINE/blender/blender_get_tumor_pos.py": {
+  "cls": "QUARANTINED",
+  "loc": 17,
+  "doc": "",
+  "dead": 0
+ },
+ "_QUARANTINE/blender/blender_load_particles.py": {
+  "cls": "QUARANTINED",
+  "loc": 78,
+  "doc": "ANLS Blender Particle System Loader",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/build_base_scene.py": {
+  "cls": "QUARANTINED",
+  "loc": 155,
+  "doc": "Foundational ANLS base scene, LIGHT + sim-exact.",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/build_closeup_anim.py": {
+  "cls": "QUARANTINED",
+  "loc": 152,
+  "doc": "CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/build_closeup_live.py": {
+  "cls": "QUARANTINED",
+  "loc": 208,
+  "doc": "CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible,",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/build_closeup_v2.py": {
+  "cls": "QUARANTINED",
+  "loc": 194,
+  "doc": "CLOSE-UP v2 \u2014 the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past.",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/build_overview_anim.py": {
+  "cls": "QUARANTINED",
+  "loc": 107,
+  "doc": "OVERVIEW animation: the real captured microbot swarm trajectory streaming through the",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/capture_anim.py": {
+  "cls": "QUARANTINED",
+  "loc": 39,
+  "doc": "Capture the live swarm stream to raw binary per-frame animation data (no pickle):",
+  "dead": 0
+ },
+ "_QUARANTINE/blender_demo/scripts/cell_flow.py": {
+  "cls": "QUARANTINED",
+  "loc": 75,
+  "doc": "Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate",
+  "dead": 0
+ },
+ "_QUARANTINE/scripts/blood_particles.py": {
+  "cls": "QUARANTINED",
+  "loc": 260,
+  "doc": "Blood cell particle system \u2014 numpy-vectorized.",
+  "dead": 0
+ },
+ "_QUARANTINE/scripts/find_tumor_vessels.py": {
+  "cls": "QUARANTINED",
+  "loc": 32,
+  "doc": "",
+  "dead": 0
+ },
+ "_QUARANTINE/scripts/generate_report.py": {
+  "cls": "QUARANTINED",
+  "loc": 115,
+  "doc": "",
+  "dead": 0
+ },
  "ai_models.py": {
   "cls": "PRODUCTION",
   "loc": 285,
@@ -301,7 +379,7 @@
  },
  "artery.py": {
   "cls": "PRODUCTION",
-  "loc": 177,
+  "loc": 213,
   "doc": "ANLS Artery Model",
   "dead": 0
  },
@@ -321,24 +399,6 @@
   "cls": "ORPHAN",
   "loc": 52,
   "doc": "Export all cell models as OBJ with modifiers applied for physics computation.",
-  "dead": 0
- },
- "blender/blender_find_gray.py": {
-  "cls": "ORPHAN",
-  "loc": 23,
-  "doc": "",
-  "dead": 0
- },
- "blender/blender_get_tumor_pos.py": {
-  "cls": "ORPHAN",
-  "loc": 17,
-  "doc": "",
-  "dead": 0
- },
- "blender/blender_load_particles.py": {
-  "cls": "ORPHAN",
-  "loc": 78,
-  "doc": "ANLS Blender Particle System Loader",
   "dead": 0
  },
  "blender/blender_particles.py": {
@@ -407,40 +467,10 @@
   "doc": "Headless: import the real ANLS assets, arrange, save to a .blend so it can be",
   "dead": 0
  },
- "blender_demo/scripts/build_base_scene.py": {
-  "cls": "ORPHAN",
-  "loc": 155,
-  "doc": "Foundational ANLS base scene, LIGHT + sim-exact.",
-  "dead": 0
- },
- "blender_demo/scripts/build_closeup_anim.py": {
-  "cls": "ORPHAN",
-  "loc": 152,
-  "doc": "CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot",
-  "dead": 0
- },
- "blender_demo/scripts/build_closeup_live.py": {
-  "cls": "ORPHAN",
-  "loc": 208,
-  "doc": "CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible,",
-  "dead": 0
- },
- "blender_demo/scripts/build_closeup_v2.py": {
-  "cls": "ORPHAN",
-  "loc": 194,
-  "doc": "CLOSE-UP v2 \u2014 the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past.",
-  "dead": 0
- },
  "blender_demo/scripts/build_margination_view.py": {
   "cls": "ORPHAN",
   "loc": 160,
   "doc": "MARGINATION VIEW \u2014 the physically-correct blood layering, visible in one shot.",
-  "dead": 0
- },
- "blender_demo/scripts/build_overview_anim.py": {
-  "cls": "ORPHAN",
-  "loc": 107,
-  "doc": "OVERVIEW animation: the real captured microbot swarm trajectory streaming through the",
   "dead": 0
  },
  "blender_demo/scripts/build_scene_baked.py": {
@@ -479,12 +509,6 @@
   "doc": "Subscribe to the LIVE bot stream, capture every frame, then verify each bot",
   "dead": 0
  },
- "blender_demo/scripts/capture_anim.py": {
-  "cls": "ORPHAN",
-  "loc": 39,
-  "doc": "Capture the live swarm stream to raw binary per-frame animation data (no pickle):",
-  "dead": 0
- },
  "blender_demo/scripts/capture_stream.py": {
   "cls": "TOOLING",
   "loc": 66,
@@ -501,12 +525,6 @@
   "cls": "ORPHAN",
   "loc": 68,
   "doc": "Phase-1 catalogue: ONE of each main element (microbot, RBC, WBC, platelet) placed inside",
-  "dead": 0
- },
- "blender_demo/scripts/cell_flow.py": {
-  "cls": "ORPHAN",
-  "loc": 75,
-  "doc": "Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate",
   "dead": 0
  },
  "blender_demo/scripts/debug_rbc.py": {
@@ -697,7 +715,7 @@
  },
  "constants.py": {
   "cls": "PRODUCTION",
-  "loc": 385,
+  "loc": 394,
   "doc": "ANLS Physical Constants",
   "dead": 0
  },
@@ -721,8 +739,8 @@
  },
  "interstitial.py": {
   "cls": "PRODUCTION",
-  "loc": 561,
-  "doc": "",
+  "loc": 606,
+  "doc": "ANLS INTERSTITIAL KILL MODEL \u2014 what actually decides a cell lives or dies.",
   "dead": 2
  },
  "lysis.py": {
@@ -739,15 +757,9 @@
  },
  "ppo_integration.py": {
   "cls": "PRODUCTION",
-  "loc": 314,
-  "doc": "",
+  "loc": 329,
+  "doc": "ANLS PPO CONTROLLER DEPLOYMENT \u2014 loading the policy and turning a state into a coil command.",
   "dead": 1
- },
- "scripts/blood_particles.py": {
-  "cls": "ORPHAN",
-  "loc": 260,
-  "doc": "Blood cell particle system \u2014 numpy-vectorized.",
-  "dead": 0
  },
  "scripts/ecm_speed_derivation.py": {
   "cls": "ORPHAN",
@@ -759,18 +771,6 @@
   "cls": "ORPHAN",
   "loc": 208,
   "doc": "Standalone ECM step-out derivation for ANLS.",
-  "dead": 0
- },
- "scripts/find_tumor_vessels.py": {
-  "cls": "ORPHAN",
-  "loc": 32,
-  "doc": "",
-  "dead": 0
- },
- "scripts/generate_report.py": {
-  "cls": "ORPHAN",
-  "loc": 115,
-  "doc": "",
   "dead": 0
  },
  "scripts/map_endpoints.py": {
@@ -787,8 +787,8 @@
  },
  "sim_engine.py": {
   "cls": "PRODUCTION",
-  "loc": 1574,
-  "doc": "",
+  "loc": 1693,
+  "doc": "ANLS SIMULATION ENGINE \u2014 the three run paths, and which one the numbers come from.",
   "dead": 3
  },
  "stream.py": {
@@ -811,14 +811,20 @@
  },
  "tools/audit_reachability.py": {
   "cls": "TOOLING",
-  "loc": 171,
+  "loc": 174,
   "doc": "AUDIT PASS 2 \u2014 REACHABILITY. Give every file an exact purpose, and prove what is orphaned.",
+  "dead": 0
+ },
+ "tools/verify_tumor_geometry.py": {
+  "cls": "TOOLING",
+  "loc": 169,
+  "doc": "VERIFY THE TUMOUR GEOMETRY CLAIMS. Every number CLAUDE.md states about gates and capillary",
   "dead": 0
  },
  "traffic.py": {
   "cls": "PRODUCTION",
-  "loc": 72,
-  "doc": "",
+  "loc": 85,
+  "doc": "ANLS CAPILLARY TRAFFIC MANAGER \u2014 how many bots may occupy a capillary at once.",
   "dead": 0
  },
  "training/retrain_coil_final.py": {
@@ -871,7 +877,7 @@
  },
  "training/train_ppo_v3.py": {
   "cls": "TRAINING",
-  "loc": 329,
+  "loc": 333,
   "doc": "PPO v3 \u2014 Physically accurate training environment.",
   "dead": 0
  },

@@ -7,13 +7,14 @@ Built by `tools/audit_reachability.py`: real import graph, walked from DECLARED 
 
 | class | files | lines |
 |---|---:|---:|
-| PRODUCTION | 15 | 5,958 |
+| PRODUCTION | 15 | 6,195 |
 | DEMO | 8 | 2,271 |
-| TOOLING | 6 | 669 |
-| TRAINING | 11 | 2,813 |
+| TOOLING | 7 | 841 |
+| TRAINING | 11 | 2,817 |
 | ARCHIVE | 49 | 17,106 |
-| ORPHAN | 60 | 5,845 |
-| **TOTAL** | **149** | **34,662** |
+| QUARANTINED | 13 | 1,455 |
+| ORPHAN | 47 | 4,390 |
+| **TOTAL** | **150** | **35,075** |
 
 ## ORPHANS — nothing imports these and they are not an entry point
 
@@ -23,20 +24,13 @@ These are the prune candidates. Each still needs a human decision: a file can be
 |---|---:|---:|---|
 | `blender_demo/scripts/anls_ui.py` | 481 | 3 | ANLS PHASE-1 IN-BLENDER CONTROL PANEL. |
 | `blender/blender_anls_visualization.py` | 390 | 0 | ANLS Blender Visualization v2 — correct scale + real arteriole tubes. |
-| `scripts/blood_particles.py` | 260 | 0 | Blood cell particle system — numpy-vectorized. |
 | `blender/blender_visualize_grid.py` | 246 | 0 | v5: Fix ALL issues. Clean ALL curves. 1.2cm SMOOTH blob. Healthy zones. Missing paths. |
 | `blender/blender_particles_camera.py` | 238 | 0 | Blender script: particle systems + camera path + bot animation |
-| `blender_demo/scripts/build_closeup_live.py` | 208 | 0 | CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible, |
 | `scripts/ecm_stepout_derivation.py` | 208 | 0 | Standalone ECM step-out derivation for ANLS. |
 | `blender/blender_trace_all_vessels.py` | 207 | 0 | Trace paths through EVERY vessel segment in the mesh. |
-| `blender_demo/scripts/build_closeup_v2.py` | 194 | 0 | CLOSE-UP v2 — the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past. |
 | `blender_demo/scripts/build_margination_view.py` | 160 | 0 | MARGINATION VIEW — the physically-correct blood layering, visible in one shot. |
-| `blender_demo/scripts/build_base_scene.py` | 155 | 0 | Foundational ANLS base scene, LIGHT + sim-exact. |
-| `blender_demo/scripts/build_closeup_anim.py` | 152 | 0 | CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot |
 | `blender/blender_particles.py` | 127 | 0 | Blender script: Add RBC, WBC, platelet particle systems to vessels. |
-| `scripts/generate_report.py` | 115 | 0 | **none — no module docstring** |
 | `blender_demo/scripts/render_sample.py` | 108 | 0 | Blender-headless EEVEE render of the real ANLS assets — a quick 'cast of characters' |
-| `blender_demo/scripts/build_overview_anim.py` | 107 | 0 | OVERVIEW animation: the real captured microbot swarm trajectory streaming through the |
 | `blender_demo/scripts/build_scene_real.py` | 96 | 0 | CORRECTED base scene: the REAL full-detail artery (523-curve tree, no tube, no decimation) |
 | `blender_demo/scripts/build_swarm_asy.py` | 92 | 0 | Fresh view scene with the REAL Microbot_Asy (128k faces) instanced at ACCURATE physical |
 | `scripts/ecm_speed_derivation.py` | 90 | 0 | Derivation of ECM traversal speed using Brinkman hydrodynamics and Ogston steric hindrance. |
@@ -45,10 +39,8 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `blender_demo/scripts/stress_density.py` | 84 | 0 | STRESS TEST: how big a chunk of TRUE-density blood (5.85um spacing) can we render before |
 | `blender_demo/scripts/extract_library.py` | 82 | 0 | Harvest the best version of each hero asset into its own clean, named .blend |
 | `blender_demo/scripts/build_swarm_view.py` | 81 | 0 | Build a VIEWABLE swarm scene for Sid to navigate: his real base scene (artery + coil + |
-| `blender/blender_load_particles.py` | 78 | 0 | ANLS Blender Particle System Loader |
 | `blender/blender_add_trajectory.py` | 76 | 0 | Add hero trajectory + trace paths through ALL vessel objects in scene. |
 | `blender_demo/scripts/build_all_library.py` | 76 | 0 | Bring the remaining assets into the ONE consolidated ASSET_LIBRARY as clean .blends |
-| `blender_demo/scripts/cell_flow.py` | 75 | 0 | Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate |
 | `blender_demo/scripts/bots_visible_render.py` | 73 | 0 | Proof shot: 40K microbots instanced inside a TRANSLUCENT real artery, so the swarm |
 | `blender_demo/scripts/test_live_demo_stack.py` | 73 | 0 | Test the ACTUAL live-demo stack cost: the real scene (1.9M artery + coil + probe) |
 | `blender_demo/scripts/capture_and_verify.py` | 72 | 0 | Subscribe to the LIVE bot stream, capture every frame, then verify each bot |
@@ -70,15 +62,11 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `blender_demo/scripts/join_parts.py` | 41 | 0 | Blender-headless: join a multi-part downloaded model (model_0.obj..model_N.obj in a |
 | `blender_demo/scripts/make_master_sheet.py` | 41 | 0 | One master contact sheet of the ENTIRE consolidated ASSET_LIBRARY. |
 | `blender_demo/scripts/make_bot_lod.py` | 40 | 0 | Blender-headless: build a low-poly Microbot LOD for 20k-instance swarm rendering. |
-| `blender_demo/scripts/capture_anim.py` | 39 | 0 | Capture the live swarm stream to raw binary per-frame animation data (no pickle): |
 | `blender_demo/scripts/make_contact_sheet.py` | 38 | 0 | Tile the hero-asset thumbnails into one labeled contact sheet. |
-| `scripts/find_tumor_vessels.py` | 32 | 0 | **none — no module docstring** |
 | `blender_demo/scripts/dump_scene.py` | 29 | 0 | Open each .blend passed after -- and report what's actually inside it |
-| `blender/blender_find_gray.py` | 23 | 0 | **none — no module docstring** |
 | `blender_demo/scripts/debug_rbc.py` | 20 | 0 | **none — no module docstring** |
 | `blender_demo/scripts/dump_transforms.py` | 19 | 0 | Read-only: open each .blend after -- and print transforms of the key objects |
 | `blender_demo/scripts/render_real_scene.py` | 18 | 0 | Read-only beauty render of Sid's edited base scene (opaque real artery, so no |
-| `blender/blender_get_tumor_pos.py` | 17 | 0 | **none — no module docstring** |
 | `blender_demo/scripts/decimate_artery.py` | 15 | 0 | One-time: bake a decimated LOD artery (~150k) from the full-res master (1.9M). |
 | `blender_demo/scripts/render_base_light.py` | 15 | 0 | Light proof render of the already-saved base scene (small framebuffer keeps GPU |
 
@@ -87,19 +75,19 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | file | lines | dead symbols | declared purpose |
 |---|---:|---:|---|
 | `ai_models.py` | 285 | 4 | ANLS AI Models |
-| `artery.py` | 177 | 0 | ANLS Artery Model |
+| `artery.py` | 213 | 0 | ANLS Artery Model |
 | `blood.py` | 178 | 0 | ANLS Blood Flow Model |
 | `bot.py` | 504 | 0 | ANLS Bot Model |
-| `constants.py` | 385 | 0 | ANLS Physical Constants |
+| `constants.py` | 394 | 0 | ANLS Physical Constants |
 | `emf_environment.py` | 242 | 1 | Back-EMF Magnetic Field Environment for PPO Training |
 | `forces.py` | 703 | 2 | ANLS Force Library |
 | `immune.py` | 304 | 0 | ANLS Immune System Model |
-| `interstitial.py` | 561 | 2 | **none — no module docstring** |
+| `interstitial.py` | 606 | 2 | ANLS INTERSTITIAL KILL MODEL — what actually decides a cell lives or dies. |
 | `lysis.py` | 187 | 0 | ANLS Lysis Model — Cumulative Fatigue |
-| `ppo_integration.py` | 314 | 1 | **none — no module docstring** |
-| `sim_engine.py` | 1574 | 3 | **none — no module docstring** |
+| `ppo_integration.py` | 329 | 1 | ANLS PPO CONTROLLER DEPLOYMENT — loading the policy and turning a state into a coil command. |
+| `sim_engine.py` | 1693 | 3 | ANLS SIMULATION ENGINE — the three run paths, and which one the numbers come from. |
 | `stream.py` | 116 | 0 | ANLS live position stream — vectorized 3D projection + ZeroMQ publisher. |
-| `traffic.py` | 72 | 0 | **none — no module docstring** |
+| `traffic.py` | 85 | 0 | ANLS CAPILLARY TRAFFIC MANAGER — how many bots may occupy a capillary at once. |
 | `tumor.py` | 356 | 0 | ANLS Tumor Model |
 
 ## Full classification
@@ -166,9 +154,6 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `blender/blender_add_trajectory.py` | ORPHAN | 76 | Add hero trajectory + trace paths through ALL vessel objects in scene. |
 | `blender/blender_anls_visualization.py` | ORPHAN | 390 | ANLS Blender Visualization v2 — correct scale + real arteriole tubes. |
 | `blender/blender_export_objs.py` | ORPHAN | 52 | Export all cell models as OBJ with modifiers applied for physics computation. |
-| `blender/blender_find_gray.py` | ORPHAN | 23 | — |
-| `blender/blender_get_tumor_pos.py` | ORPHAN | 17 | — |
-| `blender/blender_load_particles.py` | ORPHAN | 78 | ANLS Blender Particle System Loader |
 | `blender/blender_particles.py` | ORPHAN | 127 | Blender script: Add RBC, WBC, platelet particle systems to vessels. |
 | `blender/blender_particles_camera.py` | ORPHAN | 238 | Blender script: particle systems + camera path + bot animation |
 | `blender/blender_trace_all_vessels.py` | ORPHAN | 207 | Trace paths through EVERY vessel segment in the mesh. |
@@ -179,20 +164,13 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `blender_demo/scripts/bots_visible_render.py` | ORPHAN | 73 | Proof shot: 40K microbots instanced inside a TRANSLUCENT real artery, so the swarm |
 | `blender_demo/scripts/build_all_library.py` | ORPHAN | 76 | Bring the remaining assets into the ONE consolidated ASSET_LIBRARY as clean .blends |
 | `blender_demo/scripts/build_assets_blend.py` | ORPHAN | 54 | Headless: import the real ANLS assets, arrange, save to a .blend so it can be |
-| `blender_demo/scripts/build_base_scene.py` | ORPHAN | 155 | Foundational ANLS base scene, LIGHT + sim-exact. |
-| `blender_demo/scripts/build_closeup_anim.py` | ORPHAN | 152 | CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot |
-| `blender_demo/scripts/build_closeup_live.py` | ORPHAN | 208 | CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible, |
-| `blender_demo/scripts/build_closeup_v2.py` | ORPHAN | 194 | CLOSE-UP v2 — the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past. |
 | `blender_demo/scripts/build_margination_view.py` | ORPHAN | 160 | MARGINATION VIEW — the physically-correct blood layering, visible in one shot. |
-| `blender_demo/scripts/build_overview_anim.py` | ORPHAN | 107 | OVERVIEW animation: the real captured microbot swarm trajectory streaming through the |
 | `blender_demo/scripts/build_scene_real.py` | ORPHAN | 96 | CORRECTED base scene: the REAL full-detail artery (523-curve tree, no tube, no decimation) |
 | `blender_demo/scripts/build_swarm_asy.py` | ORPHAN | 92 | Fresh view scene with the REAL Microbot_Asy (128k faces) instanced at ACCURATE physical |
 | `blender_demo/scripts/build_swarm_view.py` | ORPHAN | 81 | Build a VIEWABLE swarm scene for Sid to navigate: his real base scene (artery + coil + |
 | `blender_demo/scripts/capture_and_verify.py` | ORPHAN | 72 | Subscribe to the LIVE bot stream, capture every frame, then verify each bot |
-| `blender_demo/scripts/capture_anim.py` | ORPHAN | 39 | Capture the live swarm stream to raw binary per-frame animation data (no pickle): |
 | `blender_demo/scripts/catalog_blends.py` | ORPHAN | 65 | Catalogue EVERY .blend: list objects/meshes/materials/images/collections WITHOUT |
 | `blender_demo/scripts/catalogue_scene.py` | ORPHAN | 68 | Phase-1 catalogue: ONE of each main element (microbot, RBC, WBC, platelet) placed inside |
-| `blender_demo/scripts/cell_flow.py` | ORPHAN | 75 | Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate |
 | `blender_demo/scripts/debug_rbc.py` | ORPHAN | 20 | — |
 | `blender_demo/scripts/decimate_artery.py` | ORPHAN | 15 | One-time: bake a decimated LOD artery (~150k) from the full-res master (1.9M). |
 | `blender_demo/scripts/diagnose_reshoot.py` | ORPHAN | 61 | Diagnose the blank/dark assets: print real dims (detect flat discs) and re-shoot |
@@ -217,33 +195,44 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `blender_demo/scripts/safe_blender.py` | ORPHAN | 66 | safe_blender.py — run Blender HEADLESS with continuous RAM monitoring + auto-kill. |
 | `blender_demo/scripts/stress_density.py` | ORPHAN | 84 | STRESS TEST: how big a chunk of TRUE-density blood (5.85um spacing) can we render before |
 | `blender_demo/scripts/test_live_demo_stack.py` | ORPHAN | 73 | Test the ACTUAL live-demo stack cost: the real scene (1.9M artery + coil + probe) |
-| `scripts/blood_particles.py` | ORPHAN | 260 | Blood cell particle system — numpy-vectorized. |
 | `scripts/ecm_speed_derivation.py` | ORPHAN | 90 | Derivation of ECM traversal speed using Brinkman hydrodynamics and Ogston steric hindrance. |
 | `scripts/ecm_stepout_derivation.py` | ORPHAN | 208 | Standalone ECM step-out derivation for ANLS. |
-| `scripts/find_tumor_vessels.py` | ORPHAN | 32 | — |
-| `scripts/generate_report.py` | ORPHAN | 115 | — |
 | `scripts/map_endpoints.py` | ORPHAN | 72 | — |
 | `ai_models.py` | PRODUCTION | 285 | ANLS AI Models |
-| `artery.py` | PRODUCTION | 177 | ANLS Artery Model |
+| `artery.py` | PRODUCTION | 213 | ANLS Artery Model |
 | `blood.py` | PRODUCTION | 178 | ANLS Blood Flow Model |
 | `bot.py` | PRODUCTION | 504 | ANLS Bot Model |
-| `constants.py` | PRODUCTION | 385 | ANLS Physical Constants |
+| `constants.py` | PRODUCTION | 394 | ANLS Physical Constants |
 | `emf_environment.py` | PRODUCTION | 242 | Back-EMF Magnetic Field Environment for PPO Training |
 | `forces.py` | PRODUCTION | 703 | ANLS Force Library |
 | `immune.py` | PRODUCTION | 304 | ANLS Immune System Model |
-| `interstitial.py` | PRODUCTION | 561 | — |
+| `interstitial.py` | PRODUCTION | 606 | ANLS INTERSTITIAL KILL MODEL — what actually decides a cell lives or dies. |
 | `lysis.py` | PRODUCTION | 187 | ANLS Lysis Model — Cumulative Fatigue |
-| `ppo_integration.py` | PRODUCTION | 314 | — |
-| `sim_engine.py` | PRODUCTION | 1574 | — |
+| `ppo_integration.py` | PRODUCTION | 329 | ANLS PPO CONTROLLER DEPLOYMENT — loading the policy and turning a state into a coil command. |
+| `sim_engine.py` | PRODUCTION | 1693 | ANLS SIMULATION ENGINE — the three run paths, and which one the numbers come from. |
 | `stream.py` | PRODUCTION | 116 | ANLS live position stream — vectorized 3D projection + ZeroMQ publisher. |
-| `traffic.py` | PRODUCTION | 72 | — |
+| `traffic.py` | PRODUCTION | 85 | ANLS CAPILLARY TRAFFIC MANAGER — how many bots may occupy a capillary at once. |
 | `tumor.py` | PRODUCTION | 356 | ANLS Tumor Model |
+| `_QUARANTINE/blender/blender_find_gray.py` | QUARANTINED | 23 | — |
+| `_QUARANTINE/blender/blender_get_tumor_pos.py` | QUARANTINED | 17 | — |
+| `_QUARANTINE/blender/blender_load_particles.py` | QUARANTINED | 78 | ANLS Blender Particle System Loader |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py` | QUARANTINED | 155 | Foundational ANLS base scene, LIGHT + sim-exact. |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` | QUARANTINED | 152 | CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py` | QUARANTINED | 208 | CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible, |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` | QUARANTINED | 194 | CLOSE-UP v2 — the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past. |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` | QUARANTINED | 107 | OVERVIEW animation: the real captured microbot swarm trajectory streaming through the |
+| `_QUARANTINE/blender_demo/scripts/capture_anim.py` | QUARANTINED | 39 | Capture the live swarm stream to raw binary per-frame animation data (no pickle): |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py` | QUARANTINED | 75 | Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate |
+| `_QUARANTINE/scripts/blood_particles.py` | QUARANTINED | 260 | Blood cell particle system — numpy-vectorized. |
+| `_QUARANTINE/scripts/find_tumor_vessels.py` | QUARANTINED | 32 | — |
+| `_QUARANTINE/scripts/generate_report.py` | QUARANTINED | 115 | — |
 | `blender_demo/scripts/capture_stream.py` | TOOLING | 66 | Capture the live sim stream to disk, INCLUDING bot_id, so a Blender scene can be baked from a |
 | `make_demo_video.py` | TOOLING | 100 | Quick demo video from the live ANLS position stream (no Blender). |
 | `sim_dashboard.py` | TOOLING | 82 | ANLS live sim dashboard — barebones foundational interface. |
 | `stream_receiver.py` | TOOLING | 74 | Standalone test receiver for the ANLS live bot-position stream (no Blender). |
 | `tools/audit_inventory.py` | TOOLING | 176 | CODE INVENTORY AUDIT — every symbol in the repo gets a determined purpose and a usage verdict. |
-| `tools/audit_reachability.py` | TOOLING | 171 | AUDIT PASS 2 — REACHABILITY. Give every file an exact purpose, and prove what is orphaned. |
+| `tools/audit_reachability.py` | TOOLING | 174 | AUDIT PASS 2 — REACHABILITY. Give every file an exact purpose, and prove what is orphaned. |
+| `tools/verify_tumor_geometry.py` | TOOLING | 169 | VERIFY THE TUMOUR GEOMETRY CLAIMS. Every number CLAUDE.md states about gates and capillary |
 | `training/retrain_coil_final.py` | TRAINING | 307 | FINAL PPO COIL RETRAIN |
 | `training/retrain_ppo.py` | TRAINING | 254 | PPO RETRAIN — uses EXACT features from sim_engine branch decision points. |
 | `training/train_ppo.py` | TRAINING | 26 | — |
@@ -252,6 +241,6 @@ These are the prune candidates. Each still needs a human decision: a file can be
 | `training/train_ppo_real_coil.py` | TRAINING | 432 | REAL PPO — Controls magnetic coil based on raw EMF feedback. |
 | `training/train_ppo_v2.py` | TRAINING | 341 | PPO v2 — Trained on correct simulation physics. |
 | `training/train_ppo_v2_emf.py` | TRAINING | 131 | PPO v2 — trains on EMF gym environment with 19-dim state, 5 actions. |
-| `training/train_ppo_v3.py` | TRAINING | 329 | PPO v3 — Physically accurate training environment. |
+| `training/train_ppo_v3.py` | TRAINING | 333 | PPO v3 — Physically accurate training environment. |
 | `training/train_ppo_v3_real.py` | TRAINING | 379 | PPO v3-REAL — physically faithful training env where the AI genuinely matters. |
 | `training/train_swarm_ppo.py` | TRAINING | 287 | SWARM COIL PPO — Controls ONE magnetic coil for ALL bots simultaneously. |

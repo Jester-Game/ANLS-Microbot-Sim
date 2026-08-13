@@ -2,9 +2,9 @@
 
 Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cross-reference). No files were modified.
 
-- Python files: **148**
-- Total lines: **34,438**
-- Symbols defined: **1643**
+- Python files: **150**
+- Total lines: **35,072**
+- Symbols defined: **1660**
 - Functions/classes with NO reference anywhere but their own file: **162**
 
 
@@ -16,7 +16,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | file | lines | module purpose (first docstring line) |
 |---|---:|---|
 | `archive/reference_monolith.py` | 4060 | ANLS v35.0 — Crash fixes + Rotational Drag + vdW + DLVO + Section Trials |
-| `sim_engine.py` | 1521 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `sim_engine.py` | 1693 | ANLS SIMULATION ENGINE — the three run paths, and which one the numbers come from. |
 | `archive/mega_diagnostic_v2.py` | 819 | ANLS MEGA DIAGNOSTIC v2 — Comprehensive Code Audit |
 | `archive/apply_all_fixes.py` | 728 | ANLS COMPREHENSIVE FIX — applies EVERYTHING at once. |
 | `archive/anls_major_update.py` | 716 | ANLS Major Update: Fenestration, Endothelial Gaps, Particle Systems |
@@ -29,31 +29,31 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/master_fix.py` | 684 | ANLS MASTER FIX SCRIPT — All Remaining Issues |
 | `archive/comprehensive_path_test.py` | 645 | ANLS Comprehensive Path & Physics Test |
 | `blender_demo/scripts/build_scene_baked.py` | 616 | BUILD THE FULL PHASE-1 SCENE, HEADLESS, AND SAVE IT AS A .blend THE USER JUST OPENS. |
-| `interstitial.py` | 561 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `interstitial.py` | 606 | ANLS INTERSTITIAL KILL MODEL — what actually decides a cell lives or dies. |
 | `bot.py` | 504 | ANLS Bot Model |
 | `archive/mega_diagnostic.py` | 503 | REAL DIAGNOSTIC — validates physics from FIRST PRINCIPLES. |
 | `blender_demo/scripts/anls_ui.py` | 481 | ANLS PHASE-1 IN-BLENDER CONTROL PANEL. |
 | `archive/surgical_fix.py` | 453 | ANLS SURGICAL FIX — Repairs + Wires All Forces |
 | `training/train_ppo_real_coil.py` | 432 | REAL PPO — Controls magnetic coil based on raw EMF feedback. |
 | `archive/diagnose_full.py` | 416 | ANLS COMPREHENSIVE DIAGNOSTIC — checks EVERYTHING |
+| `constants.py` | 394 | ANLS Physical Constants |
 | `blender/blender_anls_visualization.py` | 390 | ANLS Blender Visualization v2 — correct scale + real arteriole tubes. |
-| `constants.py` | 385 | ANLS Physical Constants |
 | `archive/trace_all_centerlines.py` | 382 | ANLS Vessel Centerline Tracer — Blender Headless Script |
 | `training/train_ppo_v3_real.py` | 379 | PPO v3-REAL — physically faithful training env where the AI genuinely matters. |
 | `archive/fix_all_audit.py` | 377 | ANLS AUDIT FIX SCRIPT — ALL 51 FINDINGS |
 | `tumor.py` | 356 | ANLS Tumor Model |
 | `archive/test_forces.py` | 347 | Unit tests for ANLS force library. |
 | `training/train_ppo_v2.py` | 341 | PPO v2 — Trained on correct simulation physics. |
-| `training/train_ppo_v3.py` | 329 | PPO v3 — Physically accurate training environment. |
+| `training/train_ppo_v3.py` | 333 | PPO v3 — Physically accurate training environment. |
+| `ppo_integration.py` | 329 | ANLS PPO CONTROLLER DEPLOYMENT — loading the policy and turning a state into a coil command. |
 | `archive/new_forces_reference.py` | 328 | NEW PHYSICS FORCES |
-| `ppo_integration.py` | 314 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `training/retrain_coil_final.py` | 307 | FINAL PPO COIL RETRAIN |
 | `immune.py` | 304 | ANLS Immune System Model |
 | `blender_demo/scripts/build_tumor_scene.py` | 298 | TUMOR CONTACT SCENE — the microbot at the cancer cell surface, with real assets and real textures. |
 | `training/train_swarm_ppo.py` | 287 | SWARM COIL PPO — Controls ONE magnetic coil for ALL bots simultaneously. |
 | `ai_models.py` | 285 | ANLS AI Models |
 | `blender_demo/scripts/live_demo.py` | 278 | ANLS LIVE DEMO — the real sim streamed into Blender, per-bot. |
-| `scripts/blood_particles.py` | 260 | Blood cell particle system — numpy-vectorized. |
+| `_QUARANTINE/scripts/blood_particles.py` | 260 | Blood cell particle system — numpy-vectorized. |
 | `archive/full_diagnostic.py` | 259 | ANLS FULL SYSTEM DIAGNOSTIC — April 1, 2026 |
 | `training/retrain_ppo.py` | 254 | PPO RETRAIN — uses EXACT features from sim_engine branch decision points. |
 | `archive/diagnose.py` | 246 | ANLS Quick Diagnostic — traces one bot through the artery WITHOUT running the sim. |
@@ -63,10 +63,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender/blender_particles_camera.py` | 238 | Blender script: particle systems + camera path + bot animation |
 | `archive/test_tumor_lysis_immune.py` | 233 | Tests for tumor, lysis, and immune modules. |
 | `archive/wire_voxel_grid.py` | 226 | Port VoxelTumorGrid from monolith into tumor.py |
-| `blender_demo/scripts/build_closeup_live.py` | 208 | CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible, |
+| `artery.py` | 213 | ANLS Artery Model |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py` | 208 | CLOSE-UP LIVE scene (GUI-navigable): real blood at TRUE density, artery wall visible, |
 | `scripts/ecm_stepout_derivation.py` | 208 | Standalone ECM step-out derivation for ANLS. |
 | `blender/blender_trace_all_vessels.py` | 207 | Trace paths through EVERY vessel segment in the mesh. |
-| `blender_demo/scripts/build_closeup_v2.py` | 194 | CLOSE-UP v2 — the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past. |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` | 194 | CLOSE-UP v2 — the microbot SWIMS + CORKSCREWS (real physics), circulating cells drift past. |
 | `training/train_ppo_3d.py` | 194 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `archive/live_trial.py` | 191 | LIVE TRIAL MODE — real-time simulation with full physics. |
 | `archive/state_dump.py` | 191 | ANLS State Dump — Run this, paste output to audit chat. |
@@ -74,15 +75,16 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `lysis.py` | 187 | ANLS Lysis Model — Cumulative Fatigue |
 | `archive/fix_remaining_23.py` | 181 | Fix all 23 remaining audit items in one shot. |
 | `blood.py` | 178 | ANLS Blood Flow Model |
-| `artery.py` | 177 | ANLS Artery Model |
 | `archive/diagnose_interstitial.py` | 176 | COMPREHENSIVE DIAGNOSTIC: Why does standalone interstitial give 6.2 kills |
 | `tools/audit_inventory.py` | 176 | CODE INVENTORY AUDIT — every symbol in the repo gets a determined purpose and a usage verdict. |
+| `tools/audit_reachability.py` | 171 | AUDIT PASS 2 — REACHABILITY. Give every file an exact purpose, and prove what is orphaned. |
+| `tools/verify_tumor_geometry.py` | 169 | VERIFY THE TUMOUR GEOMETRY CLAIMS. Every number CLAUDE.md states about gates and capillary |
 | `archive/remap_all_capillaries.py` | 166 | Find and trace ALL untraced capillary paths on the artery mesh. |
 | `archive/train_bc_then_ppo.py` | 164 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/build_margination_view.py` | 160 | MARGINATION VIEW — the physically-correct blood layering, visible in one shot. |
 | `archive/sensitivity_analysis.py` | 156 | ANLS Sensitivity Analysis |
-| `blender_demo/scripts/build_base_scene.py` | 155 | Foundational ANLS base scene, LIGHT + sim-exact. |
-| `blender_demo/scripts/build_closeup_anim.py` | 152 | CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py` | 155 | Foundational ANLS base scene, LIGHT + sim-exact. |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` | 152 | CLOSE-UP crowding: RBC/WBC/platelet at ACCURATE size advecting past a real microbot |
 | `archive/test_sim_engine.py` | 144 | Integration tests for the simulation engine. |
 | `archive/phase2_all_fixes.py` | 143 | Phase 2: All fixes simultaneously. |
 | `training/train_ppo_real.py` | 133 | REAL PPO with full physics feedback. |
@@ -93,10 +95,10 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/test_blood.py` | 120 | Tests for blood flow module. |
 | `archive/test_ai_models.py` | 117 | Tests for AI model architectures and loading. |
 | `stream.py` | 116 | ANLS live position stream — vectorized 3D projection + ZeroMQ publisher. |
-| `scripts/generate_report.py` | 115 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `_QUARANTINE/scripts/generate_report.py` | 115 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/render_sample.py` | 108 | Blender-headless EEVEE render of the real ANLS assets — a quick 'cast of characters' |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` | 107 | OVERVIEW animation: the real captured microbot swarm trajectory streaming through the |
 | `archive/fix_tumor_3d.py` | 107 | Fix tumor.py: 1D sleeve → 3D sphere with radial stiffness. |
-| `blender_demo/scripts/build_overview_anim.py` | 107 | OVERVIEW animation: the real captured microbot swarm trajectory streaming through the |
 | `archive/fix_tissue_grid.py` | 103 | Fix VoxelTumorGrid: adaptive size, healthy margin, correct ratios. |
 | `make_demo_video.py` | 100 | Quick demo video from the live ANLS position stream (no Blender). |
 | `blender_demo/scripts/build_scene_real.py` | 96 | CORRECTED base scene: the REAL full-detail artery (523-curve tree, no tube, no decimation) |
@@ -105,22 +107,22 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/test_artery.py` | 89 | Tests for artery module. |
 | `blender_demo/scripts/blender_live_subscriber.py` | 88 | Blender LIVE subscriber — drives a live microbot swarm from run_swarm_fast's stream. |
 | `blender_demo/scripts/render_verify.py` | 88 | Blender-headless EEVEE verification sheet of the ASSEMBLED / processed assets, so we can |
+| `traffic.py` | 85 | ANLS CAPILLARY TRAFFIC MANAGER — how many bots may occupy a capillary at once. |
 | `blender_demo/scripts/stress_density.py` | 84 | STRESS TEST: how big a chunk of TRUE-density blood (5.85um spacing) can we render before |
 | `blender_demo/scripts/extract_library.py` | 82 | Harvest the best version of each hero asset into its own clean, named .blend |
 | `sim_dashboard.py` | 82 | ANLS live sim dashboard — barebones foundational interface. |
 | `blender_demo/scripts/build_swarm_view.py` | 81 | Build a VIEWABLE swarm scene for Sid to navigate: his real base scene (artery + coil + |
-| `blender/blender_load_particles.py` | 78 | ANLS Blender Particle System Loader |
+| `_QUARANTINE/blender/blender_load_particles.py` | 78 | ANLS Blender Particle System Loader |
 | `archive/wire_grid_into_sim.py` | 76 | Wire VoxelTumorGrid into sim_engine.py and interstitial.py |
 | `blender/blender_add_trajectory.py` | 76 | Add hero trajectory + trace paths through ALL vessel objects in scene. |
 | `blender_demo/scripts/build_all_library.py` | 76 | Bring the remaining assets into the ONE consolidated ASSET_LIBRARY as clean .blends |
-| `blender_demo/scripts/cell_flow.py` | 75 | Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py` | 75 | Cell advection (real physics): seed RBC/WBC/platelet in a vessel segment at accurate |
 | `archive/retrace_gaps.py` | 74 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `stream_receiver.py` | 74 | Standalone test receiver for the ANLS live bot-position stream (no Blender). |
 | `blender_demo/scripts/bots_visible_render.py` | 73 | Proof shot: 40K microbots instanced inside a TRANSLUCENT real artery, so the swarm |
 | `blender_demo/scripts/test_live_demo_stack.py` | 73 | Test the ACTUAL live-demo stack cost: the real scene (1.9M artery + coil + probe) |
 | `blender_demo/scripts/capture_and_verify.py` | 72 | Subscribe to the LIVE bot stream, capture every frame, then verify each bot |
 | `scripts/map_endpoints.py` | 72 | **NO MODULE DOCSTRING — purpose undeclared** |
-| `traffic.py` | 72 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/catalogue_scene.py` | 68 | Phase-1 catalogue: ONE of each main element (microbot, RBC, WBC, platelet) placed inside |
 | `archive/lockIn_physics.py` | 67 | ANLS Lock-In EMF Physics Derivation |
 | `blender_demo/scripts/capture_stream.py` | 66 | Capture the live sim stream to disk, INCLUDING bot_id, so a Blender scene can be baked from a |
@@ -145,18 +147,18 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/make_master_sheet.py` | 41 | One master contact sheet of the ENTIRE consolidated ASSET_LIBRARY. |
 | `archive/ifp_dwell_derivation.py` | 40 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/make_bot_lod.py` | 40 | Blender-headless: build a low-poly Microbot LOD for 20k-instance swarm rendering. |
-| `blender_demo/scripts/capture_anim.py` | 39 | Capture the live swarm stream to raw binary per-frame animation data (no pickle): |
+| `_QUARANTINE/blender_demo/scripts/capture_anim.py` | 39 | Capture the live swarm stream to raw binary per-frame animation data (no pickle): |
 | `blender_demo/scripts/make_contact_sheet.py` | 38 | Tile the hero-asset thumbnails into one labeled contact sheet. |
-| `scripts/find_tumor_vessels.py` | 32 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `_QUARANTINE/scripts/find_tumor_vessels.py` | 32 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `archive/ifp_dwell_corrected.py` | 29 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/dump_scene.py` | 29 | Open each .blend passed after -- and report what's actually inside it |
 | `blender_demo/scripts/render_scene.py` | 29 | Render an animation from the baked Phase-1 scene, with the correct visibility per camera. |
 | `training/train_ppo.py` | 26 | **NO MODULE DOCSTRING — purpose undeclared** |
-| `blender/blender_find_gray.py` | 23 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `_QUARANTINE/blender/blender_find_gray.py` | 23 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/debug_rbc.py` | 20 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/dump_transforms.py` | 19 | Read-only: open each .blend after -- and print transforms of the key objects |
 | `blender_demo/scripts/render_real_scene.py` | 18 | Read-only beauty render of Sid's edited base scene (opaque real artery, so no |
-| `blender/blender_get_tumor_pos.py` | 17 | **NO MODULE DOCSTRING — purpose undeclared** |
+| `_QUARANTINE/blender/blender_get_tumor_pos.py` | 17 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `archive/fenestration_patch.py` | 16 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `archive/test_empirical.py` | 16 | **NO MODULE DOCSTRING — purpose undeclared** |
 | `blender_demo/scripts/decimate_artery.py` | 15 | One-time: bake a decimated LOD artery (~150k) from the full-res master (1.9M). |
@@ -316,12 +318,12 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `emf_environment.py:54` | `emf_time_series` | Generate EMF time series (for CNN input). |
 | `forces.py:652` | `vortex_lateral_force` | Lateral force on a bot from collective vortex. |
 | `forces.py:673` | `swarm_spacing_check` | Check if bot density allows safe flow. |
-| `interstitial.py:2` | `compute_wall_deformation` | Compute endothelial wall strain when bot enters capillary. |
-| `interstitial.py:235` | `nearest_cell` | Find nearest living cell of any type. |
-| `ppo_integration.py:52` | `load_real_ppo` | Load the 23-dim RealPPO model. |
-| `sim_engine.py:154` | `SwarmResult` | Results from a full swarm simulation. |
-| `sim_engine.py:784` | `run_swarm` | DEPRECATED — broken kill model (fatigue 184 Pa·s never reaches 4725 Pa·s threshold). |
-| `sim_engine.py:1004` | `run_swarm_fast` | (none) |
+| `interstitial.py:21` | `compute_wall_deformation` | Compute endothelial wall strain when bot enters capillary. |
+| `interstitial.py:261` | `nearest_cell` | Find nearest living cell of any type. |
+| `ppo_integration.py:67` | `load_real_ppo` | Load the 23-dim RealPPO model. |
+| `sim_engine.py:177` | `SwarmResult` | Results from a full swarm simulation. |
+| `sim_engine.py:807` | `run_swarm` | DEPRECATED — broken kill model (fatigue 184 Pa·s never reaches 4725 Pa·s threshold). |
+| `sim_engine.py:1027` | `run_swarm_fast` | (none) |
 | `tools/audit_inventory.py:66` | `visit_ClassDef` | (none) |
 | `tools/audit_inventory.py:72` | `visit_Assign` | (none) |
 | `tools/audit_inventory.py:80` | `visit_Name` | (none) |
@@ -335,6 +337,111 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 
 | file:line | kind | symbol | verdict | referenced by |
 |---|---|---|---|---|
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:10` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:11` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:12` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:13` | const | `NPZ` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:14` | const | `OUT_BLEND` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/extract_and_shoot.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:15` | const | `OUT_PNG` | USED | `blender_demo/scripts/extract_and_shoot.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:16` | const | `RING` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:20` | def | `append_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:33` | def | `normalize_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:42` | def | `pbsdf` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:60` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:63` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:64` | const | `M` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/test_live_demo_stack.py` |
+| `_QUARANTINE/blender_demo/scripts/build_base_scene.py:83` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_major_update.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:11` | const | `NF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:11` | const | `OUTNAME` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:11` | const | `STILL` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:12` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:13` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:14` | const | `RBCOBJ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:15` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:16` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:17` | const | `SCR` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:18` | const | `CELLPREF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:22` | def | `unit_mesh_from_obj` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:41` | def | `mesh_from_blend` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:77` | def | `gn_instance` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:94` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:94` | const | `F` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/test_forces.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:113` | def | `setpts` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:116` | def | `upd` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py:144` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:22` | const | `OUTBLEND` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:22` | const | `NF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:23` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:24` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:25` | const | `LODB` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/live_demo.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:26` | const | `RBCOBJ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:27` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:28` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:31` | const | `SPACING` | USED | `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/stress_density.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:32` | const | `BOX` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:33` | const | `REVS` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:34` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:35` | const | `V_PROP` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `training/train_ppo_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:36` | const | `RATIO` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:44` | def | `C` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:48` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:68` | def | `load_join` | USED-INFILE | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:113` | const | `LOCAL_LONG` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:116` | def | `bot_state` | USED-CROSSFILE | `archive/live_trial.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_margination_view.py`, `traffic.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:132` | def | `grid_sites` | USED-INFILE | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:145` | const | `L2` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:157` | def | `make_points` | USED-INFILE | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_live.py:206` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:25` | const | `NF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:25` | const | `OUTNAME` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:25` | const | `STILL` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_margination_view.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:26` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:27` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:28` | const | `RBCOBJ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:29` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:30` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:31` | const | `SCR` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:32` | const | `CELLPREF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:35` | const | `REVS` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:36` | const | `DT_BOT` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:37` | const | `FLOW_SLOWDOWN` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:38` | const | `V_PROP` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `training/train_ppo_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:48` | def | `tangent_at` | USED-INFILE | — |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:57` | def | `unit_mesh_from_obj` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:76` | def | `mesh_from_blend` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:117` | const | `LOCAL_LONG` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:120` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:120` | const | `F` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/test_forces.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:127` | const | `T0` | USED | `blender_demo/scripts/build_scene_baked.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:133` | def | `gn_instance` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:149` | def | `setpts` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:152` | def | `upd` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
+| `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py:186` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:10` | const | `NANIM` | USED | — |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:10` | const | `OUTNAME` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:10` | const | `CAM` | USED | `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_scene.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:11` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:12` | const | `BASE` | USED | `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:13` | const | `LODB` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/live_demo.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:14` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:15` | const | `SCR` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:16` | const | `PREFIX` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/capture_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:17` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py` |
+| `_QUARANTINE/blender_demo/scripts/build_overview_anim.py:68` | def | `upd` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `_QUARANTINE/blender_demo/scripts/capture_anim.py:10` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `_QUARANTINE/blender_demo/scripts/capture_anim.py:10` | const | `PREFIX` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/capture_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/capture_anim.py:10` | const | `IDLE` | USED | `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py` |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py:14` | const | `V_CENTER` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py` |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py:15` | const | `HR` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py:23` | def | `col` | USED-CROSSFILE | `_QUARANTINE/blender/blender_get_tumor_pos.py`, `blender_demo/scripts/anls_ui.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/render_verify.py`, `make_demo_video.py` |
+| `_QUARANTINE/blender_demo/scripts/cell_flow.py:49` | def | `project` | USED-INFILE | — |
+| `_QUARANTINE/scripts/blood_particles.py:16` | class | `BloodParticleSystem` | USED-CROSSFILE | `archive/apply_all_fixes.py`, `archive/live_trial.py` |
+| `_QUARANTINE/scripts/blood_particles.py:42` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
+| `_QUARANTINE/scripts/blood_particles.py:60` | def | `generate` | USED-CROSSFILE | `archive/apply_all_fixes.py`, `archive/live_trial.py`, `archive/reference_monolith.py` |
+| `_QUARANTINE/scripts/blood_particles.py:147` | def | `advance` | USED-CROSSFILE | `archive/live_trial.py`, `archive/reference_monolith.py` |
+| `_QUARANTINE/scripts/blood_particles.py:152` | def | `collide` | USED-INFILE | — |
+| `_QUARANTINE/scripts/blood_particles.py:213` | def | `decay_fatigue` | USED-CROSSFILE | `archive/reference_monolith.py` |
+| `_QUARANTINE/scripts/blood_particles.py:219` | def | `stats` | USED-CROSSFILE | `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
 | `ai_models.py:29` | const | `TORCH_AVAILABLE` | USED | `archive/test_ai_models.py` |
 | `ai_models.py:31` | const | `TORCH_AVAILABLE` | USED | `archive/test_ai_models.py` |
 | `ai_models.py:42` | class | `TissueCNN` | USED-CROSSFILE | `archive/reference_monolith.py`, `archive/test_ai_models.py`, `training/train_ppo_real_coil.py` |
@@ -361,38 +468,38 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `ai_models.py:247` | def | `get_ppo` | DEAD? | — |
 | `ai_models.py:257` | def | `get_unet` | DEAD? | — |
 | `ai_models.py:274` | def | `status` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/test_ai_models.py` |
-| `archive/anls_full_test.py:25` | const | `OUT` | USED | `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `archive/anls_full_test.py:25` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py` |
 | `archive/anls_full_test.py:50` | const | `T_START` | USED | — |
 | `archive/anls_full_test.py:51` | const | `PASS` | USED | `archive/mega_diagnostic_v2.py` |
 | `archive/anls_full_test.py:52` | const | `FAIL` | USED | `archive/mega_diagnostic_v2.py` |
 | `archive/anls_full_test.py:53` | const | `FAILURES` | USED | — |
-| `archive/anls_full_test.py:55` | def | `ok` | USED-CROSSFILE | `archive/master_fix.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py`, `blender_demo/scripts/live_demo_simple.py` |
+| `archive/anls_full_test.py:55` | def | `ok` | USED-CROSSFILE | `archive/master_fix.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py`, `blender_demo/scripts/live_demo_simple.py`, `tools/verify_tumor_geometry.py` |
 | `archive/anls_full_test.py:60` | def | `bad` | USED-CROSSFILE | `archive/surgical_fix.py` |
 | `archive/anls_full_test.py:152` | const | `TUMOR_CENTER_3D` | USED | `archive/anls_major_update.py` |
 | `archive/anls_full_test.py:320` | def | `contacts_needed` | USED-INFILE | — |
-| `archive/anls_major_update.py:44` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `archive/anls_major_update.py:44` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py` |
 | `archive/anls_major_update.py:47` | const | `TUMOR_CENTER_3D` | USED | `archive/anls_full_test.py` |
 | `archive/anls_major_update.py:48` | const | `TUMOR_RADIUS_M` | USED | `archive/comprehensive_path_test.py` |
 | `archive/anls_major_update.py:49` | const | `TUMOR_RADIUS_INNER` | USED | — |
-| `archive/anls_major_update.py:307` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:310` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:316` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `archive/anls_major_update.py:317` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `archive/anls_major_update.py:307` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:310` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:316` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `archive/anls_major_update.py:317` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
 | `archive/anls_major_update.py:318` | const | `B` | USED | `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py`, `stream.py` |
-| `archive/anls_major_update.py:339` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:342` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:346` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `archive/anls_major_update.py:347` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `archive/anls_major_update.py:339` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:342` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:346` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `archive/anls_major_update.py:347` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
 | `archive/anls_major_update.py:348` | const | `B` | USED | `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py`, `stream.py` |
-| `archive/anls_major_update.py:368` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:371` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:375` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `archive/anls_major_update.py:376` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `archive/anls_major_update.py:368` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:371` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:375` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `archive/anls_major_update.py:376` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
 | `archive/anls_major_update.py:377` | const | `B` | USED | `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py`, `stream.py` |
-| `archive/anls_major_update.py:400` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:403` | const | `T` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/anls_major_update.py:407` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `archive/anls_major_update.py:408` | const | `N` | USED | `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `archive/anls_major_update.py:400` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:403` | const | `T` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py` |
+| `archive/anls_major_update.py:407` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
+| `archive/anls_major_update.py:408` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py` |
 | `archive/anls_major_update.py:409` | const | `B` | USED | `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py`, `stream.py` |
 | `archive/compare_monolith.py:15` | const | `DLINE` | USED | `archive/mega_audit.py` |
 | `archive/compare_monolith.py:16` | const | `LINE` | USED | `archive/mega_audit.py` |
@@ -400,16 +507,16 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/compare_monolith.py:29` | def | `compare` | USED-INFILE | — |
 | `archive/compare_monolith.py:62` | def | `mono_has` | USED-INFILE | — |
 | `archive/compare_monolith.py:67` | def | `mod_has` | USED-INFILE | — |
-| `archive/comprehensive_path_test.py:39` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `archive/comprehensive_path_test.py:63` | const | `TUMOR_CENTER` | USED | `archive/diagnose.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py` |
+| `archive/comprehensive_path_test.py:39` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `archive/comprehensive_path_test.py:63` | const | `TUMOR_CENTER` | USED | `archive/diagnose.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `tools/verify_tumor_geometry.py` |
 | `archive/comprehensive_path_test.py:64` | const | `TUMOR_RADIUS_M` | USED | `archive/anls_major_update.py` |
 | `archive/comprehensive_path_test.py:66` | const | `CAP_BRANCH_IDS` | USED | — |
 | `archive/comprehensive_path_test.py:78` | def | `test_pass` | USED-INFILE | — |
 | `archive/comprehensive_path_test.py:82` | def | `test_fail` | USED-INFILE | — |
-| `archive/diagnose.py:14` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/fix_all_audit.py` |
+| `archive/diagnose.py:14` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
 | `archive/diagnose.py:15` | const | `PARENT_R` | USED | `sim_engine.py` |
-| `archive/diagnose.py:16` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py` |
-| `archive/diagnose.py:17` | const | `TUMOR_RADIUS` | USED | `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `constants.py`, `tumor.py` |
+| `archive/diagnose.py:16` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `tools/verify_tumor_geometry.py` |
+| `archive/diagnose.py:17` | const | `TUMOR_RADIUS` | USED | `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `constants.py`, `tools/verify_tumor_geometry.py`, `tumor.py` |
 | `archive/diagnose.py:18` | const | `E_TUMOR` | USED | — |
 | `archive/diagnose.py:19` | const | `E_HEALTHY` | USED | `archive/reference_monolith.py` |
 | `archive/diagnose.py:20` | const | `EVIDENCE_THRESHOLD` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/live_trial.py`, `archive/mega_audit.py` |
@@ -417,7 +524,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/diagnose.py:22` | const | `E_DLC` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/fix_all_audit.py` |
 | `archive/diagnose.py:23` | const | `F_GRAD` | USED | `archive/fix_all_audit.py`, `archive/master_fix.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py`, `constants.py`, `training/retrain_coil_final.py` |
 | `archive/diagnose.py:24` | const | `BOT_SPEED` | USED | — |
-| `archive/diagnose.py:25` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py` |
+| `archive/diagnose.py:25` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
 | `archive/diagnose.py:26` | const | `ARTERY_LENGTH` | USED | `constants.py`, `sim_engine.py` |
 | `archive/diagnose.py:29` | const | `FATIGUE_CANCER` | USED | — |
 | `archive/diagnose.py:30` | const | `FATIGUE_HEALTHY` | USED | — |
@@ -431,7 +538,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/diagnose.py:209` | def | `main` | USED-CROSSFILE | `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py`, `archive/test_bot.py` |
 | `archive/diagnose_full.py:9` | const | `WIDTH` | USED | — |
 | `archive/diagnose_full.py:10` | def | `header` | USED-CROSSFILE | `archive/mega_diagnostic.py`, `blender/blender_visualize_grid.py` |
-| `archive/diagnose_full.py:13` | def | `check` | USED-CROSSFILE | `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
+| `archive/diagnose_full.py:13` | def | `check` | USED-CROSSFILE | `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `tools/verify_tumor_geometry.py` |
 | `archive/fix_all_audit.py:17` | def | `fix` | USED-CROSSFILE | `archive/fix_remaining_23.py`, `archive/surgical_fix.py` |
 | `archive/fix_remaining_23.py:7` | def | `fix` | USED-CROSSFILE | `archive/fix_all_audit.py`, `archive/surgical_fix.py` |
 | `archive/ifp_dwell_derivation.py:9` | const | `ECM_BOT_SPEED_MS` | USED | `archive/ifp_dwell_corrected.py`, `constants.py`, `interstitial.py` |
@@ -451,7 +558,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/master_fix.py:47` | def | `safe_replace` | USED-INFILE | — |
 | `archive/master_fix.py:520` | const | `E_DLC` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
 | `archive/master_fix.py:523` | const | `F_GRAD` | USED | `archive/diagnose.py`, `archive/fix_all_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py`, `constants.py`, `training/retrain_coil_final.py` |
-| `archive/master_fix.py:524` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
+| `archive/master_fix.py:524` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
 | `archive/master_fix.py:525` | const | `DLC` | USED | `archive/diagnose.py`, `archive/state_dump.py` |
 | `archive/master_fix.py:570` | const | `FILL` | USED | `archive/reference_monolith.py` |
 | `archive/master_fix.py:571` | const | `V_SOLID` | USED | `archive/reference_monolith.py`, `constants.py` |
@@ -459,7 +566,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/mega_audit.py:15` | const | `DLINE` | USED | `archive/compare_monolith.py` |
 | `archive/mega_audit.py:17` | def | `section` | USED-CROSSFILE | `archive/compare_monolith.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
 | `archive/mega_audit.py:22` | def | `subsection` | USED-INFILE | — |
-| `archive/mega_audit.py:27` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
+| `archive/mega_audit.py:27` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `tools/verify_tumor_geometry.py` |
 | `archive/mega_audit.py:37` | def | `note` | USED-CROSSFILE | `blender_demo/scripts/anls_ui.py` |
 | `archive/mega_audit.py:40` | def | `warn` | USED-CROSSFILE | `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/mega_audit.py:43` | def | `cite` | USED-INFILE | — |
@@ -468,16 +575,16 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/mega_audit.py:80` | const | `BOT_DIAMETER` | USED | — |
 | `archive/mega_audit.py:130` | const | `WIRE_R` | USED | `constants.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
 | `archive/mega_audit.py:147` | const | `GRAD_B` | USED | `archive/mega_diagnostic_v2.py`, `constants.py` |
-| `archive/mega_audit.py:213` | const | `V_CENTER` | USED | `archive/full_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/cell_flow.py` |
+| `archive/mega_audit.py:213` | const | `V_CENTER` | USED | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/full_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py` |
 | `archive/mega_audit.py:236` | const | `FATIGUE_DECAY` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/full_diagnostic.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
 | `archive/mega_diagnostic.py:15` | def | `header` | USED-CROSSFILE | `archive/diagnose_full.py`, `blender/blender_visualize_grid.py` |
-| `archive/mega_diagnostic.py:18` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
+| `archive/mega_diagnostic.py:18` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `tools/verify_tumor_geometry.py` |
 | `archive/mega_diagnostic.py:26` | def | `warn` | USED-CROSSFILE | `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/mega_diagnostic_v2.py:33` | const | `PASS` | USED | `archive/anls_full_test.py` |
 | `archive/mega_diagnostic_v2.py:34` | const | `FAIL` | USED | `archive/anls_full_test.py` |
 | `archive/mega_diagnostic_v2.py:35` | const | `WARN` | USED | — |
 | `archive/mega_diagnostic_v2.py:36` | const | `RESULTS` | USED | — |
-| `archive/mega_diagnostic_v2.py:38` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py` |
+| `archive/mega_diagnostic_v2.py:38` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `tools/verify_tumor_geometry.py` |
 | `archive/mega_diagnostic_v2.py:48` | def | `warn` | USED-CROSSFILE | `archive/mega_audit.py`, `archive/mega_diagnostic.py` |
 | `archive/mega_diagnostic_v2.py:53` | def | `section` | USED-CROSSFILE | `archive/compare_monolith.py`, `archive/mega_audit.py`, `archive/reference_monolith.py` |
 | `archive/new_forces_reference.py:23` | def | `rotational_drag_torque` | USED-CROSSFILE | `archive/reference_monolith.py` |
@@ -506,10 +613,10 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:133` | const | `GLB_MAP` | USED | — |
 | `archive/reference_monolith.py:145` | const | `PI` | USED | `bot.py`, `constants.py` |
 | `archive/reference_monolith.py:145` | const | `UM` | USED | `archive/mega_diagnostic_v2.py`, `artery.py`, `bot.py`, `constants.py`, `sim_engine.py` |
-| `archive/reference_monolith.py:148` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
+| `archive/reference_monolith.py:148` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
 | `archive/reference_monolith.py:148` | const | `BOT_L` | USED | — |
 | `archive/reference_monolith.py:148` | const | `BOT_TURNS` | USED | `constants.py`, `scripts/ecm_stepout_derivation.py` |
-| `archive/reference_monolith.py:149` | const | `BOT_PITCH` | USED | `blender_demo/scripts/build_closeup_v2.py`, `constants.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
+| `archive/reference_monolith.py:149` | const | `BOT_PITCH` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `constants.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
 | `archive/reference_monolith.py:150` | const | `BOT_COIL_R` | USED | — |
 | `archive/reference_monolith.py:151` | const | `FILL` | USED | `archive/master_fix.py` |
 | `archive/reference_monolith.py:151` | const | `V_SOLID` | USED | `archive/master_fix.py`, `constants.py` |
@@ -522,14 +629,14 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:159` | const | `F_GRAD_0` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/ifp_dwell_corrected.py` |
 | `archive/reference_monolith.py:161` | const | `VOL_RATIO` | USED | — |
 | `archive/reference_monolith.py:165` | const | `F_OP` | USED | — |
-| `archive/reference_monolith.py:165` | const | `OMEGA` | USED | `archive/mega_diagnostic_v2.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
+| `archive/reference_monolith.py:165` | const | `OMEGA` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/mega_diagnostic_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
 | `archive/reference_monolith.py:166` | const | `SLIP_FREE` | USED | — |
 | `archive/reference_monolith.py:166` | const | `SLIP_WALL` | USED | — |
 | `archive/reference_monolith.py:167` | const | `V_PROP_FREE` | USED | `archive/fix_all_audit.py`, `archive/mega_diagnostic_v2.py`, `constants.py` |
 | `archive/reference_monolith.py:168` | const | `V_PROP_WALL` | USED | — |
 | `archive/reference_monolith.py:174` | const | `VISC_0` | USED | `archive/mega_diagnostic_v2.py`, `blood.py`, `constants.py` |
 | `archive/reference_monolith.py:174` | const | `RHO` | USED | — |
-| `archive/reference_monolith.py:174` | const | `V_CENTER` | USED | `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/cell_flow.py` |
+| `archive/reference_monolith.py:174` | const | `V_CENTER` | USED | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
 | `archive/reference_monolith.py:175` | const | `TAU_Y` | USED | `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/sensitivity_analysis.py`, `archive/state_dump.py`, `blood.py` |
 | `archive/reference_monolith.py:175` | const | `ETA_INF` | USED | `archive/mega_diagnostic_v2.py`, `blood.py`, `bot.py`, `constants.py` |
 | `archive/reference_monolith.py:178` | const | `R_EFF` | USED | `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/master_fix.py`, `archive/mega_audit.py`, `constants.py`, `training/train_ppo_v3.py` |
@@ -564,8 +671,8 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:218` | const | `E_CANCER` | USED | — |
 | `archive/reference_monolith.py:219` | const | `R_HEALTHY` | USED | — |
 | `archive/reference_monolith.py:219` | const | `E_HEALTHY` | USED | `archive/diagnose.py` |
-| `archive/reference_monolith.py:220` | const | `E_BOT` | USED | `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:224` | const | `S_DLC` | USED | `scripts/blood_particles.py` |
+| `archive/reference_monolith.py:220` | const | `E_BOT` | USED | `_QUARANTINE/scripts/blood_particles.py` |
+| `archive/reference_monolith.py:224` | const | `S_DLC` | USED | `_QUARANTINE/scripts/blood_particles.py` |
 | `archive/reference_monolith.py:227` | const | `STIFFNESS_TUMOR` | USED | — |
 | `archive/reference_monolith.py:228` | const | `STIFFNESS_HEALTHY` | USED | — |
 | `archive/reference_monolith.py:231` | const | `LYSIS_CANCER_PA` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
@@ -590,23 +697,23 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:265` | const | `CAP_SQUEEZE_FORCE` | USED | `constants.py` |
 | `archive/reference_monolith.py:266` | const | `CAP_STALL_TIME` | USED | `constants.py` |
 | `archive/reference_monolith.py:267` | const | `CAP_MIN_DIA` | USED | `constants.py` |
-| `archive/reference_monolith.py:271` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
+| `archive/reference_monolith.py:271` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/reference_monolith.py:271` | const | `LOG_HZ` | USED | — |
 | `archive/reference_monolith.py:271` | const | `MAX_CELLS` | USED | — |
-| `archive/reference_monolith.py:271` | const | `COL_DT` | USED | `constants.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:273` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
+| `archive/reference_monolith.py:271` | const | `COL_DT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `constants.py` |
+| `archive/reference_monolith.py:273` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/reference_monolith.py:273` | const | `LOG_HZ` | USED | — |
 | `archive/reference_monolith.py:273` | const | `MAX_CELLS` | USED | — |
-| `archive/reference_monolith.py:273` | const | `COL_DT` | USED | `constants.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:275` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
+| `archive/reference_monolith.py:273` | const | `COL_DT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `constants.py` |
+| `archive/reference_monolith.py:275` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/reference_monolith.py:275` | const | `LOG_HZ` | USED | — |
 | `archive/reference_monolith.py:275` | const | `MAX_CELLS` | USED | — |
-| `archive/reference_monolith.py:275` | const | `COL_DT` | USED | `constants.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:277` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/state_dump.py` |
+| `archive/reference_monolith.py:275` | const | `COL_DT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `constants.py` |
+| `archive/reference_monolith.py:277` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `archive/reference_monolith.py:277` | const | `LOG_HZ` | USED | — |
 | `archive/reference_monolith.py:277` | const | `MAX_CELLS` | USED | — |
-| `archive/reference_monolith.py:277` | const | `COL_DT` | USED | `constants.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:279` | const | `COOLDOWN` | USED | `scripts/blood_particles.py` |
+| `archive/reference_monolith.py:277` | const | `COL_DT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `constants.py` |
+| `archive/reference_monolith.py:279` | const | `COOLDOWN` | USED | `_QUARANTINE/scripts/blood_particles.py` |
 | `archive/reference_monolith.py:280` | const | `CELL_CORRIDOR_R` | USED | — |
 | `archive/reference_monolith.py:280` | const | `CELL_CORRIDOR_TH` | USED | — |
 | `archive/reference_monolith.py:281` | const | `CELL_BEHIND_GEN` | USED | — |
@@ -641,7 +748,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:481` | def | `stiffness_gradient` | USED-INFILE | — |
 | `archive/reference_monolith.py:491` | class | `EvidenceAccumulator` | USED-INFILE | — |
 | `archive/reference_monolith.py:505` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
-| `archive/reference_monolith.py:516` | def | `update` | USED-CROSSFILE | `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_assets_blend.py` |
+| `archive/reference_monolith.py:516` | def | `update` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py` |
 | `archive/reference_monolith.py:579` | def | `should_enter_feeder` | USED-INFILE | — |
 | `archive/reference_monolith.py:583` | def | `get_state_vector` | USED-INFILE | — |
 | `archive/reference_monolith.py:587` | def | `reset` | USED-CROSSFILE | `emf_environment.py`, `training/retrain_coil_final.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2_emf.py`, `training/train_swarm_ppo.py` |
@@ -677,9 +784,9 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:1082` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
 | `archive/reference_monolith.py:1105` | def | `_populate` | USED-CROSSFILE | `tumor.py` |
 | `archive/reference_monolith.py:1188` | def | `_pos_to_voxel` | USED-CROSSFILE | `tumor.py` |
-| `archive/reference_monolith.py:1194` | def | `activate_cells` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `interstitial.py` |
+| `archive/reference_monolith.py:1194` | def | `activate_cells` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `interstitial.py`, `sim_engine.py` |
 | `archive/reference_monolith.py:1222` | def | `record_lysis` | USED-CROSSFILE | `sim_engine.py` |
-| `archive/reference_monolith.py:1235` | def | `stats` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `archive/reference_monolith.py:1235` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
 | `archive/reference_monolith.py:1255` | const | `K_BOLTZMANN` | USED | `bot.py`, `constants.py` |
 | `archive/reference_monolith.py:1256` | const | `T_BODY` | USED | `bot.py`, `constants.py` |
 | `archive/reference_monolith.py:1260` | const | `GLYCOCALYX_THICKNESS` | USED | `archive/mega_diagnostic_v2.py`, `bot.py`, `constants.py` |
@@ -723,14 +830,14 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:1532` | def | `compute_edl_force` | USED-INFILE | — |
 | `archive/reference_monolith.py:1552` | class | `SwarmController` | USED-INFILE | — |
 | `archive/reference_monolith.py:1563` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
-| `archive/reference_monolith.py:1573` | def | `update` | USED-CROSSFILE | `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_assets_blend.py` |
+| `archive/reference_monolith.py:1573` | def | `update` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py` |
 | `archive/reference_monolith.py:1635` | def | `_make_state_vec` | USED-INFILE | — |
 | `archive/reference_monolith.py:1652` | def | `_get_field` | USED-INFILE | — |
 | `archive/reference_monolith.py:1664` | class | `SwarmTrafficManager` | USED-CROSSFILE | `sim_engine.py` |
 | `archive/reference_monolith.py:1677` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
 | `archive/reference_monolith.py:1689` | def | `request_entry` | USED-CROSSFILE | `sim_engine.py` |
 | `archive/reference_monolith.py:1703` | def | `exit_capillary` | USED-CROSSFILE | `sim_engine.py` |
-| `archive/reference_monolith.py:1714` | def | `stats` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `archive/reference_monolith.py:1714` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
 | `archive/reference_monolith.py:1731` | class | `IntegratedAgent` | USED-INFILE | — |
 | `archive/reference_monolith.py:1739` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
 | `archive/reference_monolith.py:1756` | def | `classify_tissue` | USED-INFILE | — |
@@ -742,11 +849,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:1982` | def | `set_tumor` | USED-INFILE | — |
 | `archive/reference_monolith.py:1985` | def | `lysis_rate` | USED-INFILE | — |
 | `archive/reference_monolith.py:1989` | def | `_make_particles` | USED-INFILE | — |
-| `archive/reference_monolith.py:2061` | def | `generate` | USED-CROSSFILE | `archive/apply_all_fixes.py`, `archive/live_trial.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:2075` | def | `advance` | USED-CROSSFILE | `archive/live_trial.py`, `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:2080` | def | `collide` | USED-CROSSFILE | `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:2127` | def | `decay_fatigue` | USED-CROSSFILE | `scripts/blood_particles.py` |
-| `archive/reference_monolith.py:2133` | def | `stats` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `archive/reference_monolith.py:2061` | def | `generate` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/apply_all_fixes.py`, `archive/live_trial.py` |
+| `archive/reference_monolith.py:2075` | def | `advance` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/live_trial.py` |
+| `archive/reference_monolith.py:2080` | def | `collide` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py` |
+| `archive/reference_monolith.py:2127` | def | `decay_fatigue` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py` |
+| `archive/reference_monolith.py:2133` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
 | `archive/reference_monolith.py:2153` | class | `Cell` | USED-INFILE | — |
 | `archive/reference_monolith.py:2158` | def | `pos3` | USED-INFILE | — |
 | `archive/reference_monolith.py:2160` | class | `CellMgr` | USED-INFILE | — |
@@ -754,7 +861,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/reference_monolith.py:2168` | def | `set_tumor` | USED-INFILE | — |
 | `archive/reference_monolith.py:2170` | def | `lysis_rate` | USED-INFILE | — |
 | `archive/reference_monolith.py:2174` | def | `spawn` | USED-INFILE | — |
-| `archive/reference_monolith.py:2251` | def | `update` | USED-CROSSFILE | `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_assets_blend.py` |
+| `archive/reference_monolith.py:2251` | def | `update` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py` |
 | `archive/reference_monolith.py:2271` | def | `hertz_Es` | USED-INFILE | — |
 | `archive/reference_monolith.py:2274` | def | `hertz` | USED-INFILE | — |
 | `archive/reference_monolith.py:2289` | def | `numerical_trial` | USED-INFILE | — |
@@ -774,7 +881,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/sensitivity_analysis.py:71` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py`, `archive/test_bot.py` |
 | `archive/state_dump.py:124` | const | `E_DLC` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
 | `archive/state_dump.py:127` | const | `F_GRAD` | USED | `archive/diagnose.py`, `archive/fix_all_audit.py`, `archive/master_fix.py`, `archive/mega_diagnostic_v2.py`, `constants.py`, `training/retrain_coil_final.py` |
-| `archive/state_dump.py:128` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
+| `archive/state_dump.py:128` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
 | `archive/state_dump.py:129` | const | `DLC` | USED | `archive/diagnose.py`, `archive/master_fix.py` |
 | `archive/surgical_fix.py:20` | def | `fix` | USED-CROSSFILE | `archive/fix_all_audit.py`, `archive/fix_remaining_23.py` |
 | `archive/surgical_fix.py:36` | def | `fix_swarm_fast_syntax` | USED-INFILE | — |
@@ -940,14 +1047,16 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `archive/trace_all_centerlines.py:263` | def | `load_gap_stubs` | USED-INFILE | — |
 | `archive/trace_all_centerlines.py:281` | def | `save_path` | USED-INFILE | — |
 | `archive/trace_all_centerlines.py:292` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
-| `archive/train_bc_then_ppo.py:134` | const | `R` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
-| `archive/train_bc_then_ppo.py:136` | const | `R` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
+| `archive/train_bc_then_ppo.py:134` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
+| `archive/train_bc_then_ppo.py:136` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
 | `artery.py:17` | class | `CenterlinePoint` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/test_artery.py`, `archive/test_bot.py`, `sim_engine.py` |
 | `artery.py:30` | def | `load_centerline_from_csv` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `sim_engine.py`, `training/train_ppo_real_coil.py` |
 | `artery.py:57` | def | `interpolate_centerline` | USED-CROSSFILE | `archive/live_trial.py`, `archive/test_artery.py`, `sim_engine.py`, `training/train_ppo_v2.py` |
 | `artery.py:96` | def | `to_3d` | USED-CROSSFILE | `archive/test_artery.py`, `bot.py`, `sim_engine.py` |
-| `artery.py:144` | def | `wall_distance` | USED-CROSSFILE | `archive/test_artery.py`, `sim_engine.py` |
-| `artery.py:160` | def | `clamp_radial_position` | USED-CROSSFILE | `archive/test_artery.py`, `bot.py`, `sim_engine.py` |
+| `artery.py:127` | def | `radial_frame` | USED-INFILE | — |
+| `artery.py:159` | def | `azimuth_of` | USED-CROSSFILE | `sim_engine.py` |
+| `artery.py:180` | def | `wall_distance` | USED-CROSSFILE | `archive/test_artery.py`, `sim_engine.py` |
+| `artery.py:196` | def | `clamp_radial_position` | USED-CROSSFILE | `archive/test_artery.py`, `bot.py`, `sim_engine.py` |
 | `blender/blender_add_trajectory.py:5` | const | `REBUILD_DIR` | USED | `blender/blender_trace_all_vessels.py`, `blender/blender_visualize_grid.py` |
 | `blender/blender_anls_visualization.py:17` | const | `SCRIPT_DIR` | USED | — |
 | `blender/blender_anls_visualization.py:19` | const | `DATA_DIR` | USED | — |
@@ -964,8 +1073,8 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender/blender_anls_visualization.py:33` | const | `DRAW_HERO_TRAJ` | USED | — |
 | `blender/blender_anls_visualization.py:35` | const | `TUMOR_VESSEL_IDS` | USED | — |
 | `blender/blender_anls_visualization.py:36` | const | `HEALTHY_SHOW_IDS` | USED | — |
-| `blender/blender_anls_visualization.py:39` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `blender/blender_visualize_grid.py` |
-| `blender/blender_anls_visualization.py:40` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_visualize_grid.py`, `constants.py`, `tumor.py` |
+| `blender/blender_anls_visualization.py:39` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `blender/blender_visualize_grid.py`, `tools/verify_tumor_geometry.py` |
+| `blender/blender_anls_visualization.py:40` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_visualize_grid.py`, `constants.py`, `tools/verify_tumor_geometry.py`, `tumor.py` |
 | `blender/blender_anls_visualization.py:41` | const | `TUMOR_S_MM` | USED | — |
 | `blender/blender_anls_visualization.py:42` | const | `EVIDENCE_S_START` | USED | — |
 | `blender/blender_anls_visualization.py:43` | const | `EVIDENCE_S_END` | USED | — |
@@ -982,17 +1091,17 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender/blender_anls_visualization.py:240` | def | `import_full_mesh` | USED-INFILE | — |
 | `blender/blender_anls_visualization.py:252` | def | `draw_arteriole_mouths` | USED-INFILE | — |
 | `blender/blender_anls_visualization.py:291` | def | `draw_hero_trajectory` | USED-INFILE | — |
-| `blender/blender_anls_visualization.py:296` | def | `interp` | USED-CROSSFILE | `blender_demo/scripts/cell_flow.py`, `sim_engine.py`, `stream.py`, `training/train_ppo_v3_real.py` |
+| `blender/blender_anls_visualization.py:296` | def | `interp` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `sim_engine.py`, `stream.py`, `training/train_ppo_v3_real.py` |
 | `blender/blender_anls_visualization.py:325` | def | `setup_camera` | USED-INFILE | — |
 | `blender/blender_anls_visualization.py:337` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
-| `blender/blender_export_objs.py:4` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `blender/blender_export_objs.py:4` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender/blender_particles.py:9` | def | `create_rbc_template` | USED-INFILE | — |
 | `blender/blender_particles.py:30` | def | `create_wbc_template` | USED-INFILE | — |
 | `blender/blender_particles.py:46` | def | `create_platelet_template` | USED-INFILE | — |
 | `blender/blender_trace_all_vessels.py:8` | const | `REBUILD_DIR` | USED | `blender/blender_add_trajectory.py`, `blender/blender_visualize_grid.py` |
 | `blender/blender_visualize_grid.py:6` | const | `REBUILD_DIR` | USED | `blender/blender_add_trajectory.py`, `blender/blender_trace_all_vessels.py` |
-| `blender/blender_visualize_grid.py:7` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `blender/blender_anls_visualization.py` |
-| `blender/blender_visualize_grid.py:8` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `constants.py`, `tumor.py` |
+| `blender/blender_visualize_grid.py:7` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `blender/blender_anls_visualization.py`, `tools/verify_tumor_geometry.py` |
+| `blender/blender_visualize_grid.py:8` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `constants.py`, `tools/verify_tumor_geometry.py`, `tumor.py` |
 | `blender_demo/scripts/anls_ui.py:66` | const | `CAMS` | USED | — |
 | `blender_demo/scripts/anls_ui.py:73` | const | `BLOOD` | USED | — |
 | `blender_demo/scripts/anls_ui.py:74` | const | `STATS_OBJ` | USED | — |
@@ -1026,162 +1135,71 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/anls_ui.py:455` | def | `register` | USED-CROSSFILE | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py`, `blender_demo/scripts/live_demo_simple.py`, `blender_demo/scripts/open_phase1.py` |
 | `blender_demo/scripts/anls_ui.py:468` | def | `unregister` | DEAD? | — |
 | `blender_demo/scripts/blender_live_subscriber.py:19` | const | `DEPS` | USED | `blender_demo/scripts/blender_validate_stream.py` |
-| `blender_demo/scripts/blender_live_subscriber.py:20` | const | `REPO` | USED | `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `blender_demo/scripts/blender_live_subscriber.py:20` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_validate_stream.py` |
 | `blender_demo/scripts/blender_live_subscriber.py:21` | const | `ASSETS` | USED | `blender_demo/scripts/render_sample.py` |
-| `blender_demo/scripts/blender_live_subscriber.py:22` | const | `PORT` | USED | `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/blender_live_subscriber.py:22` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/blender_live_subscriber.py:32` | def | `get_bot_proxy` | USED-INFILE | — |
 | `blender_demo/scripts/blender_live_subscriber.py:42` | def | `build_swarm` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/blender_live_subscriber.py:71` | def | `_tick` | USED-CROSSFILE | `blender_demo/scripts/live_demo.py` |
 | `blender_demo/scripts/blender_validate_stream.py:10` | const | `DEPS` | USED | `blender_demo/scripts/blender_live_subscriber.py` |
-| `blender_demo/scripts/blender_validate_stream.py:11` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/blender_validate_stream.py:20` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/blender_validate_stream.py:11` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/blender_validate_stream.py:20` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/bot_geometry.py:14` | def | `bot_axes` | USED-INFILE | — |
-| `blender_demo/scripts/bot_geometry.py:38` | def | `nose_dir` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/bot_geometry.py:43` | def | `describe` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/bots_visible_render.py:5` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/bots_visible_render.py:6` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `blender_demo/scripts/bot_geometry.py:38` | def | `nose_dir` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/bot_geometry.py:43` | def | `describe` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/bots_visible_render.py:5` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py` |
+| `blender_demo/scripts/bots_visible_render.py:6` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
 | `blender_demo/scripts/bots_visible_render.py:7` | const | `SCENE` | USED | `blender_demo/scripts/test_live_demo_stack.py` |
 | `blender_demo/scripts/bots_visible_render.py:8` | const | `BOT` | USED | `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/test_live_demo_stack.py` |
-| `blender_demo/scripts/bots_visible_render.py:9` | const | `CSV` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/bots_visible_render.py:10` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/bots_visible_render.py:27` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_all_library.py:5` | const | `LIB` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/bots_visible_render.py:9` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `blender_demo/scripts/bots_visible_render.py:10` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/bots_visible_render.py:27` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_all_library.py:5` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/build_all_library.py:6` | const | `THUMB` | USED | `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/make_contact_sheet.py`, `blender_demo/scripts/make_master_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/build_all_library.py:7` | const | `AS` | USED | — |
 | `blender_demo/scripts/build_all_library.py:8` | const | `MOD` | USED | — |
 | `blender_demo/scripts/build_all_library.py:11` | const | `JOBS` | USED | `blender_demo/scripts/diagnose_reshoot.py` |
 | `blender_demo/scripts/build_all_library.py:24` | def | `shoot` | USED-CROSSFILE | `blender_demo/scripts/extract_library.py` |
-| `blender_demo/scripts/build_assets_blend.py:7` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_bot_check.py` |
-| `blender_demo/scripts/build_assets_blend.py:8` | const | `OUT_BLEND` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/extract_and_shoot.py` |
+| `blender_demo/scripts/build_assets_blend.py:7` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
+| `blender_demo/scripts/build_assets_blend.py:8` | const | `OUT_BLEND` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/extract_and_shoot.py` |
 | `blender_demo/scripts/build_assets_blend.py:9` | const | `CAST` | USED | `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_bot_check.py`, `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/render_verify.py` |
-| `blender_demo/scripts/build_assets_blend.py:22` | def | `mat` | USED-CROSSFILE | `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_load_particles.py`, `blender/blender_particles.py`, `blender/blender_visualize_grid.py` |
-| `blender_demo/scripts/build_base_scene.py:10` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_base_scene.py:11` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_base_scene.py:12` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/build_base_scene.py:13` | const | `NPZ` | USED | — |
-| `blender_demo/scripts/build_base_scene.py:14` | const | `OUT_BLEND` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/extract_and_shoot.py` |
-| `blender_demo/scripts/build_base_scene.py:15` | const | `OUT_PNG` | USED | `blender_demo/scripts/extract_and_shoot.py` |
-| `blender_demo/scripts/build_base_scene.py:16` | const | `RING` | USED | — |
-| `blender_demo/scripts/build_base_scene.py:20` | def | `append_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
-| `blender_demo/scripts/build_base_scene.py:33` | def | `normalize_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
-| `blender_demo/scripts/build_base_scene.py:42` | def | `pbsdf` | USED-CROSSFILE | `blender_demo/scripts/build_scene_real.py` |
-| `blender_demo/scripts/build_base_scene.py:60` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_base_scene.py:63` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
-| `blender_demo/scripts/build_base_scene.py:64` | const | `M` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/test_live_demo_stack.py` |
-| `blender_demo/scripts/build_base_scene.py:83` | const | `T` | USED | `archive/anls_major_update.py`, `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/trace_all_centerlines.py`, `artery.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_closeup_anim.py:11` | const | `NF` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_anim.py:11` | const | `OUTNAME` | USED | `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_anim.py:11` | const | `STILL` | USED | `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_closeup_anim.py:12` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:13` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_anim.py:14` | const | `RBCOBJ` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/build_closeup_anim.py:15` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_closeup_anim.py:16` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/build_closeup_anim.py:17` | const | `SCR` | USED | `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_anim.py:18` | const | `CELLPREF` | USED | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:22` | def | `unit_mesh_from_obj` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:41` | def | `mesh_from_blend` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:77` | def | `gn_instance` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:94` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:94` | const | `F` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/test_forces.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/cell_flow.py`, `forces.py` |
-| `blender_demo/scripts/build_closeup_anim.py:113` | def | `setpts` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_anim.py:116` | def | `upd` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_anim.py:144` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_closeup_live.py:22` | const | `OUTBLEND` | USED | — |
-| `blender_demo/scripts/build_closeup_live.py:22` | const | `NF` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_live.py:23` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_live.py:24` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_live.py:25` | const | `LODB` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/live_demo.py` |
-| `blender_demo/scripts/build_closeup_live.py:26` | const | `RBCOBJ` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/build_closeup_live.py:27` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_closeup_live.py:28` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/build_closeup_live.py:31` | const | `SPACING` | USED | `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/build_closeup_live.py:32` | const | `BOX` | USED | — |
-| `blender_demo/scripts/build_closeup_live.py:33` | const | `REVS` | USED | `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_closeup_live.py:34` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
-| `blender_demo/scripts/build_closeup_live.py:35` | const | `V_PROP` | USED | `blender_demo/scripts/build_closeup_v2.py`, `training/train_ppo_v2.py` |
-| `blender_demo/scripts/build_closeup_live.py:36` | const | `RATIO` | USED | — |
-| `blender_demo/scripts/build_closeup_live.py:44` | def | `C` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/build_closeup_live.py:48` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
-| `blender_demo/scripts/build_closeup_live.py:68` | def | `load_join` | USED-INFILE | — |
-| `blender_demo/scripts/build_closeup_live.py:113` | const | `LOCAL_LONG` | USED | `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_closeup_live.py:116` | def | `bot_state` | USED-CROSSFILE | `archive/live_trial.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_margination_view.py`, `traffic.py` |
-| `blender_demo/scripts/build_closeup_live.py:132` | def | `grid_sites` | USED-INFILE | — |
-| `blender_demo/scripts/build_closeup_live.py:145` | const | `L2` | USED | — |
-| `blender_demo/scripts/build_closeup_live.py:157` | def | `make_points` | USED-INFILE | — |
-| `blender_demo/scripts/build_closeup_live.py:206` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:25` | const | `NF` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_v2.py:25` | const | `OUTNAME` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:25` | const | `STILL` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_closeup_v2.py:26` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_closeup_v2.py:27` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_v2.py:28` | const | `RBCOBJ` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/build_closeup_v2.py:29` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_closeup_v2.py:30` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/build_closeup_v2.py:31` | const | `SCR` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:32` | const | `CELLPREF` | USED | `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:35` | const | `REVS` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_closeup_v2.py:36` | const | `DT_BOT` | USED | — |
-| `blender_demo/scripts/build_closeup_v2.py:37` | const | `FLOW_SLOWDOWN` | USED | — |
-| `blender_demo/scripts/build_closeup_v2.py:38` | const | `V_PROP` | USED | `blender_demo/scripts/build_closeup_live.py`, `training/train_ppo_v2.py` |
-| `blender_demo/scripts/build_closeup_v2.py:48` | def | `tangent_at` | USED-INFILE | — |
-| `blender_demo/scripts/build_closeup_v2.py:57` | def | `unit_mesh_from_obj` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:76` | def | `mesh_from_blend` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:117` | const | `LOCAL_LONG` | USED | `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_closeup_v2.py:120` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:120` | const | `F` | USED | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/test_forces.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/cell_flow.py`, `forces.py` |
-| `blender_demo/scripts/build_closeup_v2.py:127` | const | `T0` | USED | `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_closeup_v2.py:133` | def | `gn_instance` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:149` | def | `setpts` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:152` | def | `upd` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_overview_anim.py` |
-| `blender_demo/scripts/build_closeup_v2.py:186` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/build_assets_blend.py:22` | def | `mat` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_particles.py` |
 | `blender_demo/scripts/build_margination_view.py:17` | const | `OUTB` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py` |
-| `blender_demo/scripts/build_margination_view.py:17` | const | `STILL` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_margination_view.py:18` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_margination_view.py:18` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_margination_view.py:19` | const | `RBCOBJ` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/build_margination_view.py:19` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_margination_view.py:20` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
+| `blender_demo/scripts/build_margination_view.py:17` | const | `STILL` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `blender_demo/scripts/build_margination_view.py:18` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/build_margination_view.py:18` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:19` | const | `RBCOBJ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/stress_density.py` |
+| `blender_demo/scripts/build_margination_view.py:19` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
+| `blender_demo/scripts/build_margination_view.py:20` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/live_demo_full.py`, `training/retrain_coil_final.py` |
 | `blender_demo/scripts/build_margination_view.py:20` | const | `LEN` | USED | — |
 | `blender_demo/scripts/build_margination_view.py:20` | const | `DEPTH` | USED | — |
 | `blender_demo/scripts/build_margination_view.py:20` | const | `SP` | USED | — |
-| `blender_demo/scripts/build_margination_view.py:21` | const | `NF` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_margination_view.py:21` | const | `REVS` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_margination_view.py:21` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
-| `blender_demo/scripts/build_margination_view.py:26` | def | `load` | USED-CROSSFILE | `ai_models.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/reference_monolith.py`, `archive/remap_all_capillaries.py` |
+| `blender_demo/scripts/build_margination_view.py:21` | const | `NF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:21` | const | `REVS` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
+| `blender_demo/scripts/build_margination_view.py:21` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
+| `blender_demo/scripts/build_margination_view.py:26` | def | `load` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
 | `blender_demo/scripts/build_margination_view.py:68` | const | `NOSE` | USED | `blender_demo/scripts/build_tumor_scene.py` |
 | `blender_demo/scripts/build_margination_view.py:70` | const | `FLOW` | USED | — |
-| `blender_demo/scripts/build_margination_view.py:72` | def | `bot_state` | USED-CROSSFILE | `archive/live_trial.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_live.py`, `traffic.py` |
-| `blender_demo/scripts/build_margination_view.py:84` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_margination_view.py:88` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_margination_view.py:100` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_margination_view.py:102` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:72` | def | `bot_state` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/live_trial.py`, `archive/reference_monolith.py`, `traffic.py` |
+| `blender_demo/scripts/build_margination_view.py:84` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:88` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:100` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_margination_view.py:102` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/build_margination_view.py:104` | def | `cloud` | USED-CROSSFILE | `blender_demo/scripts/build_tumor_scene.py` |
-| `blender_demo/scripts/build_margination_view.py:154` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_overview_anim.py:10` | const | `NANIM` | USED | — |
-| `blender_demo/scripts/build_overview_anim.py:10` | const | `OUTNAME` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_overview_anim.py:10` | const | `CAM` | USED | `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_scene.py` |
-| `blender_demo/scripts/build_overview_anim.py:11` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_overview_anim.py:12` | const | `BASE` | USED | `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
-| `blender_demo/scripts/build_overview_anim.py:13` | const | `LODB` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/live_demo.py` |
-| `blender_demo/scripts/build_overview_anim.py:14` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_overview_anim.py:15` | const | `SCR` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_overview_anim.py:16` | const | `PREFIX` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/cell_flow.py` |
-| `blender_demo/scripts/build_overview_anim.py:17` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_overview_anim.py:68` | def | `upd` | USED-CROSSFILE | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `blender_demo/scripts/build_scene_baked.py:23` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_bot_check.py` |
-| `blender_demo/scripts/build_scene_baked.py:24` | const | `PREFIX` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/cell_flow.py` |
+| `blender_demo/scripts/build_margination_view.py:154` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/build_scene_baked.py:23` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
+| `blender_demo/scripts/build_scene_baked.py:24` | const | `PREFIX` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/capture_stream.py` |
 | `blender_demo/scripts/build_scene_baked.py:25` | const | `OUTB` | USED | `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_tumor_scene.py` |
-| `blender_demo/scripts/build_scene_baked.py:26` | const | `NF` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_scene_baked.py:26` | const | `NF` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/build_scene_baked.py:27` | const | `SRC_A` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:28` | const | `SRC_B` | USED | — |
-| `blender_demo/scripts/build_scene_baked.py:30` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_scene_baked.py:31` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_scene_baked.py:36` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `blender_demo/scripts/build_scene_baked.py:30` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/build_scene_baked.py:31` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_scene_baked.py:36` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_swarm_asy.py` |
 | `blender_demo/scripts/build_scene_baked.py:37` | const | `BOT_SRC` | USED | `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/build_scene_baked.py:38` | const | `RBC_OBJ` | USED | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/build_scene_baked.py:39` | const | `SIM_DT` | USED | `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/build_scene_baked.py:40` | const | `HR` | USED | `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/build_scene_baked.py:40` | const | `HR` | USED | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/build_scene_baked.py:41` | const | `BOT_SIZE` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:42` | const | `CELL_SPACING` | USED | `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/build_scene_baked.py:43` | const | `CELL_BOX` | USED | `blender_demo/scripts/live_demo_full.py` |
@@ -1196,7 +1214,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/build_scene_baked.py:148` | def | `img` | USED-CROSSFILE | `blender_demo/scripts/build_tumor_scene.py` |
 | `blender_demo/scripts/build_scene_baked.py:171` | def | `centerline` | USED-CROSSFILE | `archive/live_trial.py`, `archive/sensitivity_analysis.py`, `bot.py`, `scripts/map_endpoints.py`, `sim_engine.py`, `stream.py` |
 | `blender_demo/scripts/build_scene_baked.py:178` | def | `frame_at` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/build_scene_baked.py:187` | def | `nearest_s` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py`, `scripts/map_endpoints.py`, `sim_engine.py` |
+| `blender_demo/scripts/build_scene_baked.py:187` | def | `nearest_s` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py`, `scripts/map_endpoints.py` |
 | `blender_demo/scripts/build_scene_baked.py:232` | const | `PTS` | USED | `blender_demo/scripts/make_bot_proxy.py` |
 | `blender_demo/scripts/build_scene_baked.py:232` | const | `FRS` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:232` | const | `HEAD` | USED | — |
@@ -1204,36 +1222,36 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/build_scene_baked.py:233` | const | `STATE` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:238` | const | `HERO_ID` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:304` | def | `build_swarm` | USED-CROSSFILE | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/build_scene_baked.py:386` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_scene_baked.py:386` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/build_scene_baked.py:393` | const | `BOX_SHIFT` | USED | — |
 | `blender_demo/scripts/build_scene_baked.py:432` | def | `build_blood` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/build_scene_baked.py:517` | const | `HERO_BACK` | USED | `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/build_scene_real.py:9` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_scene_real.py:10` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_scene_real.py:11` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/build_scene_real.py:9` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/build_scene_real.py:10` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_scene_real.py:11` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/build_scene_real.py:12` | const | `COIL_LOC` | USED | — |
-| `blender_demo/scripts/build_scene_real.py:16` | def | `append_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_base_scene.py` |
-| `blender_demo/scripts/build_scene_real.py:29` | def | `normalize_mesh` | USED-CROSSFILE | `blender_demo/scripts/build_base_scene.py` |
-| `blender_demo/scripts/build_scene_real.py:38` | def | `pbsdf` | USED-CROSSFILE | `blender_demo/scripts/build_base_scene.py` |
-| `blender_demo/scripts/build_swarm_asy.py:8` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_swarm_asy.py:9` | const | `BASE` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
-| `blender_demo/scripts/build_swarm_asy.py:10` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/decimate_artery.py` |
-| `blender_demo/scripts/build_swarm_asy.py:11` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_swarm_asy.py:12` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/build_scene_real.py:16` | def | `append_mesh` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py` |
+| `blender_demo/scripts/build_scene_real.py:29` | def | `normalize_mesh` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py` |
+| `blender_demo/scripts/build_scene_real.py:38` | def | `pbsdf` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py` |
+| `blender_demo/scripts/build_swarm_asy.py:8` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/build_swarm_asy.py:9` | const | `BASE` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
+| `blender_demo/scripts/build_swarm_asy.py:10` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/decimate_artery.py` |
+| `blender_demo/scripts/build_swarm_asy.py:11` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_swarm_asy.py:12` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/build_swarm_asy.py:13` | const | `PROOF` | USED | `blender_demo/scripts/catalogue_scene.py` |
-| `blender_demo/scripts/build_swarm_asy.py:14` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_swarm_asy.py:31` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_swarm_view.py:9` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/build_swarm_view.py:10` | const | `BASE` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
+| `blender_demo/scripts/build_swarm_asy.py:14` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py` |
+| `blender_demo/scripts/build_swarm_asy.py:31` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_swarm_view.py:9` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/build_swarm_view.py:10` | const | `BASE` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/catalogue_scene.py`, `blender_demo/scripts/make_bot_lod.py` |
 | `blender_demo/scripts/build_swarm_view.py:11` | const | `BOT` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/test_live_demo_stack.py` |
-| `blender_demo/scripts/build_swarm_view.py:12` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/build_swarm_view.py:13` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_swarm_view.py:14` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/build_swarm_view.py:31` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/build_tumor_scene.py:23` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_bot_check.py` |
+| `blender_demo/scripts/build_swarm_view.py:12` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/build_swarm_view.py:13` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/build_swarm_view.py:14` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py` |
+| `blender_demo/scripts/build_swarm_view.py:31` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/build_tumor_scene.py:23` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
 | `blender_demo/scripts/build_tumor_scene.py:24` | const | `OUTB` | USED | `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/build_tumor_scene.py:25` | const | `N_CANCER` | USED | — |
-| `blender_demo/scripts/build_tumor_scene.py:27` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `blender_demo/scripts/build_tumor_scene.py:27` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
 | `blender_demo/scripts/build_tumor_scene.py:28` | const | `MODELS` | USED | `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/build_tumor_scene.py:32` | const | `CANCER_OBJ` | USED | — |
 | `blender_demo/scripts/build_tumor_scene.py:33` | const | `BOT_SRC` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
@@ -1246,41 +1264,34 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/build_tumor_scene.py:149` | const | `NOSE` | USED | `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/build_tumor_scene.py:164` | const | `CE` | USED | — |
 | `blender_demo/scripts/build_tumor_scene.py:168` | def | `cloud` | USED-CROSSFILE | `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/capture_and_verify.py:12` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/capture_and_verify.py:12` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/capture_and_verify.py:12` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/capture_and_verify.py:13` | const | `IDLE` | USED | `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py` |
-| `blender_demo/scripts/capture_anim.py:10` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/capture_anim.py:10` | const | `PREFIX` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/cell_flow.py` |
-| `blender_demo/scripts/capture_anim.py:10` | const | `IDLE` | USED | `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py` |
-| `blender_demo/scripts/capture_stream.py:18` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/capture_stream.py:18` | const | `PREFIX` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/cell_flow.py` |
-| `blender_demo/scripts/capture_stream.py:19` | const | `IDLE` | USED | `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py` |
-| `blender_demo/scripts/catalog_blends.py:7` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/capture_and_verify.py:12` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/capture_and_verify.py:12` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/capture_and_verify.py:12` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/capture_and_verify.py:13` | const | `IDLE` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py` |
+| `blender_demo/scripts/capture_stream.py:18` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/capture_stream.py:18` | const | `PREFIX` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/capture_stream.py:19` | const | `IDLE` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_and_verify.py` |
+| `blender_demo/scripts/catalog_blends.py:7` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/catalog_blends.py:8` | const | `BLENDS` | USED | — |
 | `blender_demo/scripts/catalog_blends.py:23` | const | `KW` | USED | `blender_demo/scripts/dump_scene.py` |
 | `blender_demo/scripts/catalog_blends.py:29` | def | `scan` | USED-INFILE | — |
-| `blender_demo/scripts/catalogue_scene.py:7` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/catalogue_scene.py:8` | const | `BASE` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/make_bot_lod.py` |
-| `blender_demo/scripts/catalogue_scene.py:9` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/catalogue_scene.py:7` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/catalogue_scene.py:8` | const | `BASE` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/make_bot_lod.py` |
+| `blender_demo/scripts/catalogue_scene.py:9` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/catalogue_scene.py:10` | const | `NT` | USED | `blender_demo/scripts/extract_library.py` |
-| `blender_demo/scripts/catalogue_scene.py:11` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/catalogue_scene.py:12` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/catalogue_scene.py:11` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/catalogue_scene.py:12` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/catalogue_scene.py:13` | const | `PROOF` | USED | `blender_demo/scripts/build_swarm_asy.py` |
 | `blender_demo/scripts/catalogue_scene.py:21` | def | `add_asset` | USED-INFILE | — |
-| `blender_demo/scripts/cell_flow.py:14` | const | `V_CENTER` | USED | `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/cell_flow.py:15` | const | `HR` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/cell_flow.py:23` | def | `col` | USED-CROSSFILE | `blender/blender_get_tumor_pos.py`, `blender_demo/scripts/anls_ui.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/render_verify.py`, `make_demo_video.py` |
-| `blender_demo/scripts/cell_flow.py:49` | def | `project` | USED-INFILE | — |
-| `blender_demo/scripts/decimate_artery.py:4` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/decimate_artery.py:5` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/decimate_artery.py:4` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `blender_demo/scripts/decimate_artery.py:5` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/diagnose_reshoot.py:6` | const | `HERO` | USED | `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/diagnose_reshoot.py:7` | const | `THUMB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/make_contact_sheet.py`, `blender_demo/scripts/make_master_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/diagnose_reshoot.py:9` | const | `JOBS` | USED | `blender_demo/scripts/build_all_library.py` |
 | `blender_demo/scripts/diagnose_reshoot.py:11` | def | `clay` | USED-INFILE | — |
 | `blender_demo/scripts/dump_scene.py:25` | const | `KW` | USED | `blender_demo/scripts/catalog_blends.py` |
 | `blender_demo/scripts/dump_transforms.py:6` | const | `KEYS` | USED | — |
-| `blender_demo/scripts/dump_transforms.py:17` | const | `L` | USED | `archive/new_forces_reference.py`, `blender_demo/scripts/bot_geometry.py`, `tools/audit_inventory.py` |
+| `blender_demo/scripts/dump_transforms.py:17` | const | `L` | USED | `archive/new_forces_reference.py`, `blender_demo/scripts/bot_geometry.py`, `tools/audit_inventory.py`, `tools/audit_reachability.py` |
 | `blender_demo/scripts/dump_transforms.py:17` | const | `D` | USED | — |
 | `blender_demo/scripts/extract_library.py:6` | const | `HERO` | USED | `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/extract_library.py:7` | const | `THUMB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/make_contact_sheet.py`, `blender_demo/scripts/make_master_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
@@ -1289,12 +1300,12 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/extract_library.py:13` | const | `MANIFEST` | USED | — |
 | `blender_demo/scripts/extract_library.py:26` | def | `shoot` | USED-CROSSFILE | `blender_demo/scripts/build_all_library.py` |
 | `blender_demo/scripts/live_demo.py:20` | const | `ARGS` | USED | `blender_demo/scripts/live_demo_full.py`, `blender_demo/scripts/live_demo_simple.py` |
-| `blender_demo/scripts/live_demo.py:21` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo_full.py` |
+| `blender_demo/scripts/live_demo.py:21` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/live_demo.py:22` | const | `HEADLESS_TEST` | USED | — |
-| `blender_demo/scripts/live_demo.py:24` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/live_demo.py:25` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/live_demo.py:24` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/live_demo.py:25` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/live_demo.py:31` | const | `BOT_SRC` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/live_demo.py:32` | const | `LODB` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_overview_anim.py` |
+| `blender_demo/scripts/live_demo.py:32` | const | `LODB` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py` |
 | `blender_demo/scripts/live_demo.py:33` | const | `BOT_VIS_SCALE` | USED | — |
 | `blender_demo/scripts/live_demo.py:37` | def | `build_stage` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/live_demo.py:89` | def | `load_bot` | USED-INFILE | — |
@@ -1306,19 +1317,19 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/live_demo.py:269` | def | `start` | USED-CROSSFILE | `archive/state_dump.py`, `blender_demo/scripts/live_demo_full.py`, `blender_demo/scripts/live_demo_simple.py` |
 | `blender_demo/scripts/live_demo_full.py:34` | const | `ARGS` | USED | `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_simple.py` |
 | `blender_demo/scripts/live_demo_full.py:35` | def | `_flag` | USED-INFILE | — |
-| `blender_demo/scripts/live_demo_full.py:37` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
+| `blender_demo/scripts/live_demo_full.py:37` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
 | `blender_demo/scripts/live_demo_full.py:38` | const | `SELFTEST` | USED | `blender_demo/scripts/live_demo_simple.py` |
 | `blender_demo/scripts/live_demo_full.py:39` | const | `START_CAM` | USED | — |
 | `blender_demo/scripts/live_demo_full.py:40` | const | `TRUE_SCALE` | USED | — |
-| `blender_demo/scripts/live_demo_full.py:42` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/live_demo_full.py:43` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/live_demo_full.py:50` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/live_demo_full.py:42` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
+| `blender_demo/scripts/live_demo_full.py:43` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/live_demo_full.py:50` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:51` | const | `BOT_SRC` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/live_demo.py` |
 | `blender_demo/scripts/live_demo_full.py:52` | const | `RBC_OBJ` | USED | `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:54` | const | `BOT_TRUE` | USED | — |
 | `blender_demo/scripts/live_demo_full.py:55` | const | `BOT_OVERVIEW` | USED | — |
 | `blender_demo/scripts/live_demo_full.py:56` | const | `SIM_DT` | USED | `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/live_demo_full.py:57` | const | `HR` | USED | `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/cell_flow.py` |
+| `blender_demo/scripts/live_demo_full.py:57` | const | `HR` | USED | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:60` | const | `CELL_SPACING` | USED | `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:61` | const | `CELL_BOX` | USED | `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:62` | const | `CELL_TIME_SCALE` | USED | `blender_demo/scripts/build_scene_baked.py` |
@@ -1327,7 +1338,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/live_demo_full.py:69` | const | `S` | USED | `archive/reference_monolith.py`, `training/train_ppo_v3_real.py` |
 | `blender_demo/scripts/live_demo_full.py:73` | def | `load_centerline` | USED-CROSSFILE | `blender/blender_anls_visualization.py` |
 | `blender_demo/scripts/live_demo_full.py:80` | def | `frame_at` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/live_demo_full.py:91` | def | `nearest_s` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py`, `scripts/map_endpoints.py`, `sim_engine.py` |
+| `blender_demo/scripts/live_demo_full.py:91` | def | `nearest_s` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py`, `scripts/map_endpoints.py` |
 | `blender_demo/scripts/live_demo_full.py:97` | def | `_join_selected` | USED-INFILE | — |
 | `blender_demo/scripts/live_demo_full.py:107` | def | `_deselect_all` | USED-INFILE | — |
 | `blender_demo/scripts/live_demo_full.py:114` | def | `load_mesh_asset` | USED-INFILE | — |
@@ -1335,7 +1346,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/live_demo_full.py:190` | def | `build_bot_source` | USED-INFILE | — |
 | `blender_demo/scripts/live_demo_full.py:222` | def | `build_marker_source` | USED-INFILE | — |
 | `blender_demo/scripts/live_demo_full.py:244` | def | `build_swarm` | USED-CROSSFILE | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/live_demo.py` |
-| `blender_demo/scripts/live_demo_full.py:253` | def | `tree` | USED-CROSSFILE | `archive/reference_monolith.py`, `tools/audit_inventory.py` |
+| `blender_demo/scripts/live_demo_full.py:253` | def | `tree` | USED-CROSSFILE | `archive/reference_monolith.py`, `tools/audit_inventory.py`, `tools/audit_reachability.py` |
 | `blender_demo/scripts/live_demo_full.py:305` | def | `build_blood` | USED-CROSSFILE | `blender_demo/scripts/build_scene_baked.py` |
 | `blender_demo/scripts/live_demo_full.py:355` | def | `update_blood` | USED-INFILE | — |
 | `blender_demo/scripts/live_demo_full.py:422` | const | `CAM_NAMES` | USED | — |
@@ -1351,9 +1362,9 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/live_demo_full.py:687` | def | `tick` | USED-CROSSFILE | `blender_demo/scripts/live_demo_simple.py` |
 | `blender_demo/scripts/live_demo_full.py:708` | def | `start` | USED-CROSSFILE | `archive/state_dump.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_simple.py` |
 | `blender_demo/scripts/live_demo_simple.py:19` | const | `ARGS` | USED | `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/live_demo_simple.py:20` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
+| `blender_demo/scripts/live_demo_simple.py:20` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
 | `blender_demo/scripts/live_demo_simple.py:21` | const | `SELFTEST` | USED | `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/live_demo_simple.py:23` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `blender_demo/scripts/live_demo_simple.py:23` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
 | `blender_demo/scripts/live_demo_simple.py:29` | const | `BOT_LEN` | USED | `blender_demo/scripts/build_tumor_scene.py` |
 | `blender_demo/scripts/live_demo_simple.py:30` | const | `CAM_BACK` | USED | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/live_demo_simple.py:31` | const | `CAM_LIFT` | USED | `blender_demo/scripts/live_demo_full.py` |
@@ -1363,14 +1374,14 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/live_demo_simple.py:186` | def | `run` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/live_demo_simple.py:223` | def | `tick` | USED-CROSSFILE | `blender_demo/scripts/live_demo_full.py` |
 | `blender_demo/scripts/live_demo_simple.py:238` | def | `start` | USED-CROSSFILE | `archive/state_dump.py`, `blender_demo/scripts/live_demo.py`, `blender_demo/scripts/live_demo_full.py` |
-| `blender_demo/scripts/make_bot_lod.py:8` | const | `BASE` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py` |
-| `blender_demo/scripts/make_bot_lod.py:9` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/make_bot_lod.py:10` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/make_bot_lod.py:8` | const | `BASE` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py`, `blender_demo/scripts/build_swarm_view.py`, `blender_demo/scripts/catalogue_scene.py` |
+| `blender_demo/scripts/make_bot_lod.py:9` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `blender_demo/scripts/make_bot_lod.py:10` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/make_bot_lod.py:11` | const | `TARGET` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/render_verify.py` |
-| `blender_demo/scripts/make_bot_lod_from_real.py:10` | const | `SRC` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_swarm_asy.py` |
-| `blender_demo/scripts/make_bot_lod_from_real.py:11` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/make_bot_lod_from_real.py:10` | const | `SRC` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_swarm_asy.py` |
+| `blender_demo/scripts/make_bot_lod_from_real.py:11` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/make_bot_lod_from_real.py:12` | const | `LOD_FACES` | USED | — |
-| `blender_demo/scripts/make_bot_proxy.py:11` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/make_bot_proxy.py:11` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/make_bot_proxy.py:12` | const | `TURNS` | USED | — |
 | `blender_demo/scripts/make_bot_proxy.py:13` | const | `RADIUS` | USED | — |
 | `blender_demo/scripts/make_bot_proxy.py:14` | const | `LENGTH` | USED | — |
@@ -1381,47 +1392,47 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/make_coil_hero.py:6` | const | `HERO` | USED | `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/make_coil_hero.py:7` | const | `THUMB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_contact_sheet.py`, `blender_demo/scripts/make_master_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
 | `blender_demo/scripts/make_contact_sheet.py:5` | const | `THUMB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/make_master_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
-| `blender_demo/scripts/make_contact_sheet.py:6` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/make_contact_sheet.py:6` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/make_contact_sheet.py:7` | const | `ORDER` | USED | `blender_demo/scripts/make_master_sheet.py` |
-| `blender_demo/scripts/make_contact_sheet.py:22` | const | `W` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/make_master_sheet.py` |
+| `blender_demo/scripts/make_contact_sheet.py:22` | const | `W` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/make_master_sheet.py` |
 | `blender_demo/scripts/make_contact_sheet.py:23` | const | `H` | USED | `blender_demo/scripts/make_master_sheet.py` |
-| `blender_demo/scripts/make_master_sheet.py:5` | const | `LIB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/make_master_sheet.py:5` | const | `LIB` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blender_demo/scripts/make_master_sheet.py:6` | const | `THUMB` | USED | `blender_demo/scripts/build_all_library.py`, `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py`, `blender_demo/scripts/make_contact_sheet.py`, `blender_demo/scripts/reshoot_cells.py` |
-| `blender_demo/scripts/make_master_sheet.py:7` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/make_master_sheet.py:7` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/make_master_sheet.py:10` | const | `ORDER` | USED | `blender_demo/scripts/make_contact_sheet.py` |
-| `blender_demo/scripts/make_master_sheet.py:19` | const | `W` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/make_contact_sheet.py` |
+| `blender_demo/scripts/make_master_sheet.py:19` | const | `W` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/make_contact_sheet.py` |
 | `blender_demo/scripts/make_master_sheet.py:20` | const | `H` | USED | `blender_demo/scripts/make_contact_sheet.py` |
-| `blender_demo/scripts/open_assets_scene.py:8` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_bot_check.py` |
+| `blender_demo/scripts/open_assets_scene.py:8` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_phase1.py` |
 | `blender_demo/scripts/open_assets_scene.py:9` | const | `CAST` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/render_bot_check.py`, `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/render_verify.py` |
-| `blender_demo/scripts/open_assets_scene.py:22` | def | `mat` | USED-CROSSFILE | `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_load_particles.py`, `blender/blender_particles.py`, `blender/blender_visualize_grid.py` |
-| `blender_demo/scripts/open_phase1.py:11` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_bot_check.py` |
-| `blender_demo/scripts/open_phase1.py:12` | const | `CAM` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/render_scene.py` |
+| `blender_demo/scripts/open_assets_scene.py:22` | def | `mat` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_particles.py` |
+| `blender_demo/scripts/open_phase1.py:11` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py` |
+| `blender_demo/scripts/open_phase1.py:12` | const | `CAM` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/render_scene.py` |
 | `blender_demo/scripts/open_phase1.py:14` | const | `NAMES` | USED | `blender_demo/scripts/render_scene.py` |
 | `blender_demo/scripts/open_phase1.py:17` | def | `apply` | USED-INFILE | — |
 | `blender_demo/scripts/render_base_light.py:4` | const | `BLEND` | USED | `blender_demo/scripts/render_real_scene.py` |
-| `blender_demo/scripts/render_base_light.py:5` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/render_bot_check.py:5` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
-| `blender_demo/scripts/render_bot_check.py:6` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/render_base_light.py:5` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/render_bot_check.py:5` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py` |
+| `blender_demo/scripts/render_bot_check.py:6` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/render_bot_check.py:7` | const | `CAST` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_sample.py`, `blender_demo/scripts/render_verify.py` |
-| `blender_demo/scripts/render_bot_check.py:12` | def | `mat` | USED-CROSSFILE | `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_load_particles.py`, `blender/blender_particles.py`, `blender/blender_visualize_grid.py` |
+| `blender_demo/scripts/render_bot_check.py:12` | def | `mat` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_particles.py` |
 | `blender_demo/scripts/render_real_scene.py:4` | const | `BLEND` | USED | `blender_demo/scripts/render_base_light.py` |
-| `blender_demo/scripts/render_real_scene.py:5` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/render_real_scene.py:5` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/render_sample.py:10` | const | `ASSETS` | USED | `blender_demo/scripts/blender_live_subscriber.py` |
-| `blender_demo/scripts/render_sample.py:11` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/render_sample.py:11` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/render_sample.py:14` | const | `CAST` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_bot_check.py`, `blender_demo/scripts/render_verify.py` |
 | `blender_demo/scripts/render_sample.py:21` | const | `TARGET` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/make_bot_lod.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_verify.py` |
-| `blender_demo/scripts/render_sample.py:22` | const | `SPACING` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/stress_density.py` |
-| `blender_demo/scripts/render_sample.py:27` | def | `mat` | USED-CROSSFILE | `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_load_particles.py`, `blender/blender_particles.py`, `blender/blender_visualize_grid.py` |
+| `blender_demo/scripts/render_sample.py:22` | const | `SPACING` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/stress_density.py` |
+| `blender_demo/scripts/render_sample.py:27` | def | `mat` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_particles.py` |
 | `blender_demo/scripts/render_sample.py:67` | def | `add_light` | USED-INFILE | — |
-| `blender_demo/scripts/render_scene.py:7` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
-| `blender_demo/scripts/render_scene.py:8` | const | `CAM` | USED | `blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/open_phase1.py` |
+| `blender_demo/scripts/render_scene.py:7` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py` |
+| `blender_demo/scripts/render_scene.py:8` | const | `CAM` | USED | `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/open_phase1.py` |
 | `blender_demo/scripts/render_scene.py:8` | const | `OUTDIR` | USED | — |
 | `blender_demo/scripts/render_scene.py:9` | const | `STEP` | USED | — |
 | `blender_demo/scripts/render_scene.py:11` | const | `NAMES` | USED | `blender_demo/scripts/open_phase1.py` |
-| `blender_demo/scripts/render_verify.py:8` | const | `A` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/open_phase1.py` |
-| `blender_demo/scripts/render_verify.py:9` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
+| `blender_demo/scripts/render_verify.py:8` | const | `A` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/build_scene_baked.py`, `blender_demo/scripts/build_tumor_scene.py`, `blender_demo/scripts/open_assets_scene.py` |
+| `blender_demo/scripts/render_verify.py:9` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
 | `blender_demo/scripts/render_verify.py:12` | const | `CAST` | USED | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/open_assets_scene.py`, `blender_demo/scripts/render_bot_check.py`, `blender_demo/scripts/render_sample.py` |
-| `blender_demo/scripts/render_verify.py:25` | def | `mat` | USED-CROSSFILE | `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_load_particles.py`, `blender/blender_particles.py`, `blender/blender_visualize_grid.py` |
+| `blender_demo/scripts/render_verify.py:25` | def | `mat` | USED-CROSSFILE | `_QUARANTINE/blender/blender_load_particles.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/trace_all_centerlines.py`, `blender/blender_add_trajectory.py`, `blender/blender_anls_visualization.py`, `blender/blender_particles.py` |
 | `blender_demo/scripts/render_verify.py:33` | def | `label` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/fix_all_audit.py` |
 | `blender_demo/scripts/render_verify.py:65` | def | `light` | USED-CROSSFILE | `blender_demo/scripts/build_assets_blend.py`, `blender_demo/scripts/open_assets_scene.py` |
 | `blender_demo/scripts/reshoot_cells.py:6` | const | `HERO` | USED | `blender_demo/scripts/diagnose_reshoot.py`, `blender_demo/scripts/extract_library.py`, `blender_demo/scripts/make_coil_hero.py` |
@@ -1435,18 +1446,18 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `blender_demo/scripts/safe_blender.py:29` | def | `rss_gb` | USED-CROSSFILE | `blender_demo/scripts/stress_density.py` |
 | `blender_demo/scripts/safe_blender.py:37` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
 | `blender_demo/scripts/stress_density.py:12` | const | `COUNTS` | USED | — |
-| `blender_demo/scripts/stress_density.py:13` | const | `RBCOBJ` | USED | `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
-| `blender_demo/scripts/stress_density.py:14` | const | `SPACING` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/render_sample.py` |
+| `blender_demo/scripts/stress_density.py:13` | const | `RBCOBJ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/stress_density.py:14` | const | `SPACING` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/render_sample.py` |
 | `blender_demo/scripts/stress_density.py:17` | def | `rss_gb` | USED-CROSSFILE | `blender_demo/scripts/safe_blender.py` |
 | `blender_demo/scripts/stress_density.py:51` | def | `build_cloud` | USED-INFILE | — |
-| `blender_demo/scripts/test_live_demo_stack.py:11` | const | `N` | USED | `archive/anls_major_update.py`, `archive/lockIn_physics.py`, `archive/reference_monolith.py`, `artery.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/test_live_demo_stack.py:12` | const | `REPO` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:11` | const | `N` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_major_update.py`, `archive/lockIn_physics.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:12` | const | `REPO` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `blender_demo/scripts/blender_live_subscriber.py` |
 | `blender_demo/scripts/test_live_demo_stack.py:13` | const | `SCENE` | USED | `blender_demo/scripts/bots_visible_render.py` |
 | `blender_demo/scripts/test_live_demo_stack.py:14` | const | `BOT` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_swarm_view.py` |
-| `blender_demo/scripts/test_live_demo_stack.py:15` | const | `CSV` | USED | `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_anim.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `blender_demo/scripts/test_live_demo_stack.py:16` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `blender_demo/scripts/test_live_demo_stack.py:23` | const | `M` | USED | `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py` |
-| `blender_demo/scripts/test_live_demo_stack.py:24` | const | `P` | USED | `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:15` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:16` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:23` | const | `M` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py` |
+| `blender_demo/scripts/test_live_demo_stack.py:24` | const | `P` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/new_forces_reference.py`, `archive/test_forces.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_margination_view.py` |
 | `blood.py:21` | def | `blood_velocity` | USED-CROSSFILE | `archive/test_blood.py`, `sim_engine.py` |
 | `blood.py:42` | def | `local_viscosity` | USED-CROSSFILE | `archive/test_blood.py`, `sim_engine.py` |
 | `blood.py:64` | def | `shear_rate_at_wall` | USED-CROSSFILE | `archive/test_blood.py`, `sim_engine.py` |
@@ -1472,11 +1483,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `bot.py:214` | def | `compute_axial_velocity` | USED-CROSSFILE | `archive/test_bot.py`, `sim_engine.py` |
 | `bot.py:292` | def | `update_evidence` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_bot.py`, `sim_engine.py` |
 | `bot.py:390` | def | `try_capillary_entry` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `sim_engine.py` |
-| `bot.py:430` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `bot.py:430` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `constants.py:17` | const | `BOT_LENGTH` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:18` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
+| `constants.py:18` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
 | `constants.py:19` | const | `BOT_TURNS` | USED | `archive/reference_monolith.py`, `scripts/ecm_stepout_derivation.py` |
-| `constants.py:20` | const | `BOT_PITCH` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_v2.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
+| `constants.py:20` | const | `BOT_PITCH` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/reference_monolith.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
 | `constants.py:22` | const | `WIRE_R` | USED | `archive/mega_audit.py`, `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
 | `constants.py:24` | const | `FILL_FRACTION` | USED | `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py` |
 | `constants.py:27` | const | `V_SOLID` | USED | `archive/master_fix.py`, `archive/reference_monolith.py` |
@@ -1492,8 +1503,8 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `constants.py:56` | const | `ZWITTER_EVASION` | USED | `archive/mega_diagnostic_v2.py`, `bot.py`, `immune.py`, `sim_engine.py` |
 | `constants.py:57` | const | `ZWITTER_HALF_LIFE` | USED | `archive/mega_diagnostic_v2.py`, `bot.py`, `immune.py` |
 | `constants.py:63` | const | `B_FIELD` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `bot.py` |
-| `constants.py:64` | const | `FREQ` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `constants.py:65` | const | `OMEGA` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `constants.py:64` | const | `FREQ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:65` | const | `OMEGA` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `constants.py:71` | const | `V_MAG` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
 | `constants.py:73` | const | `MAG_MOM` | USED | `archive/lockIn_physics.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `bot.py` |
 | `constants.py:76` | const | `GRAD_B` | USED | `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
@@ -1507,11 +1518,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `constants.py:92` | const | `V_PROP_FREE` | USED | `archive/fix_all_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
 | `constants.py:95` | const | `WALL_ENHANCEMENT` | USED | `archive/mega_diagnostic_v2.py`, `scripts/ecm_stepout_derivation.py` |
 | `constants.py:97` | const | `V_PROP_WALL_RFT` | USED | `archive/mega_diagnostic_v2.py` |
-| `constants.py:98` | const | `V_PROP_WALL_FULL` | USED | `archive/anls_full_test.py`, `archive/diagnose_full.py`, `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/live_trial.py`, `archive/master_fix.py` |
+| `constants.py:98` | const | `V_PROP_WALL_FULL` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_full_test.py`, `archive/diagnose_full.py`, `archive/fix_all_audit.py`, `archive/full_diagnostic.py` |
 | `constants.py:104` | const | `ECM_STEPOUT_FREQ_HZ` | USED | — |
 | `constants.py:105` | const | `ECM_BOT_SPEED_MS_SYNC_UPPER` | USED | — |
 | `constants.py:106` | const | `ECM_BOT_SPEED_MS` | USED | `archive/ifp_dwell_corrected.py`, `archive/ifp_dwell_derivation.py`, `interstitial.py` |
-| `constants.py:117` | const | `INTERSTITIAL_DWELL_TIME_S` | USED | `sim_engine.py` |
+| `constants.py:117` | const | `INTERSTITIAL_DWELL_TIME_S` | USED | `interstitial.py`, `sim_engine.py` |
 | `constants.py:127` | const | `RHO_BLOOD` | USED | `archive/mega_diagnostic_v2.py`, `blood.py` |
 | `constants.py:128` | const | `VISC_0` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blood.py` |
 | `constants.py:133` | const | `TAU_Y` | USED | `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/state_dump.py` |
@@ -1526,8 +1537,8 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `constants.py:152` | const | `ARTERY_RADIUS` | USED | `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `sim_engine.py` |
 | `constants.py:158` | const | `ARTERY_RADIUS_EFF` | USED | — |
 | `constants.py:159` | const | `ARTERY_LENGTH` | USED | `archive/diagnose.py`, `sim_engine.py` |
-| `constants.py:160` | const | `V_CENTER` | USED | `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `constants.py:167` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `tumor.py` |
+| `constants.py:160` | const | `V_CENTER` | USED | `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `_QUARANTINE/scripts/blood_particles.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
+| `constants.py:167` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `tools/verify_tumor_geometry.py`, `tumor.py` |
 | `constants.py:168` | const | `TUMOR_STIFFNESS` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/live_trial.py` |
 | `constants.py:169` | const | `HEALTHY_STIFFNESS` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/live_trial.py`, `archive/mega_audit.py` |
 | `constants.py:179` | const | `ECM_RATIO` | USED | `archive/fix_all_audit.py`, `tumor.py` |
@@ -1548,7 +1559,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `constants.py:218` | const | `G_AXIAL` | USED | `archive/reference_monolith.py`, `bot.py` |
 | `constants.py:219` | const | `K_BOLTZMANN` | USED | `archive/reference_monolith.py`, `bot.py` |
 | `constants.py:220` | const | `T_BODY` | USED | `archive/reference_monolith.py`, `bot.py` |
-| `constants.py:225` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
+| `constants.py:225` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `constants.py:226` | const | `MAX_T_WALL` | USED | `archive/reference_monolith.py`, `bot.py`, `sim_engine.py` |
 | `constants.py:227` | const | `EVIDENCE_THRESHOLD` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/live_trial.py` |
 | `constants.py:228` | const | `EVIDENCE_RATE_TUMOR` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `bot.py` |
@@ -1558,62 +1569,62 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `constants.py:236` | const | `PPO_HIDDEN` | USED | `ai_models.py` |
 | `constants.py:241` | const | `IMMUNE_HALT_PROB` | USED | `archive/reference_monolith.py` |
 | `constants.py:242` | const | `MACROPHAGE_SPEED` | USED | `immune.py` |
-| `constants.py:250` | const | `F_GRAD_0` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/ifp_dwell_corrected.py` |
-| `constants.py:256` | const | `PULSE_AMP` | USED | `archive/reference_monolith.py`, `bot.py` |
-| `constants.py:257` | const | `WOMERSLEY_PHASE_COEFF` | USED | `archive/reference_monolith.py`, `bot.py` |
-| `constants.py:261` | const | `MU_K_BASE` | USED | `archive/reference_monolith.py` |
-| `constants.py:262` | const | `MU_K_STD` | USED | `archive/reference_monolith.py` |
-| `constants.py:263` | const | `MU_K_MIN` | USED | `archive/reference_monolith.py` |
-| `constants.py:264` | const | `MU_K_MAX` | USED | `archive/reference_monolith.py` |
-| `constants.py:269` | const | `CORONA_RATE` | USED | `archive/reference_monolith.py`, `immune.py` |
-| `constants.py:270` | const | `CORONA_MAX` | USED | `archive/reference_monolith.py`, `immune.py` |
-| `constants.py:275` | const | `CAP_FLOW_FEEDER` | USED | `archive/reference_monolith.py` |
-| `constants.py:276` | const | `CAP_FLOW_TERMINAL` | USED | `archive/reference_monolith.py` |
-| `constants.py:287` | const | `FATIGUE_DECAY_PER_SEC` | USED | `archive/mega_diagnostic_v2.py` |
-| `constants.py:288` | const | `FATIGUE_DECAY` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:292` | const | `R_EFF` | USED | `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/master_fix.py`, `archive/mega_audit.py`, `archive/reference_monolith.py`, `training/train_ppo_v3.py` |
-| `constants.py:293` | const | `GAMMA_0` | USED | `archive/fix_all_audit.py`, `archive/ifp_dwell_derivation.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py` |
-| `constants.py:294` | const | `UM` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `artery.py`, `bot.py`, `sim_engine.py` |
-| `constants.py:295` | const | `PI` | USED | `archive/reference_monolith.py`, `bot.py` |
-| `constants.py:300` | const | `SINGLE_BOT_EMF_T` | USED | — |
-| `constants.py:304` | const | `SWARM_COUNT` | USED | `archive/lockIn_physics.py` |
-| `constants.py:305` | const | `AGGREGATE_EMF_T` | USED | — |
-| `constants.py:318` | const | `CAP_BOT_SPEED_HEALTHY` | USED | — |
-| `constants.py:319` | const | `CAP_BOT_SPEED_TUMOR` | USED | — |
-| `constants.py:324` | const | `TISSUE_RELAX_TAU` | USED | `archive/reference_monolith.py` |
-| `constants.py:325` | const | `TISSUE_RELAX_BETA` | USED | `archive/reference_monolith.py` |
-| `constants.py:327` | const | `T_TUMOR_EXCESS` | USED | — |
-| `constants.py:329` | const | `CAP_SQUEEZE_FORCE` | USED | `archive/reference_monolith.py` |
-| `constants.py:330` | const | `CAP_STALL_TIME` | USED | `archive/reference_monolith.py` |
-| `constants.py:331` | const | `CAP_MIN_DIA` | USED | `archive/reference_monolith.py` |
-| `constants.py:333` | const | `CELL_SPACING` | USED | `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_scene_baked.py` |
-| `constants.py:336` | const | `CANCER_CELL_R_EFF` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:337` | const | `HEALTHY_CELL_R_EFF` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:340` | const | `CATHETER_OD` | USED | — |
-| `constants.py:341` | const | `CATHETER_TIP_S` | USED | — |
-| `constants.py:342` | const | `CATHETER_FLOW_REDUCTION` | USED | — |
-| `constants.py:345` | const | `CAP_WALL_E` | USED | — |
-| `constants.py:346` | const | `CAP_WALL_THICK` | USED | — |
-| `constants.py:347` | const | `MAX_WALL_STRAIN` | USED | `interstitial.py` |
-| `constants.py:353` | const | `R_RBC` | USED | `archive/reference_monolith.py` |
-| `constants.py:354` | const | `R_WBC` | USED | `archive/reference_monolith.py` |
-| `constants.py:355` | const | `R_PLT` | USED | `archive/reference_monolith.py` |
-| `constants.py:356` | const | `R_CANCER` | USED | `archive/reference_monolith.py` |
-| `constants.py:357` | const | `R_HEALTHY_CELL` | USED | — |
-| `constants.py:360` | const | `E_RBC` | USED | `archive/reference_monolith.py` |
-| `constants.py:361` | const | `E_WBC` | USED | `archive/reference_monolith.py` |
-| `constants.py:362` | const | `E_PLT` | USED | `archive/reference_monolith.py` |
-| `constants.py:363` | const | `E_CANCER_CELL` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:364` | const | `E_HEALTHY_CELL` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
-| `constants.py:367` | const | `D_RBC` | USED | `archive/reference_monolith.py`, `scripts/blood_particles.py` |
-| `constants.py:368` | const | `D_WBC` | USED | `archive/reference_monolith.py`, `scripts/blood_particles.py` |
-| `constants.py:369` | const | `D_PLT` | USED | `archive/reference_monolith.py`, `scripts/blood_particles.py` |
-| `constants.py:372` | const | `CFL_THICKNESS` | USED | `archive/reference_monolith.py` |
-| `constants.py:375` | const | `CONTACT_COOLDOWN` | USED | — |
-| `constants.py:376` | const | `COL_DT` | USED | `archive/reference_monolith.py`, `scripts/blood_particles.py` |
-| `constants.py:383` | const | `VORTEX_RADIUS` | USED | — |
-| `constants.py:384` | const | `VORTEX_COUPLING` | USED | — |
-| `constants.py:385` | const | `SWARM_JAM_THRESHOLD` | USED | — |
+| `constants.py:264` | const | `F_GRAD_0` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/ifp_dwell_corrected.py` |
+| `constants.py:265` | const | `PULSE_AMP` | USED | `archive/reference_monolith.py`, `bot.py` |
+| `constants.py:266` | const | `WOMERSLEY_PHASE_COEFF` | USED | `archive/reference_monolith.py`, `bot.py` |
+| `constants.py:270` | const | `MU_K_BASE` | USED | `archive/reference_monolith.py` |
+| `constants.py:271` | const | `MU_K_STD` | USED | `archive/reference_monolith.py` |
+| `constants.py:272` | const | `MU_K_MIN` | USED | `archive/reference_monolith.py` |
+| `constants.py:273` | const | `MU_K_MAX` | USED | `archive/reference_monolith.py` |
+| `constants.py:278` | const | `CORONA_RATE` | USED | `archive/reference_monolith.py`, `immune.py` |
+| `constants.py:279` | const | `CORONA_MAX` | USED | `archive/reference_monolith.py`, `immune.py` |
+| `constants.py:284` | const | `CAP_FLOW_FEEDER` | USED | `archive/reference_monolith.py` |
+| `constants.py:285` | const | `CAP_FLOW_TERMINAL` | USED | `archive/reference_monolith.py` |
+| `constants.py:296` | const | `FATIGUE_DECAY_PER_SEC` | USED | `archive/mega_diagnostic_v2.py` |
+| `constants.py:297` | const | `FATIGUE_DECAY` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/full_diagnostic.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:301` | const | `R_EFF` | USED | `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/master_fix.py`, `archive/mega_audit.py`, `archive/reference_monolith.py`, `training/train_ppo_v3.py` |
+| `constants.py:302` | const | `GAMMA_0` | USED | `archive/fix_all_audit.py`, `archive/ifp_dwell_derivation.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py` |
+| `constants.py:303` | const | `UM` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `artery.py`, `bot.py`, `sim_engine.py` |
+| `constants.py:304` | const | `PI` | USED | `archive/reference_monolith.py`, `bot.py` |
+| `constants.py:309` | const | `SINGLE_BOT_EMF_T` | USED | — |
+| `constants.py:313` | const | `SWARM_COUNT` | USED | `archive/lockIn_physics.py` |
+| `constants.py:314` | const | `AGGREGATE_EMF_T` | USED | — |
+| `constants.py:327` | const | `CAP_BOT_SPEED_HEALTHY` | USED | — |
+| `constants.py:328` | const | `CAP_BOT_SPEED_TUMOR` | USED | — |
+| `constants.py:333` | const | `TISSUE_RELAX_TAU` | USED | `archive/reference_monolith.py` |
+| `constants.py:334` | const | `TISSUE_RELAX_BETA` | USED | `archive/reference_monolith.py` |
+| `constants.py:336` | const | `T_TUMOR_EXCESS` | USED | — |
+| `constants.py:338` | const | `CAP_SQUEEZE_FORCE` | USED | `archive/reference_monolith.py` |
+| `constants.py:339` | const | `CAP_STALL_TIME` | USED | `archive/reference_monolith.py` |
+| `constants.py:340` | const | `CAP_MIN_DIA` | USED | `archive/reference_monolith.py` |
+| `constants.py:342` | const | `CELL_SPACING` | USED | `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `constants.py:345` | const | `CANCER_CELL_R_EFF` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:346` | const | `HEALTHY_CELL_R_EFF` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:349` | const | `CATHETER_OD` | USED | — |
+| `constants.py:350` | const | `CATHETER_TIP_S` | USED | — |
+| `constants.py:351` | const | `CATHETER_FLOW_REDUCTION` | USED | — |
+| `constants.py:354` | const | `CAP_WALL_E` | USED | — |
+| `constants.py:355` | const | `CAP_WALL_THICK` | USED | — |
+| `constants.py:356` | const | `MAX_WALL_STRAIN` | USED | `interstitial.py` |
+| `constants.py:362` | const | `R_RBC` | USED | `archive/reference_monolith.py` |
+| `constants.py:363` | const | `R_WBC` | USED | `archive/reference_monolith.py` |
+| `constants.py:364` | const | `R_PLT` | USED | `archive/reference_monolith.py` |
+| `constants.py:365` | const | `R_CANCER` | USED | `archive/reference_monolith.py` |
+| `constants.py:366` | const | `R_HEALTHY_CELL` | USED | — |
+| `constants.py:369` | const | `E_RBC` | USED | `archive/reference_monolith.py` |
+| `constants.py:370` | const | `E_WBC` | USED | `archive/reference_monolith.py` |
+| `constants.py:371` | const | `E_PLT` | USED | `archive/reference_monolith.py` |
+| `constants.py:372` | const | `E_CANCER_CELL` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:373` | const | `E_HEALTHY_CELL` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/mega_diagnostic_v2.py` |
+| `constants.py:376` | const | `D_RBC` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py` |
+| `constants.py:377` | const | `D_WBC` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py` |
+| `constants.py:378` | const | `D_PLT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py` |
+| `constants.py:381` | const | `CFL_THICKNESS` | USED | `archive/reference_monolith.py` |
+| `constants.py:384` | const | `CONTACT_COOLDOWN` | USED | — |
+| `constants.py:385` | const | `COL_DT` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py` |
+| `constants.py:392` | const | `VORTEX_RADIUS` | USED | — |
+| `constants.py:393` | const | `VORTEX_COUPLING` | USED | — |
+| `constants.py:394` | const | `SWARM_JAM_THRESHOLD` | USED | — |
 | `emf_environment.py:23` | class | `EMFSensor` | USED-CROSSFILE | `ppo_integration.py`, `sim_engine.py`, `training/train_ppo_real.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `emf_environment.py:26` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `emf_environment.py:33` | def | `phase_lag` | USED-CROSSFILE | `archive/reference_monolith.py`, `bot.py`, `ppo_integration.py`, `sim_engine.py`, `training/train_ppo_real.py`, `training/train_ppo_v3.py` |
@@ -1624,7 +1635,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `emf_environment.py:87` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `emf_environment.py:110` | def | `reset` | USED-CROSSFILE | `archive/reference_monolith.py`, `training/retrain_coil_final.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2_emf.py`, `training/train_swarm_ppo.py` |
 | `emf_environment.py:122` | def | `_get_state` | USED-INFILE | — |
-| `emf_environment.py:159` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `emf_environment.py:159` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `emf_environment.py:206` | def | `state_dim` | USED-CROSSFILE | `ai_models.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
 | `emf_environment.py:210` | def | `n_actions` | USED-CROSSFILE | `ai_models.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
 | `forces.py:18` | def | `magnetic_torque` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/test_forces.py` |
@@ -1664,7 +1675,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `immune.py:179` | class | `DAMPField` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `immune.py:194` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `immune.py:198` | def | `add_signal` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py` |
-| `immune.py:202` | def | `update` | USED-CROSSFILE | `archive/reference_monolith.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_all_library.py` |
+| `immune.py:202` | def | `update` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/reference_monolith.py`, `archive/test_sim_engine.py` |
 | `immune.py:212` | def | `local_intensity` | USED-INFILE | — |
 | `immune.py:229` | def | `immune_recruitment_multiplier` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `immune.py:249` | const | `CORONA_RATE` | USED | `archive/reference_monolith.py`, `constants.py` |
@@ -1672,15 +1683,15 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `immune.py:252` | def | `corona_drag_multiplier` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
 | `immune.py:273` | def | `fibrin_drag_multiplier` | USED-CROSSFILE | `archive/new_forces_reference.py`, `archive/reference_monolith.py`, `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `immune.py:293` | def | `coating_degradation` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
-| `interstitial.py:2` | def | `compute_wall_deformation` | DEAD? | — |
-| `interstitial.py:46` | class | `InterstitialCell` | USED-INFILE | — |
-| `interstitial.py:65` | class | `InterstitialSpace` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
-| `interstitial.py:85` | def | `populate` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
-| `interstitial.py:154` | def | `from_voxel_grid` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `sim_engine.py`, `training/retrain_coil_final.py` |
-| `interstitial.py:220` | def | `nearest_cancer` | USED-CROSSFILE | `archive/diagnose_interstitial.py` |
-| `interstitial.py:235` | def | `nearest_cell` | DEAD? | — |
-| `interstitial.py:251` | def | `compute_contact_stress` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_interstitial.py`, `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
-| `interstitial.py:333` | def | `simulate_interstitial` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
+| `interstitial.py:21` | def | `compute_wall_deformation` | DEAD? | — |
+| `interstitial.py:72` | class | `InterstitialCell` | USED-INFILE | — |
+| `interstitial.py:91` | class | `InterstitialSpace` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
+| `interstitial.py:111` | def | `populate` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
+| `interstitial.py:180` | def | `from_voxel_grid` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `sim_engine.py`, `training/retrain_coil_final.py` |
+| `interstitial.py:246` | def | `nearest_cancer` | USED-CROSSFILE | `archive/diagnose_interstitial.py` |
+| `interstitial.py:261` | def | `nearest_cell` | DEAD? | — |
+| `interstitial.py:277` | def | `compute_contact_stress` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_interstitial.py`, `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
+| `interstitial.py:359` | def | `simulate_interstitial` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/mega_diagnostic.py` |
 | `lysis.py:20` | const | `FATIGUE_THRESH_CANCER` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py` |
 | `lysis.py:21` | const | `FATIGUE_THRESH_HEALTHY` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py` |
 | `lysis.py:22` | const | `FATIGUE_THRESH_BLOOD` | USED | — |
@@ -1694,11 +1705,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `lysis.py:60` | def | `get_or_create` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py` |
 | `lysis.py:67` | def | `accumulate` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py` |
 | `lysis.py:80` | def | `decay_all` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `sim_engine.py` |
-| `lysis.py:85` | def | `stats` | USED-CROSSFILE | `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `lysis.py:85` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `sim_engine.py` |
 | `lysis.py:97` | def | `check_lysis` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `lysis.py:106` | class | `KPotassiumTracker` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `lysis.py:111` | def | `release` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py` |
-| `lysis.py:114` | def | `clear` | USED-CROSSFILE | `archive/reference_monolith.py`, `archive/test_tumor_lysis_immune.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `blender_demo/scripts/anls_ui.py`, `blender_demo/scripts/bots_visible_render.py` |
+| `lysis.py:114` | def | `clear` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/reference_monolith.py` |
 | `lysis.py:117` | def | `concentration_mmol_L` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/test_tumor_lysis_immune.py` |
 | `lysis.py:121` | def | `safety_ratio` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py` |
 | `lysis.py:127` | def | `is_safe` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
@@ -1709,46 +1720,39 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `lysis.py:164` | def | `record_kill` | USED-CROSSFILE | `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `lysis.py:172` | def | `selectivity` | USED-CROSSFILE | `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_tumor_lysis_immune.py`, `sim_engine.py` |
 | `lysis.py:178` | def | `summary` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py`, `sim_engine.py` |
-| `make_demo_video.py:18` | const | `PORT` | USED | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
-| `make_demo_video.py:19` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `make_demo_video.py:20` | const | `DT` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py` |
+| `make_demo_video.py:18` | const | `PORT` | USED | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
+| `make_demo_video.py:19` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `make_demo_video.py:20` | const | `DT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
 | `make_demo_video.py:21` | const | `TUMOR` | USED | — |
-| `make_demo_video.py:83` | def | `update` | USED-CROSSFILE | `archive/reference_monolith.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_all_library.py` |
-| `ppo_integration.py:29` | def | `load_ppo` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
-| `ppo_integration.py:52` | def | `load_real_ppo` | DEAD? | — |
-| `ppo_integration.py:68` | const | `CONTROL_DT` | USED | — |
-| `ppo_integration.py:73` | def | `build_ppo_state` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `sim_engine.py`, `training/retrain_coil_final.py` |
-| `ppo_integration.py:115` | const | `PPO_VERSION` | USED | — |
-| `ppo_integration.py:118` | const | `_EMF_PHASE_MIN` | USED | — |
-| `ppo_integration.py:119` | const | `_EMF_PHASE_MAX` | USED | — |
-| `ppo_integration.py:120` | def | `_emf_phase_norm` | USED-INFILE | — |
-| `ppo_integration.py:134` | def | `load_coil_ppo` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py` |
-| `ppo_integration.py:146` | class | `PPONetV3` | USED-INFILE | — |
-| `ppo_integration.py:147` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
-| `ppo_integration.py:154` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `ppo_integration.py:171` | class | `PPONet` | USED-CROSSFILE | `training/retrain_ppo.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
-| `ppo_integration.py:172` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
-| `ppo_integration.py:179` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `ppo_integration.py:195` | def | `ppo_continuous_control` | USED-CROSSFILE | `sim_engine.py` |
-| `ppo_integration.py:271` | def | `v3real_action` | USED-CROSSFILE | `sim_engine.py` |
-| `ppo_integration.py:279` | class | `_NetV3Real` | USED-INFILE | — |
-| `ppo_integration.py:280` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
-| `ppo_integration.py:286` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `ppo_integration.py:303` | def | `ppo_decide_entry` | USED-CROSSFILE | `sim_engine.py` |
-| `scripts/blood_particles.py:16` | class | `BloodParticleSystem` | USED-CROSSFILE | `archive/apply_all_fixes.py`, `archive/live_trial.py` |
-| `scripts/blood_particles.py:42` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
-| `scripts/blood_particles.py:60` | def | `generate` | USED-CROSSFILE | `archive/apply_all_fixes.py`, `archive/live_trial.py`, `archive/reference_monolith.py` |
-| `scripts/blood_particles.py:147` | def | `advance` | USED-CROSSFILE | `archive/live_trial.py`, `archive/reference_monolith.py` |
-| `scripts/blood_particles.py:152` | def | `collide` | USED-INFILE | — |
-| `scripts/blood_particles.py:213` | def | `decay_fatigue` | USED-CROSSFILE | `archive/reference_monolith.py` |
-| `scripts/blood_particles.py:219` | def | `stats` | USED-CROSSFILE | `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
+| `make_demo_video.py:83` | def | `update` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/reference_monolith.py`, `archive/test_sim_engine.py` |
+| `ppo_integration.py:44` | def | `load_ppo` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
+| `ppo_integration.py:67` | def | `load_real_ppo` | DEAD? | — |
+| `ppo_integration.py:83` | const | `CONTROL_DT` | USED | — |
+| `ppo_integration.py:88` | def | `build_ppo_state` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `sim_engine.py`, `training/retrain_coil_final.py` |
+| `ppo_integration.py:130` | const | `PPO_VERSION` | USED | — |
+| `ppo_integration.py:133` | const | `_EMF_PHASE_MIN` | USED | — |
+| `ppo_integration.py:134` | const | `_EMF_PHASE_MAX` | USED | — |
+| `ppo_integration.py:135` | def | `_emf_phase_norm` | USED-INFILE | — |
+| `ppo_integration.py:149` | def | `load_coil_ppo` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py` |
+| `ppo_integration.py:161` | class | `PPONetV3` | USED-INFILE | — |
+| `ppo_integration.py:162` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
+| `ppo_integration.py:169` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
+| `ppo_integration.py:186` | class | `PPONet` | USED-CROSSFILE | `training/retrain_ppo.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
+| `ppo_integration.py:187` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
+| `ppo_integration.py:194` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
+| `ppo_integration.py:210` | def | `ppo_continuous_control` | USED-CROSSFILE | `sim_engine.py` |
+| `ppo_integration.py:286` | def | `v3real_action` | USED-CROSSFILE | `sim_engine.py` |
+| `ppo_integration.py:294` | class | `_NetV3Real` | USED-INFILE | — |
+| `ppo_integration.py:295` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
+| `ppo_integration.py:301` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
+| `ppo_integration.py:318` | def | `ppo_decide_entry` | USED-CROSSFILE | `sim_engine.py` |
 | `scripts/ecm_speed_derivation.py:9` | const | `BOT_LENGTH` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
-| `scripts/ecm_speed_derivation.py:10` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
-| `scripts/ecm_speed_derivation.py:11` | const | `BOT_PITCH` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_v2.py`, `constants.py`, `scripts/ecm_stepout_derivation.py` |
+| `scripts/ecm_speed_derivation.py:10` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
+| `scripts/ecm_speed_derivation.py:11` | const | `BOT_PITCH` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/reference_monolith.py`, `constants.py`, `scripts/ecm_stepout_derivation.py` |
 | `scripts/ecm_speed_derivation.py:12` | const | `WIRE_R` | USED | `archive/mega_audit.py`, `constants.py`, `scripts/ecm_stepout_derivation.py` |
 | `scripts/ecm_speed_derivation.py:13` | const | `B_FIELD` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `bot.py` |
-| `scripts/ecm_speed_derivation.py:14` | const | `FREQ` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `scripts/ecm_speed_derivation.py:15` | const | `OMEGA` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `scripts/ecm_speed_derivation.py:14` | const | `FREQ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py` |
+| `scripts/ecm_speed_derivation.py:15` | const | `OMEGA` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `scripts/ecm_speed_derivation.py:16` | const | `ETA_BLOOD` | USED | `scripts/ecm_stepout_derivation.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `scripts/ecm_speed_derivation.py:17` | const | `M_SAT` | USED | `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `constants.py`, `scripts/ecm_stepout_derivation.py` |
 | `scripts/ecm_speed_derivation.py:18` | const | `NI_THICKNESS` | USED | `archive/mega_diagnostic_v2.py`, `constants.py`, `scripts/ecm_stepout_derivation.py` |
@@ -1758,16 +1762,16 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `scripts/ecm_speed_derivation.py:27` | const | `R_PORE` | USED | — |
 | `scripts/ecm_speed_derivation.py:29` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
 | `scripts/ecm_stepout_derivation.py:21` | const | `BOT_LENGTH` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py` |
-| `scripts/ecm_stepout_derivation.py:22` | const | `BOT_R` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py`, `archive/diagnose_interstitial.py` |
+| `scripts/ecm_stepout_derivation.py:22` | const | `BOT_R` | USED | `_QUARANTINE/scripts/blood_particles.py`, `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `archive/diagnose_full.py` |
 | `scripts/ecm_stepout_derivation.py:23` | const | `BOT_TURNS` | USED | `archive/reference_monolith.py`, `constants.py` |
-| `scripts/ecm_stepout_derivation.py:24` | const | `BOT_PITCH` | USED | `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_v2.py`, `constants.py`, `scripts/ecm_speed_derivation.py` |
+| `scripts/ecm_stepout_derivation.py:24` | const | `BOT_PITCH` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/reference_monolith.py`, `constants.py`, `scripts/ecm_speed_derivation.py` |
 | `scripts/ecm_stepout_derivation.py:25` | const | `WIRE_R` | USED | `archive/mega_audit.py`, `constants.py`, `scripts/ecm_speed_derivation.py` |
 | `scripts/ecm_stepout_derivation.py:26` | const | `FILL_FRACTION` | USED | `constants.py`, `scripts/ecm_speed_derivation.py` |
 | `scripts/ecm_stepout_derivation.py:27` | const | `M_SAT` | USED | `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `constants.py`, `scripts/ecm_speed_derivation.py` |
 | `scripts/ecm_stepout_derivation.py:28` | const | `NI_THICKNESS` | USED | `archive/mega_diagnostic_v2.py`, `constants.py`, `scripts/ecm_speed_derivation.py` |
 | `scripts/ecm_stepout_derivation.py:29` | const | `B_FIELD` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `bot.py` |
-| `scripts/ecm_stepout_derivation.py:30` | const | `FREQ` | USED | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
-| `scripts/ecm_stepout_derivation.py:31` | const | `OMEGA` | USED | `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `scripts/ecm_stepout_derivation.py:30` | const | `FREQ` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py` |
+| `scripts/ecm_stepout_derivation.py:31` | const | `OMEGA` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/build_scene_baked.py` |
 | `scripts/ecm_stepout_derivation.py:32` | const | `ETA_BLOOD` | USED | `scripts/ecm_speed_derivation.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `scripts/ecm_stepout_derivation.py:33` | const | `WALL_ENHANCEMENT` | USED | `archive/mega_diagnostic_v2.py`, `constants.py` |
 | `scripts/ecm_stepout_derivation.py:36` | const | `G_PRIME` | USED | — |
@@ -1775,19 +1779,18 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `scripts/ecm_stepout_derivation.py:40` | def | `fmt` | USED-INFILE | — |
 | `scripts/ecm_stepout_derivation.py:48` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
 | `sim_dashboard.py:17` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
-| `sim_engine.py:78` | class | `SimConfig` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/sensitivity_analysis.py` |
-| `sim_engine.py:127` | class | `TrialResult` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py` |
-| `sim_engine.py:136` | def | `summary` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py` |
-| `sim_engine.py:154` | class | `SwarmResult` | DEAD? | — |
-| `sim_engine.py:163` | def | `summary` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py` |
-| `sim_engine.py:183` | def | `build_centerline` | USED-CROSSFILE | `archive/test_sim_engine.py` |
-| `sim_engine.py:219` | def | `run_hero_trial` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/test_sim_engine.py` |
-| `sim_engine.py:668` | def | `run_trial` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/sensitivity_analysis.py`, `archive/test_hero.py`, `archive/test_interstitial.py` |
-| `sim_engine.py:784` | def | `run_swarm` | DEAD? | — |
-| `sim_engine.py:991` | class | `_R` | USED-INFILE | — |
-| `sim_engine.py:1004` | def | `run_swarm_fast` | DEAD? | — |
-| `sim_engine.py:1095` | def | `_is_tumor_cap_3d` | USED-INFILE | — |
-| `sim_engine.py:1484` | class | `_R` | USED-INFILE | — |
+| `sim_engine.py:101` | class | `SimConfig` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/sensitivity_analysis.py` |
+| `sim_engine.py:150` | class | `TrialResult` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py` |
+| `sim_engine.py:159` | def | `summary` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py` |
+| `sim_engine.py:177` | class | `SwarmResult` | DEAD? | — |
+| `sim_engine.py:186` | def | `summary` | USED-CROSSFILE | `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py` |
+| `sim_engine.py:206` | def | `build_centerline` | USED-CROSSFILE | `archive/test_sim_engine.py` |
+| `sim_engine.py:242` | def | `run_hero_trial` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/test_sim_engine.py` |
+| `sim_engine.py:691` | def | `run_trial` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `archive/sensitivity_analysis.py`, `archive/test_hero.py`, `archive/test_interstitial.py` |
+| `sim_engine.py:807` | def | `run_swarm` | DEAD? | — |
+| `sim_engine.py:1014` | class | `_R` | USED-INFILE | — |
+| `sim_engine.py:1027` | def | `run_swarm_fast` | DEAD? | — |
+| `sim_engine.py:1656` | class | `_R` | USED-INFILE | — |
 | `stream.py:26` | const | `MAGIC` | USED | — |
 | `stream.py:27` | const | `STRIDE` | USED | — |
 | `stream.py:28` | const | `HEADER_FMT` | USED | — |
@@ -1797,11 +1800,11 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `stream.py:75` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `stream.py:87` | def | `publish` | USED-CROSSFILE | `sim_engine.py` |
 | `stream.py:102` | def | `close` | USED-CROSSFILE | `blender_demo/scripts/anls_ui.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/open_phase1.py`, `blender_demo/scripts/render_scene.py`, `make_demo_video.py`, `sim_engine.py` |
-| `stream.py:109` | def | `parse_frame` | USED-CROSSFILE | `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
-| `tools/audit_inventory.py:20` | const | `ROOT` | USED | — |
-| `tools/audit_inventory.py:21` | const | `OUT` | USED | `archive/anls_full_test.py`, `archive/anls_major_update.py`, `archive/comprehensive_path_test.py`, `blender/blender_export_objs.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_closeup_anim.py` |
-| `tools/audit_inventory.py:23` | const | `SKIP_DIRS` | USED | — |
-| `tools/audit_inventory.py:27` | def | `py_files` | USED-INFILE | — |
+| `stream.py:109` | def | `parse_frame` | USED-CROSSFILE | `_QUARANTINE/blender_demo/scripts/capture_anim.py`, `blender_demo/scripts/blender_live_subscriber.py`, `blender_demo/scripts/blender_validate_stream.py`, `blender_demo/scripts/capture_and_verify.py`, `blender_demo/scripts/capture_stream.py`, `blender_demo/scripts/live_demo.py` |
+| `tools/audit_inventory.py:20` | const | `ROOT` | USED | `tools/audit_reachability.py`, `tools/verify_tumor_geometry.py` |
+| `tools/audit_inventory.py:21` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `tools/audit_inventory.py:23` | const | `SKIP_DIRS` | USED | `tools/audit_reachability.py` |
+| `tools/audit_inventory.py:27` | def | `py_files` | USED-CROSSFILE | `tools/audit_reachability.py` |
 | `tools/audit_inventory.py:37` | def | `first_doc` | USED-INFILE | — |
 | `tools/audit_inventory.py:44` | def | `analyse` | USED-INFILE | — |
 | `tools/audit_inventory.py:54` | class | `V` | USED-INFILE | — |
@@ -1814,11 +1817,29 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `tools/audit_inventory.py:86` | def | `visit_Import` | DEAD? | — |
 | `tools/audit_inventory.py:90` | def | `visit_ImportFrom` | DEAD? | — |
 | `tools/audit_inventory.py:99` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
-| `traffic.py:3` | class | `SwarmTrafficManager` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
-| `traffic.py:16` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
-| `traffic.py:31` | def | `request_entry` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
-| `traffic.py:45` | def | `exit_capillary` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
-| `traffic.py:56` | def | `stats` | USED-CROSSFILE | `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `tools/audit_reachability.py:23` | const | `ROOT` | USED | `tools/audit_inventory.py`, `tools/verify_tumor_geometry.py` |
+| `tools/audit_reachability.py:24` | const | `OUT` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `_QUARANTINE/blender_demo/scripts/build_overview_anim.py`, `archive/anls_full_test.py`, `archive/anls_major_update.py` |
+| `tools/audit_reachability.py:25` | const | `SKIP_DIRS` | USED | `tools/audit_inventory.py` |
+| `tools/audit_reachability.py:28` | const | `ENTRIES` | USED | — |
+| `tools/audit_reachability.py:46` | def | `py_files` | USED-CROSSFILE | `tools/audit_inventory.py` |
+| `tools/audit_reachability.py:56` | def | `module_key` | USED-INFILE | — |
+| `tools/audit_reachability.py:60` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
+| `tools/verify_tumor_geometry.py:26` | const | `ROOT` | USED | `tools/audit_inventory.py`, `tools/audit_reachability.py` |
+| `tools/verify_tumor_geometry.py:27` | const | `CSV` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_anim.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py`, `blender_demo/scripts/bots_visible_render.py`, `blender_demo/scripts/build_scene_baked.py` |
+| `tools/verify_tumor_geometry.py:30` | const | `TUMOR_CENTER` | USED | `archive/comprehensive_path_test.py`, `archive/diagnose.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py` |
+| `tools/verify_tumor_geometry.py:31` | const | `TUMOR_RADIUS` | USED | `archive/diagnose.py`, `archive/mega_diagnostic_v2.py`, `blender/blender_anls_visualization.py`, `blender/blender_visualize_grid.py`, `constants.py`, `tumor.py` |
+| `tools/verify_tumor_geometry.py:32` | const | `SHELL` | USED | — |
+| `tools/verify_tumor_geometry.py:33` | const | `CLAIMED_GATES_MM` | USED | — |
+| `tools/verify_tumor_geometry.py:34` | const | `CLAIMED` | USED | — |
+| `tools/verify_tumor_geometry.py:38` | const | `CLAIMED_TIPS_INSIDE_TOTAL` | USED | — |
+| `tools/verify_tumor_geometry.py:39` | const | `CLAIMED_N_VESSELS` | USED | — |
+| `tools/verify_tumor_geometry.py:42` | def | `main` | USED-CROSSFILE | `archive/diagnose.py`, `archive/reference_monolith.py`, `archive/sensitivity_analysis.py`, `archive/test_ai_models.py`, `archive/test_artery.py`, `archive/test_blood.py` |
+| `tools/verify_tumor_geometry.py:55` | def | `check` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_audit.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py` |
+| `traffic.py:16` | class | `SwarmTrafficManager` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
+| `traffic.py:29` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
+| `traffic.py:44` | def | `request_entry` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
+| `traffic.py:58` | def | `exit_capillary` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
+| `traffic.py:69` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |
 | `training/retrain_coil_final.py:20` | const | `STATE_DIM` | USED | `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
 | `training/retrain_coil_final.py:21` | const | `N_ACTIONS` | USED | `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
 | `training/retrain_coil_final.py:23` | class | `RealArteryEnv` | USED-INFILE | — |
@@ -1830,7 +1851,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/retrain_coil_final.py:94` | def | `_cap_proximity` | DEAD? | — |
 | `training/retrain_coil_final.py:99` | def | `_n_nearby` | DEAD? | — |
 | `training/retrain_coil_final.py:102` | def | `_state` | USED-CROSSFILE | `training/retrain_ppo.py` |
-| `training/retrain_coil_final.py:112` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `training/retrain_coil_final.py:112` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `training/retrain_coil_final.py:218` | def | `train` | USED-CROSSFILE | `ppo_integration.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/retrain_ppo.py:23` | const | `STATE_DIM` | USED | `training/retrain_coil_final.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
 | `training/retrain_ppo.py:24` | const | `N_ACTIONS` | USED | `training/retrain_coil_final.py`, `training/train_ppo_real_coil.py`, `training/train_swarm_ppo.py` |
@@ -1842,18 +1863,18 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/retrain_ppo.py:55` | def | `reset` | USED-CROSSFILE | `archive/reference_monolith.py`, `emf_environment.py`, `training/retrain_coil_final.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2_emf.py`, `training/train_swarm_ppo.py` |
 | `training/retrain_ppo.py:66` | def | `_stiffness_at` | USED-CROSSFILE | `training/train_ppo_real_coil.py` |
 | `training/retrain_ppo.py:77` | def | `_state` | USED-CROSSFILE | `training/retrain_coil_final.py` |
-| `training/retrain_ppo.py:104` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `training/retrain_ppo.py:104` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `training/retrain_ppo.py:148` | def | `train_ppo` | USED-INFILE | — |
 | `training/train_ppo_3d.py:59` | def | `sim_episode` | USED-INFILE | — |
-| `training/train_ppo_3d.py:164` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
-| `training/train_ppo_3d.py:166` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_3d.py:164` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_3d.py:166` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
 | `training/train_ppo_real.py:19` | def | `real_kill` | USED-INFILE | — |
 | `training/train_ppo_real.py:32` | def | `interstitial_ep` | USED-INFILE | — |
 | `training/train_ppo_real.py:65` | class | `RealPPO` | USED-CROSSFILE | `ppo_integration.py` |
 | `training/train_ppo_real.py:66` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2.py` |
 | `training/train_ppo_real.py:71` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `training/train_ppo_real.py:117` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
-| `training/train_ppo_real.py:118` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_real.py:117` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_real.py:118` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
 | `training/train_ppo_real_coil.py:45` | const | `STATE_DIM` | USED | `training/retrain_coil_final.py`, `training/retrain_ppo.py`, `training/train_swarm_ppo.py` |
 | `training/train_ppo_real_coil.py:46` | const | `N_ACTIONS` | USED | `training/retrain_coil_final.py`, `training/retrain_ppo.py`, `training/train_swarm_ppo.py` |
 | `training/train_ppo_real_coil.py:55` | class | `RealPPONet` | USED-CROSSFILE | `training/retrain_coil_final.py` |
@@ -1866,12 +1887,12 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/train_ppo_real_coil.py:155` | def | `_emf_signal` | USED-INFILE | — |
 | `training/train_ppo_real_coil.py:178` | def | `_cnn_classify` | USED-INFILE | — |
 | `training/train_ppo_real_coil.py:197` | def | `_compute_state` | USED-CROSSFILE | `training/train_swarm_ppo.py` |
-| `training/train_ppo_real_coil.py:236` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `training/train_ppo_real_coil.py:236` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `training/train_ppo_real_coil.py:323` | def | `train_real_ppo` | USED-INFILE | — |
 | `training/train_ppo_v2.py:24` | const | `_ROOT` | USED | `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v2.py:32` | const | `ARTERY_LEN` | USED | `ppo_integration.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v2.py:33` | const | `TUMOR_S` | USED | — |
-| `training/train_ppo_v2.py:34` | const | `V_PROP` | USED | `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_closeup_v2.py` |
+| `training/train_ppo_v2.py:34` | const | `V_PROP` | USED | `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_v2.py` |
 | `training/train_ppo_v2.py:35` | const | `V_AVG` | USED | `training/train_ppo_v3.py` |
 | `training/train_ppo_v2.py:36` | const | `R_ART` | USED | `ppo_integration.py`, `sim_engine.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v2.py:37` | const | `DT_CTRL` | USED | `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
@@ -1879,7 +1900,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/train_ppo_v2.py:39` | const | `EVIDENCE_THR` | USED | `training/train_ppo_v3.py` |
 | `training/train_ppo_v2.py:40` | const | `SIGMA_C` | USED | `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v2.py:41` | const | `SIGMA_H` | USED | `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v2.py:53` | const | `_TUMOR_BUFFER` | USED | `sim_engine.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v2.py:53` | const | `_TUMOR_BUFFER` | USED | `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v2.py:68` | const | `TUMOR_CAP_S` | USED | — |
 | `training/train_ppo_v2.py:71` | const | `ALL_CAP_S` | USED | — |
 | `training/train_ppo_v2.py:77` | class | `PPONet` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_v3.py`, `training/train_ppo_v3_real.py` |
@@ -1890,37 +1911,35 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/train_ppo_v2_emf.py:13` | class | `PPOv2` | USED-INFILE | — |
 | `training/train_ppo_v2_emf.py:15` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `training/train_ppo_v2_emf.py:23` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `training/train_ppo_v2_emf.py:93` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
-| `training/train_ppo_v2_emf.py:95` | const | `R` | USED | `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_base_scene.py`, `blender_demo/scripts/build_closeup_live.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/cell_flow.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_v2_emf.py:93` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
+| `training/train_ppo_v2_emf.py:95` | const | `R` | USED | `_QUARANTINE/blender_demo/scripts/build_base_scene.py`, `_QUARANTINE/blender_demo/scripts/build_closeup_live.py`, `_QUARANTINE/blender_demo/scripts/cell_flow.py`, `archive/train_bc_then_ppo.py`, `blender_demo/scripts/build_margination_view.py`, `blender_demo/scripts/live_demo_full.py` |
 | `training/train_ppo_v3.py:36` | const | `_ROOT` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v3.py:44` | const | `ARTERY_LEN` | USED | `ppo_integration.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v3.py:45` | const | `V_AVG` | USED | `training/train_ppo_v2.py` |
 | `training/train_ppo_v3.py:46` | const | `V_PROP_BASE` | USED | `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v3.py:47` | const | `ETA_BLOOD` | USED | `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v3.py:48` | const | `ETA_PLASMA` | USED | `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:49` | const | `MAG_MOM` | USED | `archive/lockIn_physics.py`, `archive/mega_audit.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/state_dump.py`, `bot.py` |
-| `training/train_ppo_v3.py:50` | const | `R_ART` | USED | `ppo_integration.py`, `sim_engine.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:51` | const | `R_EFF` | USED | `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/master_fix.py`, `archive/mega_audit.py`, `archive/reference_monolith.py`, `constants.py` |
-| `training/train_ppo_v3.py:52` | const | `F_GRAD_0` | USED | `archive/anls_full_test.py`, `archive/apply_all_fixes.py`, `archive/comprehensive_path_test.py`, `archive/diagnose_full.py`, `archive/full_diagnostic.py`, `archive/ifp_dwell_corrected.py` |
-| `training/train_ppo_v3.py:53` | const | `DT_CTRL` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:54` | const | `MAX_TIME` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:55` | const | `EVIDENCE_THR` | USED | `training/train_ppo_v2.py` |
-| `training/train_ppo_v3.py:56` | const | `SIGMA_C` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:57` | const | `SIGMA_H` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:58` | const | `CFL_THRESH` | USED | `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:62` | const | `_PHASE_MIN` | USED | `sim_engine.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:63` | const | `_PHASE_MAX` | USED | `sim_engine.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:64` | const | `_EMF_MIN` | USED | — |
-| `training/train_ppo_v3.py:65` | const | `_EMF_MAX` | USED | — |
-| `training/train_ppo_v3.py:67` | def | `get_emf_state` | USED-INFILE | — |
-| `training/train_ppo_v3.py:85` | const | `_TUMOR_BUFFER` | USED | `sim_engine.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:99` | const | `TUMOR_CAPS` | USED | `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:100` | const | `ALL_CAPS` | USED | `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:107` | class | `PPONet` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:109` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
-| `training/train_ppo_v3.py:118` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
-| `training/train_ppo_v3.py:124` | def | `run_episode` | USED-CROSSFILE | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
-| `training/train_ppo_v3.py:248` | def | `train` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_coil_final.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:49` | const | `R_ART` | USED | `ppo_integration.py`, `sim_engine.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:50` | const | `R_EFF` | USED | `archive/fix_all_audit.py`, `archive/full_diagnostic.py`, `archive/master_fix.py`, `archive/mega_audit.py`, `archive/reference_monolith.py`, `constants.py` |
+| `training/train_ppo_v3.py:57` | const | `DT_CTRL` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:58` | const | `MAX_TIME` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:59` | const | `EVIDENCE_THR` | USED | `training/train_ppo_v2.py` |
+| `training/train_ppo_v3.py:60` | const | `SIGMA_C` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:61` | const | `SIGMA_H` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:62` | const | `CFL_THRESH` | USED | `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:66` | const | `_PHASE_MIN` | USED | `sim_engine.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:67` | const | `_PHASE_MAX` | USED | `sim_engine.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:68` | const | `_EMF_MIN` | USED | — |
+| `training/train_ppo_v3.py:69` | const | `_EMF_MAX` | USED | — |
+| `training/train_ppo_v3.py:71` | def | `get_emf_state` | USED-INFILE | — |
+| `training/train_ppo_v3.py:89` | const | `_TUMOR_BUFFER` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:103` | const | `TUMOR_CAPS` | USED | `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:104` | const | `ALL_CAPS` | USED | `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:111` | class | `PPONet` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:113` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
+| `training/train_ppo_v3.py:122` | def | `forward` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py` |
+| `training/train_ppo_v3.py:128` | def | `run_episode` | USED-CROSSFILE | `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
+| `training/train_ppo_v3.py:252` | def | `train` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_coil_final.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3_real.py` |
 | `training/train_ppo_v3_real.py:54` | const | `_ROOT` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:62` | const | `ARTERY_LEN` | USED | `ppo_integration.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:63` | const | `ETA_BLOOD` | USED | `scripts/ecm_speed_derivation.py`, `scripts/ecm_stepout_derivation.py`, `training/train_ppo_v3.py` |
@@ -1943,7 +1962,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/train_ppo_v3_real.py:89` | const | `_PHASE_MIN` | USED | `sim_engine.py`, `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:90` | const | `_PHASE_MAX` | USED | `sim_engine.py`, `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:107` | def | `_v_avg_local` | USED-INFILE | — |
-| `training/train_ppo_v3_real.py:112` | const | `_TUMOR_BUFFER` | USED | `sim_engine.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py` |
+| `training/train_ppo_v3_real.py:112` | const | `_TUMOR_BUFFER` | USED | `training/train_ppo_v2.py`, `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:122` | const | `ALL_CAPS` | USED | `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:123` | const | `TUMOR_CAPS` | USED | `training/train_ppo_v3.py` |
 | `training/train_ppo_v3_real.py:129` | class | `PPONet` | USED-CROSSFILE | `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_v2.py`, `training/train_ppo_v3.py` |
@@ -1965,7 +1984,7 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `training/train_swarm_ppo.py:79` | def | `reset` | USED-CROSSFILE | `archive/reference_monolith.py`, `emf_environment.py`, `training/retrain_coil_final.py`, `training/retrain_ppo.py`, `training/train_ppo_real_coil.py`, `training/train_ppo_v2_emf.py` |
 | `training/train_swarm_ppo.py:100` | def | `_stiffness_field` | USED-INFILE | — |
 | `training/train_swarm_ppo.py:109` | def | `_compute_state` | USED-CROSSFILE | `training/train_ppo_real_coil.py` |
-| `training/train_swarm_ppo.py:135` | def | `step` | USED-CROSSFILE | `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py`, `archive/test_bot.py` |
+| `training/train_swarm_ppo.py:135` | def | `step` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/diagnose.py`, `archive/diagnose_interstitial.py`, `archive/live_trial.py`, `archive/mega_diagnostic.py`, `archive/reference_monolith.py` |
 | `training/train_swarm_ppo.py:214` | def | `train_swarm_ppo` | USED-INFILE | — |
 | `tumor.py:34` | class | `TumorConfig` | USED-CROSSFILE | `archive/anls_full_test.py`, `archive/comprehensive_path_test.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/test_sim_engine.py`, `archive/test_tumor_lysis_immune.py` |
 | `tumor.py:53` | def | `tissue_stiffness` | USED-CROSSFILE | `archive/diagnose.py`, `archive/live_trial.py`, `archive/mega_diagnostic_v2.py`, `archive/reference_monolith.py`, `archive/test_tumor_lysis_immune.py`, `archive/train_bc_then_ppo.py` |
@@ -1975,6 +1994,6 @@ Generated mechanically by `tools/audit_inventory.py` (ast parse + repo-wide cros
 | `tumor.py:182` | def | `__init__` | USED-CROSSFILE | `ai_models.py`, `archive/reference_monolith.py`, `ppo_integration.py`, `training/retrain_ppo.py`, `training/train_ppo_real.py`, `training/train_ppo_real_coil.py` |
 | `tumor.py:215` | def | `_populate` | USED-CROSSFILE | `archive/reference_monolith.py` |
 | `tumor.py:292` | def | `_pos_to_voxel` | USED-CROSSFILE | `archive/reference_monolith.py` |
-| `tumor.py:298` | def | `activate_cells` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `interstitial.py` |
+| `tumor.py:298` | def | `activate_cells` | USED-CROSSFILE | `archive/diagnose_full.py`, `archive/mega_diagnostic.py`, `archive/mega_diagnostic_v2.py`, `interstitial.py`, `sim_engine.py` |
 | `tumor.py:329` | def | `record_lysis` | USED-CROSSFILE | `archive/reference_monolith.py`, `sim_engine.py` |
-| `tumor.py:342` | def | `stats` | USED-CROSSFILE | `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `scripts/blood_particles.py`, `sim_engine.py` |
+| `tumor.py:342` | def | `stats` | USED-CROSSFILE | `_QUARANTINE/scripts/blood_particles.py`, `archive/reference_monolith.py`, `blender_demo/scripts/live_demo_full.py`, `lysis.py`, `sim_engine.py` |

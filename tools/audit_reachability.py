@@ -39,6 +39,7 @@ ENTRIES = {
     "stream_receiver.py":                  "TOOLING",
     "tools/audit_inventory.py":            "TOOLING",
     "tools/audit_reachability.py":         "TOOLING",
+    "tools/verify_tumor_geometry.py":      "TOOLING",   # re-derives CLAUDE.md's geometry claims
     "make_demo_video.py":                  "TOOLING",
 }
 
@@ -105,7 +106,9 @@ def main():
                     label.setdefault(nxt, kind)
 
     for rel in files:
-        if rel.startswith("archive/") or "/archive/" in rel:
+        if rel.startswith("_QUARANTINE/"):
+            label[rel] = "QUARANTINED"      # already marked 2026-08-03; not a fresh candidate
+        elif rel.startswith("archive/") or "/archive/" in rel:
             label[rel] = "ARCHIVE"
         elif rel.startswith("training/"):
             label.setdefault(rel, "TRAINING")
@@ -130,7 +133,7 @@ def main():
          "Built by `tools/audit_reachability.py`: real import graph, walked from DECLARED entry "
          "points (listed in the script). No files were modified.\n",
          "\n## Summary\n", "| class | files | lines |", "|---|---:|---:|"]
-    for k in ("PRODUCTION", "DEMO", "TOOLING", "TRAINING", "ARCHIVE", "ORPHAN"):
+    for k in ("PRODUCTION", "DEMO", "TOOLING", "TRAINING", "ARCHIVE", "QUARANTINED", "ORPHAN"):
         L.append(f"| {k} | {counts[k]} | {loc_by[k]:,} |")
     L.append(f"| **TOTAL** | **{len(files)}** | **{sum(locs.values()):,}** |")
 
@@ -161,7 +164,7 @@ def main():
                        dead=dead_by_file.get(f, 0)) for f in files},
               open(OUT.replace(".md", ".json"), "w"), indent=1)
     print("REACH " + "  ".join(f"{k}={counts[k]}" for k in
-          ("PRODUCTION", "DEMO", "TOOLING", "TRAINING", "ARCHIVE", "ORPHAN")))
+          ("PRODUCTION", "DEMO", "TOOLING", "TRAINING", "ARCHIVE", "QUARANTINED", "ORPHAN")))
     print(f"REACH orphan lines = {loc_by['ORPHAN']:,} of {sum(locs.values()):,} "
           f"({100*loc_by['ORPHAN']/max(sum(locs.values()),1):.0f}%)")
     print(f"REACH wrote {OUT}")
