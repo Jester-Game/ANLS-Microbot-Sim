@@ -96,12 +96,23 @@ WALL_ENHANCEMENT = 2.5  # midpoint of 2-3× published range
 # USAGE: Free-swimming velocity (no wall). Needed for interstitial navigation and detachment events.
 V_PROP_WALL_RFT = V_PROP_FREE * WALL_ENHANCEMENT  # ~95.4 μm/s
 V_PROP_WALL_FULL = V_PROP_WALL_RFT  # RFT-derived, replaces old 118.75 calibration
-# ECM upper/lower bounds for interstitial traversal:
+# ECM upper/lower bounds for interstitial traversal.
 # Use helical rotational drag, not the translational propulsion-coupling term.
-# For a helix in RFT: C_rot = (C_N*sin^2(alpha) + C_T*cos^2(alpha)) * R^2 * L
-# with eta_eff = G''/(2*pi*f) in ECM. This gives step-out f_step ≈ 124.8 Hz, so the
-# bot at 25 Hz is operating at ~20% of step-out (25/124.8) and is nowhere near stall.
-ECM_STEPOUT_FREQ_HZ = 124.8  # Derived from Brinkman effective viscosity
+#
+# PROVENANCE CORRECTED 2026-08-12. This block used to describe the G''-based derivation and then
+# quote a number that came from a DIFFERENT one. Two derivations exist and they disagree by 2.5x:
+#   scripts/ecm_speed_derivation.py     (Brinkman effective viscosity)  -> f_step = 124.8 Hz
+#   scripts/ecm_stepout_derivation.py   (helical rotational drag, eta_eff = G''/(2*pi*f))
+#                                                                        -> f_step = 307.98 Hz
+#     (that same script also prints two REJECTED models: a legacy monolith value of 16.11 Hz and a
+#      literal reading of the old Task-3 formula giving 0.0099 Hz, which is unphysical.)
+# Both numbers were verified by running the scripts on 2026-08-12.
+#
+# ECM_STEPOUT_FREQ_HZ below is the BRINKMAN figure (124.8 Hz) — the more conservative of the two.
+# The physical conclusion is unchanged either way: the bot runs at 25 Hz, which is 20% of step-out
+# on the conservative number and 8% on the other, so it is nowhere near stall in either model.
+# Do not "reconcile" these by editing the comment. If one model is wrong, show which and why.
+ECM_STEPOUT_FREQ_HZ = 124.8  # Brinkman effective viscosity; see scripts/ecm_speed_derivation.py
 ECM_BOT_SPEED_MS_SYNC_UPPER = 95.4e-6
 ECM_BOT_SPEED_MS = 2.117e-07  # 0.211 um/s — ESTIMATED from step-out torque balance in ECM
 # NOTE: This value is NOT derivable from Brinkman-Ogston viscosity scaling against

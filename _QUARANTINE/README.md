@@ -61,15 +61,25 @@ does not re-propose them.
 
 ## Open items this pass surfaced (NOT fixed here)
 
-1. **`constants.py:100-103` has mixed provenance.** The comment describes the G''-based helical
-   rotational drag formula but quotes the Brinkman-based number. The G'' path in
-   `ecm_stepout_derivation.py` gives **307.98 Hz**, not the 124.8 Hz written down. Both are far
-   above the 25 Hz operating point so no physics conclusion changes, but the comment is wrong
-   about where its own number came from.
-2. **`run_sim.sh` and `test_empirical_bg.sh` are already broken** — both invoke `test_empirical.py`,
-   which no longer exists. Not touched in this pass.
+1. ~~**`constants.py:100-103` has mixed provenance.**~~ — CLOSED 2026-08-12. Both derivations are
+   now named in the comment with the script that produces each (Brinkman 124.8 Hz via
+   `ecm_speed_derivation.py`, helical G'' 307.98 Hz via `ecm_stepout_derivation.py`, both re-run
+   and verified), and the constant states which one it is. The 2.5x disagreement is recorded as an
+   open physics question rather than papered over; neither changes the conclusion at 25 Hz.
+2. ~~**`run_sim.sh` and `test_empirical_bg.sh` are already broken**~~ — CLOSED 2026-08-12, both
+   marked (see the 2026-08-12 section below). `tools/verify_all.py` replaces them.
 3. **The 4 um CFL is expressed as a radius fraction (0.88) in every visual script**, which is 20x
    too thick in the 665 um ulnar lumen the sim actually runs in. Details in `ASSET_MANIFEST.md`.
 4. **A stale generated file lives outside the repo** at
    `~/.gemini/antigravity/brain/eda9d009-.../tumor_vessels_audit.md`, containing the repudiated
    "2,446,884 swarm kills" figure. It should be annotated or removed so it is never cited.
+
+## Marked 2026-08-12
+
+| file | why | salvaged |
+|---|---|---|
+| `scripts/run_sim.sh` | Invokes `test_empirical.py`, which does not exist anywhere in the repo. The script has been broken for as long as the audit has been able to see. Its job — "run the sim and check it" — is now done properly by `tools/verify_all.py`. | Nothing. |
+| `scripts/test_empirical_bg.sh` | Same: `python test_empirical.py > empirical_out.txt`. Same missing file, same replacement. | Nothing. |
+
+Both were listed as open item #2 of the 2026-08-03 pass. Closed by marking, not by repair: there is
+nothing to repair them *to*, since the file they drive was deleted before this audit began.
