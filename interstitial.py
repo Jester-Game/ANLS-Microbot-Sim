@@ -12,9 +12,13 @@ claims rest on it, so it is the single most important number to replace with a r
 Cells come from one of two sources, and which one matters enormously:
   from_voxel_grid()  the REAL shared tumour (tumor.py VoxelTumorGrid), depleted as cells die
   populate()         a synthetic field for non-tumour tissue
-KNOWN DEFECT: when the voxel grid returns nothing, from_voxel_grid falls back to a hardcoded 72%
-cancer field. Measured at ~85% of visits. That fallback is silent and is the reason kill counts are
-not trustworthy. It must be made loud or removed.
+RESOLVED 2026-08-12: from_voxel_grid used to fall back SILENTLY to a hardcoded 72%-cancer field
+whenever the voxel grid returned nothing, which was ~85% of visits, and that is why kill counts
+were untrustworthy for weeks while the docs claimed otherwise. The cause was fixed on 2026-08-03
+(commit 968d561: sample at the real capillary terminal, not the artery wall) and the rate is now
+0.0% on all three benchmark seeds. The fallback itself now RAISES rather than substituting; set
+ANLS_ALLOW_SYNTHETIC_TUMOR=1 to opt in deliberately, and label any resulting number as synthetic.
+A silent fallback turns a bug into a plausible number, so this one no longer gets to be silent.
 """
 
 
@@ -63,6 +67,7 @@ Key difference from old model:
 Usage: from interstitial import InterstitialSpace, simulate_interstitial
 """
 import math
+import os
 import random
 from dataclasses import dataclass, field
 from typing import List, Tuple, Optional
@@ -221,6 +226,31 @@ class InterstitialSpace:
                         cell_type=ct, radius=cr, stiffness=st, sigma_membrane=0.03))
         
         if len(nav.cells) == 0:
+            # ─────────────────────────────────────────────────────────────────────────────────
+            # THIS PATH FABRICATES A TUMOUR. It is no longer allowed to run silently.
+            #
+            # History: it ran on 84.6% of interstitial visits and manufactured a 72%-cancer field
+            # out of nothing, while CLAUDE.md claimed kills came from the real zoned tumour. That
+            # claim was false for weeks and NOTHING caught it, because the substitution was silent.
+            # Cause (fixed 2026-08-03, commit 968d561): the tumour was sampled at the ARTERY WALL
+            # instead of the real capillary terminal, so the voxel grid legitimately had no cells
+            # there. It is 0.0% on all three benchmark seeds now.
+            #
+            # A silent fallback converts a BUG into a plausible number. So it raises by default.
+            # If you genuinely want the synthetic field (a unit test, a sensitivity probe, an
+            # ablation), opt in explicitly with ANLS_ALLOW_SYNTHETIC_TUMOR=1 — and then any number
+            # produced is a synthetic-field number and must be labelled as one.
+            if os.environ.get("ANLS_ALLOW_SYNTHETIC_TUMOR") != "1":
+                raise RuntimeError(
+                    "InterstitialSpace.from_voxel_grid found NO real tumour cells at the sampled "
+                    "position, and the synthetic 72%-cancer fallback is disabled.\n"
+                    "This is the exact failure that produced fake kill counts before 2026-08-03.\n"
+                    "Do NOT re-enable it to make a run succeed. Find out why the voxel grid is "
+                    "empty at this position — the usual cause is sampling somewhere the tumour is "
+                    "not, e.g. the artery wall rather than the capillary terminal.\n"
+                    "To deliberately use the synthetic field, set ANLS_ALLOW_SYNTHETIC_TUMOR=1 and "
+                    "label every resulting number as synthetic."
+                )
             # Fallback: dense cell field in 20μm perivascular zone
             # Real tumor tissue: ~150 cells per 20μm cube
             n_fallback = 120  # dense packing

@@ -6,7 +6,7 @@ import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
 from tumor import TumorConfig, tissue_stiffness, VoxelTumorGrid
 from emf_environment import EMFSensor
-from constants import BOT_R, E_DLC, F_GRAD_0, DLC_AMPLIFICATION
+from constants import BOT_R, E_DLC, F_GRAD_0, DLC_AMPLIFICATION, V_PROP_WALL_FULL
 
 branch_s = np.array([0.047,0.0517,0.0517,0.0517,0.0557,0.0661,0.0661,0.0661,0.0797,0.0797,0.0797,0.0968,0.0968,0.0968,0.1158,0.1158,0.1158,0.1158,0.1258,0.1258,0.1258,0.149,0.149,0.1496,0.1646,0.1646,0.1646,0.1793,0.1793,0.1793,0.192,0.192,0.192])
 branch_tumor = [True]*5 + [False]*28
@@ -99,7 +99,7 @@ for epoch in range(1500):
             Ew=2000+0.5*max(0,stiff-500)
             ph=sensor.phase_lag(Ew); emf=sensor.single_bot_emf(Ew)*20000
             sig=min(Ew/12000,1)+rng.gauss(0,0.03)
-            ev=max(0,sig*(1-math.exp(-(bs/95.4e-6)/0.5)))
+            ev=max(0,sig*(1-math.exp(-(bs/V_PROP_WALL_FULL)/0.5)))
             nn_=sum(1 for b in branch_s if abs(bs-b)<0.01)
             mp=(branch_s[bi] if bi<len(branch_s) else 75e-6)
             st=torch.tensor([[min(stiff/12000,1),min(stiff/20000,1),min(ev/2,1),min(Ew/12000,1),0.5,mp,min(bs/0.2505,1),0.01,th/(2*math.pi),min(nn_/10,1),0.5,max(0,1-bs/0.2505),min(abs(emf)/1e-5,1),min(ph/1.5,1),0.0,min(nn_/10,1),1.0 if stiff>3000 else 0.0,0.0,0.0,0.0,0.0,float(len(visited))/33,0.0]],dtype=torch.float32)

@@ -216,7 +216,8 @@ def ppo_continuous_control(bot, stiffness, t, config, cap_positions, tumor, rng)
     if model is None:
         return 0.0  # heuristic mode — no steering bias
 
-    ARTERY_LEN = 0.242
+    from constants import ARTERY_LENGTH
+    ARTERY_LEN = ARTERY_LENGTH
     R_ART = 1.25e-3
 
     # Nearest cap (same logic as training environment)

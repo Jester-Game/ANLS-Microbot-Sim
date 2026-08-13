@@ -41,9 +41,11 @@ from interstitial import InterstitialSpace, simulate_interstitial
 from emf_environment import EMFSensor
 
 # ── Physical constants (match sim_engine.py exactly) ───────────────────
-ARTERY_LEN   = 0.242
 V_AVG        = 3.07e-3       # occluded flow mean (m/s)
-V_PROP_BASE  = 95.4e-6       # RFT wall propulsion at eta=3.5 mPa·s
+# ARTERY_LEN and V_PROP_BASE were stale local copies (2026-08-12). Same class as the F_GRAD_0
+# shadow: a training script quietly diverging from constants.py is how the deployed policy ends
+# up trained on physics the sim no longer uses.
+from constants import ARTERY_LENGTH as ARTERY_LEN, V_PROP_WALL_FULL as V_PROP_BASE
 ETA_BLOOD    = 3.5e-3        # blood viscosity (Pa·s)
 ETA_PLASMA   = 1.2e-3        # plasma viscosity near wall (Pa·s)
 R_ART        = 1.25e-3       # artery radius (m)

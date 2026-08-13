@@ -17,7 +17,7 @@ import math
 import numpy as np
 import random
 from constants import (MAG_MOM, B_FIELD, OMEGA, FREQ, BOT_R,
-                       EVIDENCE_THRESHOLD, V_CENTER)
+                       EVIDENCE_THRESHOLD, V_CENTER, V_PROP_WALL_FULL)
 from tumor import TumorConfig, tissue_stiffness
 
 class EMFSensor:
@@ -159,7 +159,7 @@ class MicrobotGymEnv:
     def step(self, action):
         """Take action, return (state, reward, done, info)."""
         dt = 2e-3
-        speed = 95.4e-6
+        speed = V_PROP_WALL_FULL
         self.t += dt
         self.s += speed * dt
         

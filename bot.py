@@ -25,7 +25,8 @@ from constants import (
     DT, EVIDENCE_THRESHOLD, EVIDENCE_RATE_TUMOR, MAX_T_WALL,
     GAMMA_0, UM, G_AXIAL, ZWITTER_HALF_LIFE, ZWITTER_EVASION,
     MU_WALL, HAMAKER, DEBYE_LENGTH, ZETA_BOT, ZETA_WALL,
-    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY, HEMATOCRIT
+    GLYCOCALYX_THICKNESS, K_BOLTZMANN, T_BODY, HEMATOCRIT,
+    GRAD_B, ARTERY_RADIUS
 )
 from forces import (
     lubrication_drag_multiplier, glycocalyx_drag_multiplier,
@@ -160,7 +161,7 @@ def compute_wall_forces(bot: BotState, gap: float,
     )
     
     # Magnetic gradient pins bot to wall
-    F_grad = magnetic_gradient_force(MAG_MOM, 8.875)
+    F_grad = magnetic_gradient_force(MAG_MOM, GRAD_B)
     
     # Surface forces
     F_vdw = van_der_waals_force(max(gap, 1e-9), BOT_R, HAMAKER)
@@ -212,7 +213,7 @@ def local_gamma(r_frac: float, R_vessel: float, pulse_f: float = 1.0) -> tuple:
 
 
 def compute_axial_velocity(bot: BotState, v_flow: float, 
-                           r_frac: float = 0.99, R_vessel: float = 1.332e-3,
+                           r_frac: float = 0.99, R_vessel: float = ARTERY_RADIUS,
                            gap: float = 0.5e-6, t: float = 0.0,
                            cardiac_phase: float = 0.0,
                            mu_wall: float = 0.30) -> float:

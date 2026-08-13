@@ -10,6 +10,10 @@ All functions return force in Newtons (or torque in N·m where noted).
 """
 import math
 import numpy as np
+# Physics constants come from constants.py, never re-typed here. Added 2026-08-12 after
+# tools/check_constants.py found T_BODY, RHO_BLOOD, G and ZWITTER_HALF_LIFE hardcoded in this
+# file -- three of them as DEFAULT ARGUMENTS, the same shadowing pattern that hid F_GRAD_0.
+from constants import T_BODY, RHO_BLOOD, G, ZWITTER_HALF_LIFE
 
 
 # ═══════════════════════════════════════════════════
@@ -318,7 +322,7 @@ def glycocalyx_drag_multiplier(gap, glycocalyx_thickness=0.5e-6):
 # ═══════════════════════════════════════════════════
 # FORCE 14: Brownian Motion Force
 # ═══════════════════════════════════════════════════
-def brownian_force_magnitude(drag_coeff, temperature=310.15, dt=2e-3):
+def brownian_force_magnitude(drag_coeff, temperature=T_BODY, dt=2e-3):
     """
     RMS Brownian force on a microparticle.
 
@@ -400,7 +404,7 @@ def blood_cell_collision_force(velocity, rbc_density=0.45,
     # Cross-section area
     A = math.pi * (bot_radius + cell_radius) ** 2
     # Effective density of blood cell suspension
-    rho_eff = 1060 * rbc_density  # kg/m³ × volume fraction
+    rho_eff = RHO_BLOOD * rbc_density  # kg/m³ × volume fraction
     # Kinetic force estimate
     # Stokes-regime collision (Re << 1 at microbot scale)
     # F = 6π × η × r_RBC × Δv (viscous drag during collision event)
@@ -442,7 +446,7 @@ def immune_adhesion_drag(base_drag, coating_integrity, encounter_rate=1e-5):
 # ═══════════════════════════════════════════════════
 # FORCE 18: Gravity
 # ═══════════════════════════════════════════════════
-def gravitational_force(mass, g=9.81):
+def gravitational_force(mass, g=G):
     """
     Gravitational force on the microbot.
 
@@ -569,7 +573,7 @@ def lubrication_drag_multiplier(gap, radius):
 # ═══════════════════════════════════════════════════
 # NOTE: Defined but not called. immune.py has corona_drag_multiplier()
 # which is also not called in hero loop. One should be wired in.
-def protein_corona_drag(base_drag, time_in_blood, half_life=345600):
+def protein_corona_drag(base_drag, time_in_blood, half_life=ZWITTER_HALF_LIFE):
     """
     Increasing drag from protein corona formation on bot surface.
 

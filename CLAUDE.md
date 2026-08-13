@@ -120,8 +120,25 @@ seed=200: 1291c/53h   sel=96.06%
 # seed100 12858c/196h, seed200 12881c/204h. Selectivity unchanged (~98.5-98.7%, physical:
 # cancer-soft + geometry). entries metric dropped (counts grants; varies) — track kills+sel only.
 
+## THE ONE COMMAND (run before every commit — added 2026-08-12)
+```bash
+env -u PYTHONPATH /Users/sid/miniforge3/envs/chrono_env/bin/python tools/verify_all.py
+```
+~90s. Add `--fast` to skip the sim (~5s, static checks only, numbers UNVERIFIED).
+Seven checks, each guarding a failure this project ALREADY had:
+  imports      every production module loads
+  constants    no physics constant is a literal in two places  <- the F_GRAD_0 defect
+  geometry     every geometry claim in this file re-derives from the CSV
+  fallback     the synthetic-tumour fallback RAISES instead of substituting
+  sanity       the 120s sim still clears sel>90 with kills>0
+  real-tumour  synthetic-field substitutions are 0.0% of interstitial visits
+  docs-fresh   the "Expect ~NNNc" figure above equals what the sim actually produces
+Green does NOT mean the physics is right. It means nothing already learned has come undone.
+All four historical failures had one thing in common: a claim with no guard behind it. If you make
+a new claim in this file, add a guard for it in tools/, or it WILL go stale without anyone noticing.
+
 ## After Any sim_engine.py Change (MANDATORY)
-Run the 3-seed benchmark and COMPARE to the reference above.
+Run tools/verify_all.py, then the 3-seed benchmark and COMPARE to the reference above.
 - If a change moves kills/selectivity, find out WHY before doing anything.
 - Revert ONLY if the change introduced a bug (non-physical behaviour). NEVER revert
   a change just because it revealed LOWER true performance — report the honest number.

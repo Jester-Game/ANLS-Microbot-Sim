@@ -61,7 +61,8 @@ from constants import (
     V_PROP_WALL_FULL, ARTERY_RADIUS, V_CENTER,
     EVIDENCE_THRESHOLD, K_PER_CELL, FREQ, B_FIELD,
     HEART_RATE_HZ, COMPLIANCE_AMP, UM, INTERSTITIAL_DWELL_TIME_S,
-    HEMATOCRIT, ZWITTER_EVASION, F_GRAD_0, CELL_SPACING, ARTERY_LENGTH
+    HEMATOCRIT, ZWITTER_EVASION, F_GRAD_0, CELL_SPACING, ARTERY_LENGTH,
+    T_BODY, ZWITTER_HALF_LIFE
 )
 from artery import (
     CenterlinePoint, load_centerline_from_csv,
@@ -223,7 +224,7 @@ def build_centerline(config: SimConfig) -> List[CenterlinePoint]:
     print("⚠️  WARNING: Using synthetic straight centerline — results are NOT valid for research")
     cl = []
     n_points = 200
-    length = 0.242  # 242mm
+    length = ARTERY_LENGTH  # 242mm
     for i in range(n_points):
         s = i * length / (n_points - 1)
         cl.append(CenterlinePoint(
@@ -338,7 +339,7 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
             
             # Brownian thermal noise on all 3 coordinates
             from forces import brownian_force_magnitude
-            F_brown = brownian_force_magnitude(gamma_eff, temperature=310.15, dt=config.dt)
+            F_brown = brownian_force_magnitude(gamma_eff, temperature=T_BODY, dt=config.dt)
             # Axial Brownian displacement
             brown_ds = (F_brown * rng.gauss(0, 1)) / gamma_eff * config.dt
             # Force #16: Blood cell collision kicks (Leverett 1972)
@@ -953,7 +954,7 @@ def run_swarm(config: SimConfig):
                         immune_captured[i] = True
                         active[i] = False
                 
-                coating[i] *= math.exp(-dt / (345600 / math.log(2)))  # proper 96hr half-life
+                coating[i] *= math.exp(-dt / (ZWITTER_HALF_LIFE / math.log(2)))  # proper 96hr half-life
                 
                 if s[i] >= artery_len:
                     active[i] = False
@@ -1359,7 +1360,7 @@ def run_swarm_fast(config):
                 _dcap = np.min(np.abs(s[art][:, None] - cap_s[None, :]), axis=1)
                 _vmean = Q_occ / (np.pi * float(np.mean(R_local)) ** 2)
                 _state9 = [
-                    float(np.clip(np.mean(s[art]) / 0.242, 0, 1)),       # 0 s_norm
+                    float(np.clip(np.mean(s[art]) / ARTERY_LENGTH, 0, 1)),       # 0 s_norm
                     _pn,                                                  # 1 emf_phase (noisy)
                     float(np.clip(_ed + 0.5, 0, 1)),                      # 2 emf_deriv
                     float(np.mean(evidence[art])),                        # 3 evidence (belief)
@@ -1469,7 +1470,7 @@ def run_swarm_fast(config):
                         _inv["caps_used"].add(nearest)
             
             # Coating decay (vectorized)
-            coating[art] *= np.exp(-dt / (345600 / np.log(2)))  # 96hr half-life
+            coating[art] *= np.exp(-dt / (ZWITTER_HALF_LIFE / np.log(2)))  # 96hr half-life
             
             # Exit artery (distal flush)
             exited = s[art] >= artery_len
