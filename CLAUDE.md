@@ -14,7 +14,7 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 # 3. Sanity benchmark (use_ai=True — the realistic v3-real controller is REQUIRED;
 #    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
 #    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
-#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~824c/96.6% (2026-08-03 real-geometry rebuild; was 1389c/98.7%)
+#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~287c/41.1% (2026-08-12 ORACLE REMOVED; was 824c/96.6% with the oracle)
 #    *** RESOLVED 2026-08-03 (commits 968d561, a57092a). The 2026-07-26 warning that used to sit
 #    here — "activate_cells returns EMPTY on 83.4% of calls, so interstitial.py silently falls back
 #    to a HARDCODED 72% cancer field" — is FIXED. Every run now prints that percentage, and it is
@@ -27,15 +27,22 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 #    a57092a). Kill counts are now believable as a MODEL OUTPUT rather than a synthetic artefact —
 #    still not a clinical yield, because only 5 of 28 arterioles feed the tumour and the terminal a
 #    bot reaches is a round-robin modelling choice, not resolved bifurcation physics. ***
-#    History of the headline number: 2178 (inflated) -> 1389 -> 824. Each drop was a fix, not a
-#    regression. STATUS check still passes at sel>90.
+#    History of the headline number: 2178 (inflated) -> 1389 -> 824 -> 287. Each drop was a fix,
+#    not a regression.
+#    *** 2026-08-12: THE SELECTIVITY GATE IS NOW A BAND (25 < sel < 60), NOT A FLOOR. This is not
+#    a relaxed bar. The old `sel > 90` was measuring an ORACLE: interstitial steering called
+#    nearest_cancer(), which filters on the ground-truth cell_type, so the bot was TOLD which cells
+#    were cancer. With honest sensing selectivity is 37-42%, and the local field is 32.5% cancer /
+#    44.6% healthy, so pure abundance alone gives 42.2%. The honest number IS the abundance number.
+#    The band catches failure BOTH ways: below 25 = the kill model broke; above 60 = an oracle has
+#    crept back into a bot decision path. If it ever fails HIGH, go find the leak. ***
 env -u PYTHONPATH OMP_NUM_THREADS=1 /Users/sid/miniforge3/envs/chrono_env/bin/python -c "
 from sim_engine import SimConfig, run_swarm_fast
 res = run_swarm_fast(SimConfig(n_heroes=0, seed=42, dt=2e-3, max_time=120.0, use_immune=True, use_ai=True, n_swarm=300, save_trajectory=False, centerline_csv='centerline_blender_FULL.csv', tumor_s_absolute=0.050))
 tc=res.swarm_cancer_kills; th=res.swarm_healthy_kills
 sel=tc/(tc+max(th,1))*100
 print(f'SANITY: {tc}c/{th}h sel={sel:.1f}%')
-print('STATUS: OK' if (sel > 90 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEED')
+print('STATUS: OK' if (25 < sel < 60 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEED')
 " 2>&1 | grep -E "SANITY:|STATUS:"
 ```
 
@@ -82,7 +89,8 @@ seed=42:  6256c/76h   sel=98.80%
 seed=100: 6101c/101h  sel=98.37%
 seed=200: 6000c/76h   sel=98.75%
 #
-# ================== CURRENT REFERENCE (2026-08-03, real capillary geometry) ==================
+# ***** SUPERSEDED 2026-08-12: these are ORACLE numbers. See CURRENT REFERENCE below. *****
+# ================== (2026-08-03, real capillary geometry, ORACLE steering) ==================
 # The engine now uses the 523 real vessel paths from vessel_endpoints_mapped_523.csv, grouped by
 # their shared roots into 28 real arteriole mouths feeding 523 terminals. Kills are sampled at the
 # terminal the bot actually travelled to, not at the artery wall.
@@ -100,6 +108,36 @@ seed=200: 1291c/53h   sel=96.06%
 # Seed variance also collapsed: spread was 1736-4768 (175%) before step 3, now 1291-1345 (4%).
 # Reproduce the geometry claims with: python tools/verify_tumor_geometry.py  (exit 0 = all hold)
 # SANITY (120s, 300 bots) is now 824c/29h/96.6%, replacing the old 1389c/18h/98.7%.
+#
+# ============ CURRENT REFERENCE (2026-08-12, ORACLE REMOVED — honest sensing) ============
+# The bot no longer reads cell_type. interstitial steering used nearest_cancer(), which filters on
+# the GROUND-TRUTH label, so the bot was told which cells were cancer and drove straight at them.
+# That made the headline claim circular: the paper says selectivity comes from cancer being SOFTER,
+# but the softness threshold was not doing the work. Default is now guidance='blind' — steer to the
+# nearest cell of ANY type, which is what a real microbot can actually do.
+seed=42:   449c/755h  sel=37.29%
+seed=100:  490c/676h  sel=42.02%
+seed=200:  492c/742h  sel=39.87%
+# SANITY (120s, 300 bots) is now 287c/412h/41.1%.
+#
+# WHAT THIS MEANS, MEASURED NOT ARGUED. The local field a bot actually meets at a real terminal is
+# 32.5% cancer / 44.6% healthy / 22.9% neoendo. Pure ABUNDANCE alone would give
+# 32.5/(32.5+44.6) = 42.2% selectivity. Measured blind selectivity is 37-42%. So the mechanical
+# softness contrast contributes ESSENTIALLY NOTHING at the deployed 25s dwell — the honest
+# selectivity IS the abundance number.
+#
+# Dwell sweep in blind mode (seed 42, 120s, 300 bots), testing whether the 5-contacts-to-rupture
+# (cancer) vs 7 (healthy) difference has an operating window:
+#     2.0s  50c/ 65h  43.48%
+#     5.0s  92c/110h  45.54%   <- weak optimum, only 1.08x over the 42.2% abundance baseline
+#    10.0s 153c/212h  41.92%
+#    25.0s 287c/412h  41.06%   <- deployed
+# There IS a shallow optimum near 5s, but it is 3 percentage points. At long dwell both cell types
+# saturate past their contact thresholds and the contrast washes out entirely.
+#
+# CONSEQUENCE FOR THE PAPER: selectivity CANNOT be claimed from passive mechanical contrast as
+# currently modelled. What remains real is GEOMETRIC targeting — only 5 of 28 arterioles feed the
+# tumour, so tissue elsewhere is never visited. Say that instead, or add a real sensing mechanism.
 #
 # HISTORICAL NOTE on the superseded block above — RE-VERIFIED 2026-08-03 after correcting F_GRAD_0 (1.054e-10 -> 1.084038e-10, +2.85%) AND
 # unshadowing it in interstitial.py. All three seeds came back BYTE-IDENTICAL to the numbers above.

@@ -457,8 +457,34 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             dx = rng.gauss(0, 1)
             dy = rng.gauss(0, 1)
             dz = rng.gauss(0, 1)
+        elif guidance == 'blind':
+            # PHYSICALLY HONEST STEERING (added 2026-08-12). The bot navigates toward the nearest
+            # cell of ANY type, because a real microbot can detect that something is there
+            # (steric/hydrodynamic) but CANNOT read a cell-type label from a distance.
+            #
+            # Contrast with 'evidence' below, which calls nearest_cancer() and therefore filters on
+            # `cell.cell_type == 'cancer'` -- an ORACLE. That makes the headline claim circular: the
+            # paper says selectivity comes from cancer cells being SOFTER, but if the bot is told
+            # which cells are cancer and drives straight at them, the softness threshold is not
+            # doing the work the claim credits it with.
+            #
+            # Under 'blind', selectivity can only come from the rupture thresholds themselves
+            # (cancer 1.5 mN/m vs healthy 3.83 mN/m), which IS the mechanism being claimed.
+            target_idx, target_dist = space.nearest_cell()
+            if target_idx is not None and target_dist < space.radius_um:
+                cell = space.cells[target_idx]
+                dx = cell.x - space.bot_x
+                dy = cell.y - space.bot_y
+                dz = cell.z - space.bot_z
+                last_target_idx = target_idx
+            else:
+                dx = rng.gauss(0, 1)
+                dy = rng.gauss(0, 1)
+                dz = rng.gauss(0, 1)
         elif guidance in ('evidence', 'ai', 'ppo'):
-            # Steer toward nearest cancer cell (stiffness-guided)
+            # ORACLE STEERING -- see the 'blind' note above. nearest_cancer() filters on the cell's
+            # ground-truth TYPE, which a real bot cannot observe. Kept for A/B comparison so the
+            # oracle's contribution to selectivity can be measured rather than argued about.
             target_idx, target_dist = space.nearest_cancer()
             
             if target_idx is not None and target_dist < space.radius_um:

@@ -132,6 +132,20 @@ class SimConfig:
     use_dean: bool = True      # enable Dean flow correction
     healthy_stiffness: float = 5000.0  # healthy ECM stiffness (Pa) — for sensitivity sweep
     interstitial_dwell_time: float = 25.0  # s perivascular dwell before IFP opposes penetration; IFP-sweep knob (default = locked 25s, byte-identical)
+    # 'blind'    = the bot steers to the nearest cell of ANY type. This is what a real microbot
+    #              could actually do: it can detect that a cell is there, it CANNOT read a
+    #              cell-type label from a distance. DEFAULT since 2026-08-12.
+    # 'evidence' = legacy ORACLE steering (nearest_cancer() filters on cell_type=='cancer').
+    #              Kept only so the oracle's contribution stays measurable. Any number produced
+    #              with it is an ORACLE number and must be labelled one.
+    #
+    # MEASURED cost of removing the oracle, 3 seeds, 1000 bots, 300s:
+    #   evidence (oracle): 1337c/68h 95.16% | 1345c/54h 96.14% | 1291c/53h 96.06%
+    #   blind    (honest):  449c/755h 37.29% |  490c/676h 42.02% |  492c/742h 39.87%
+    # The local field the bot meets is 32.5% cancer / 44.6% healthy / 22.9% neoendo, so pure
+    # abundance would give 32.5/(32.5+44.6) = 42.2%. Blind selectivity IS that number. The
+    # mechanical softness contrast contributes essentially nothing at this dwell.
+    interstitial_guidance: str = 'blind'
     # Membrane rupture thresholds (mN/m). The gap between them is the MECHANICAL
     # SELECTIVITY contrast — lowering sigma_rupture_healthy toward the cancer value
     # makes flooding kill healthy tissue, the regime where targeting should win.
@@ -1585,7 +1599,8 @@ def run_swarm_fast(config):
                 
                 # Simulate 3D interstitial navigation (dwell = config knob, default locked 25s)
                 ir = simulate_interstitial(
-                    space, py_rng, dwell_time=config.interstitial_dwell_time, guidance='evidence',
+                    space, py_rng, dwell_time=config.interstitial_dwell_time,
+                    guidance=config.interstitial_guidance,
                     bot_speed_um_s=0.2117,
                     sigma_rupture_cancer=config.sigma_rupture_cancer,
                     sigma_rupture_healthy=config.sigma_rupture_healthy

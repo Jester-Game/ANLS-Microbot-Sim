@@ -22,7 +22,8 @@ CHECKS
   3. geometry       every geometry claim in CLAUDE.md re-derives from the CSV
   4. fallback-armed the synthetic-tumour fallback still raises rather than substituting
   5. sanity         the 120s sim matches the number CLAUDE.md advertises
-  6. docs-fresh     CLAUDE.md's quoted sanity figure equals what the sim actually produced
+  6. ai-essential   with use_ai=False the swarm achieves NOTHING (0 kills) -- control is required
+  7. docs-fresh     CLAUDE.md's quoted sanity figure equals what the sim actually produced
 
 Exit 0 = all green. Non-zero = read the output; do not commit.
 """
@@ -131,8 +132,25 @@ def check_sanity(res):
     if not m:
         return res.add("sanity", False, f"sim did not complete: {out.strip()[-160:]}"), None
     tc, th, sel = int(m.group(1)), int(m.group(2)), float(m.group(3))
-    ok = sel > 90 and tc > 0
-    res.add("sanity", ok, f"{tc}c/{th}h sel={sel:.1f}%  (gate: sel>90 and kills>0)")
+    # SELECTIVITY IS NOW GATED AS A BAND, NOT A FLOOR (changed 2026-08-12).
+    #
+    # The old gate was `sel > 90`. That is NOT being relaxed to make a test pass -- it was measuring
+    # an ARTIFACT. Selectivity of 95-96% required the bot to call nearest_cancer(), which filters on
+    # the ground-truth `cell.cell_type == 'cancer'`: an oracle a real microbot cannot have. With
+    # honest sensing ('blind'), MEASURED selectivity is 37-42%, and the local field the bot meets is
+    # 32.5% cancer / 44.6% healthy, i.e. pure abundance alone gives 42.2%. So the honest number
+    # simply IS the abundance number.
+    #
+    # A one-sided floor cannot express what we actually need to catch, which is failure in BOTH
+    # directions:
+    #   sel collapsing toward 0   -> the kill model has broken and bots are sparing cancer
+    #   sel climbing back over 60 -> an ORACLE has crept back into a bot decision path
+    # Hence a band. If this ever fails HIGH, do not celebrate; go find the ground-truth leak.
+    SEL_LO, SEL_HI = 25.0, 60.0
+    ok = (SEL_LO < sel < SEL_HI) and tc > 0
+    res.add("sanity", ok, f"{tc}c/{th}h sel={sel:.1f}%  "
+                          f"(band {SEL_LO:.0f}-{SEL_HI:.0f}%: below=kill model broken, "
+                          f"above=an oracle is back)")
 
     # The fallback must not have fired even once.
     m2 = re.search(r"EMPTY on (\d+) = ([\d.]+)%", out)
@@ -142,6 +160,38 @@ def check_sanity(res):
                 f"synthetic-field substitutions: {pct:.1f}% of interstitial visits "
                 f"({'all kills from the real zoned tumour' if pct == 0 else 'KILLS ARE PARTLY FAKE'})")
     return ok, tc
+
+
+def check_ai_essential(res):
+    """Without the coil controller the swarm must achieve NOTHING. This is a core claim.
+
+    Sid, 2026-08-12: "without any ai it wouldnt be able to do shit basically. Thats what the
+    simulation should be because thats how it goes in real life."
+
+    CLAUDE.md has asserted this since June, but that predates the real-geometry rebuild, and an
+    unguarded claim in this project has a track record of quietly becoming false. MEASURED
+    2026-08-12 on the current engine: use_ai=False gives 0 cap entries and 0 kills, use_ai=True
+    gives 543 entries and 824 kills. The bots never even reach a capillary without the coil
+    pushing them to the wall. If this ever returns non-zero, a free-ride path has crept back in
+    and every selectivity number is suspect.
+    """
+    rc, out = run_py(
+        "from sim_engine import SimConfig, run_swarm_fast\n"
+        f"r = run_swarm_fast(SimConfig(n_heroes=0, seed={SANITY['seed']}, dt=2e-3, "
+        f"max_time={SANITY['max_time']}, use_immune=True, use_ai=False, "
+        f"n_swarm={SANITY['n_swarm']}, save_trajectory=False, "
+        "centerline_csv='centerline_blender_FULL.csv', tumor_s_absolute=0.050))\n"
+        "print(f'NOAI {r.swarm_cancer_kills} {r.swarm_healthy_kills}')\n"
+    )
+    m = re.search(r"NOAI (\d+) (\d+)", out)
+    if not m:
+        return res.add("ai-essential", False, f"no-AI run failed: {out.strip()[-160:]}")
+    tc, th = int(m.group(1)), int(m.group(2))
+    ok = (tc == 0 and th == 0)
+    return res.add("ai-essential", ok,
+                   f"use_ai=False gives {tc}c/{th}h "
+                   + ("(control is load-bearing, as it must be)" if ok
+                      else "<-- BOTS ARE KILLING WITHOUT CONTROL; a free-ride path is back"))
 
 
 def check_docs_fresh(res, measured_tc):
@@ -181,6 +231,7 @@ def main():
         print("  [SKIP] sanity         --fast: the sim was not run, so numbers are UNVERIFIED")
     else:
         _, measured = check_sanity(res)
+        check_ai_essential(res)
         check_docs_fresh(res, measured)
 
     failed = [n for n, ok, _ in res.rows if not ok]
