@@ -22,8 +22,11 @@ CHECKS
   3. geometry       every geometry claim in CLAUDE.md re-derives from the CSV
   4. fallback-armed the synthetic-tumour fallback still raises rather than substituting
   5. sanity         the 120s sim matches the number CLAUDE.md advertises
-  6. ai-essential   with use_ai=False the swarm achieves NOTHING (0 kills) -- control is required
-  7. docs-fresh     CLAUDE.md's quoted sanity figure equals what the sim actually produced
+  6. real-tumour    the TUMOUR path never substituted a synthetic field
+  7. provenance     the real/synthetic kill split is REPORTED, so a fabricated field can never be
+                    folded into a selectivity number unseen (added 2026-08-16)
+  8. ai-essential   with use_ai=False the swarm achieves NOTHING (0 kills) -- control is required
+  9. docs-fresh     CLAUDE.md's quoted sanity figure equals what the sim actually produced
 
 Exit 0 = all green. Non-zero = read the output; do not commit.
 """
@@ -152,13 +155,36 @@ def check_sanity(res):
                           f"(band {SEL_LO:.0f}-{SEL_HI:.0f}%: below=kill model broken, "
                           f"above=an oracle is back)")
 
-    # The fallback must not have fired even once.
+    # The tumour-path fallback must not have fired even once.
     m2 = re.search(r"EMPTY on (\d+) = ([\d.]+)%", out)
     if m2:
         pct = float(m2.group(2))
         res.add("real-tumour", pct == 0.0,
-                f"synthetic-field substitutions: {pct:.1f}% of interstitial visits "
-                f"({'all kills from the real zoned tumour' if pct == 0 else 'KILLS ARE PARTLY FAKE'})")
+                f"tumour-grid empty on {pct:.1f}% of visits "
+                f"({'the tumour path never substituted' if pct == 0 else 'KILLS ARE PARTLY FAKE'})")
+
+    # PROVENANCE (added 2026-08-16). The check above is about the TUMOUR path only. There is a
+    # SECOND synthetic field on the non-tumour branch: InterstitialSpace(is_tumor=False).populate()
+    # fabricates a 95%-healthy field from rng rolls, never depleted, no tissue data behind it.
+    # Its kills used to land in the headline invisibly because the visit counter sat inside the
+    # tumour branch. MEASURED before the fix: 32 of 401 visits, 63 of 412 headline healthy kills.
+    #
+    # This check does NOT demand zero synthetic kills. Bots really do enter the 23 of 28 arterioles
+    # that do not feed the tumour, and modelling that damage as zero would be dishonest in the other
+    # direction. What it demands is that the split is REPORTED, so a fabricated contribution can
+    # never again be folded into a selectivity number unseen.
+    m3 = re.search(r"kill source real=(\d+)c/(\d+)h\s+synthetic=(\d+)c/(\d+)h", out)
+    if not m3:
+        res.add("provenance", False,
+                "engine did not report the real/synthetic kill split -- a fabricated field could "
+                "be feeding the headline invisibly, which is exactly what happened before")
+    else:
+        rc, rh, sc, sh = (int(m3.group(i)) for i in (1, 2, 3, 4))
+        share = 100.0 * sh / max(rh + sh, 1)
+        real_sel = 100.0 * rc / max(rc + rh, 1)
+        res.add("provenance", True,
+                f"real={rc}c/{rh}h (sel {real_sel:.1f}%)  synthetic={sc}c/{sh}h "
+                f"({share:.1f}% of healthy kills, REPORTED not hidden)")
     return ok, tc
 
 

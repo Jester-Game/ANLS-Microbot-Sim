@@ -1240,8 +1240,12 @@ def run_swarm_fast(config):
     _bot_tip_idx = np.full(n, -1, dtype=np.int64)
     # INVARIANTS. These exist so the numbers are CHECKABLE instead of trusted. They are reported at
     # the end of every run; silence is not evidence, the counters are.
+    # Every key here MUST have a write site. `reentries` was initialised, printed and branched on
+    # for weeks with no increment anywhere, so its zero was vacuous and was cited as evidence.
+    # tools/verify_guards.py now asserts this statically.
     _inv = {"entries": 0, "caps_used": set(), "reentries": 0,
-            "interstitial_calls": 0, "grid_empty": 0}
+            "real_visits": 0, "synthetic_visits": 0, "grid_empty": 0,
+            "real_c": 0, "real_h": 0, "syn_c": 0, "syn_h": 0}
     cap_chain_size = np.ones(n, dtype=int)
     immune_caught = np.zeros(n, dtype=bool)
     coating = np.ones(n)
@@ -1589,13 +1593,26 @@ def run_swarm_fast(config):
                     # (interstitial.py:197-215) and the kill is NOT from the real tumor. Measured at
                     # 83.4% empty before this was instrumented. Counting it makes that impossible to
                     # hide again.
-                    _inv["interstitial_calls"] += 1
+                    _inv["real_visits"] += 1
                     if not voxel_grid.activate_cells(bot_pos_3d, n_max=400):
                         _inv["grid_empty"] += 1
                     space = InterstitialSpace.from_voxel_grid(voxel_grid, bot_pos_3d, 12000.0, py_rng)
+                    _space_is_real = True
                 else:
+                    # SYNTHETIC FIELD. This branch fabricates a 95%-healthy field from rng rolls:
+                    # no voxel grid, never depleted by record_lysis, no tissue data behind it. It
+                    # represents healthy tissue away from the tumour, for which this project HAS no
+                    # data -- so it is a labelled modelling choice, not a measurement.
+                    #
+                    # It is counted separately (2026-08-16) because the previous counter sat inside
+                    # the tumour branch above, which made verify_all's "real-tumour 0.0%" check
+                    # TRUE and STRUCTURALLY BLIND at the same time: 0.0% was computed over a
+                    # denominator that excluded this path entirely. MEASURED: 32 of 401 visits and
+                    # 63 of 412 headline healthy kills came from here, unseen.
+                    _inv["synthetic_visits"] += 1
                     space = InterstitialSpace(is_tumor=is_tumor_branch)
                     space.populate(py_rng, n_cells=120)
+                    _space_is_real = False
                 
                 # Simulate 3D interstitial navigation (dwell = config knob, default locked 25s)
                 ir = simulate_interstitial(
@@ -1611,6 +1628,12 @@ def run_swarm_fast(config):
                 if bot_pos_3d is not None and (ck_this or hk_this):
                     voxel_grid.record_lysis(bot_pos_3d, 'cancer', ck_this)   # deplete the shared tumor
                     voxel_grid.record_lysis(bot_pos_3d, 'healthy', hk_this)
+                # PROVENANCE: attribute every kill to the field it came from, so a synthetic
+                # field can never contribute to the headline unnoticed again.
+                if _space_is_real:
+                    _inv["real_c"] += ck_this; _inv["real_h"] += hk_this
+                else:
+                    _inv["syn_c"] += ck_this; _inv["syn_h"] += hk_this
                 c_kills[i] += ck_this
                 h_kills[i] += hk_this
                 ot_harm[i] += ir.get("offtarget_equiv", 0.0)   # sub-lethal healthy damage
@@ -1632,13 +1655,25 @@ def run_swarm_fast(config):
 
     # ---- INVARIANT REPORT: the numbers must be checkable, not trusted ----
     _n_caps_used = len(_inv["caps_used"])
-    _empty_pct = (100.0 * _inv["grid_empty"] / _inv["interstitial_calls"]
-                  if _inv["interstitial_calls"] else 0.0)
+    # Denominator is now ALL interstitial visits, not just tumour-branch ones. Before 2026-08-16
+    # this divided by the tumour-branch count only, so "0.0% synthetic" was true of a denominator
+    # that excluded the other synthetic path entirely.
+    _visits_all = _inv["real_visits"] + _inv["synthetic_visits"]
+    _empty_pct = (100.0 * _inv["grid_empty"] / _visits_all if _visits_all else 0.0)
     print(f"  INVARIANTS: cap entries={_inv['entries']}  distinct caps used={_n_caps_used}/{len(cap_s)}"
           f"  re-entries into a spent fenestration={_inv['reentries']}")
-    print(f"  INVARIANTS: interstitial visits={_inv['interstitial_calls']}, "
-          f"tumor grid returned EMPTY on {_inv['grid_empty']} = {_empty_pct:.1f}% "
-          f"(those kills come from interstitial.py's HARDCODED 72% fallback, not the real tumor)")
+    print(f"  INVARIANTS: interstitial visits={_visits_all} "
+          f"(real grid {_inv['real_visits']}, synthetic field {_inv['synthetic_visits']}), "
+          f"tumor grid returned EMPTY on {_inv['grid_empty']} = {_empty_pct:.1f}%")
+    _sc, _sh = _inv["syn_c"], _inv["syn_h"]
+    _rc, _rh = _inv["real_c"], _inv["real_h"]
+    print(f"  INVARIANTS: kill source real={_rc}c/{_rh}h  synthetic={_sc}c/{_sh}h")
+    if _sc or _sh:
+        _tot_h = _rh + _sh
+        print(f"  !! {_sc}c/{_sh}h of the headline came from a FABRICATED field "
+              f"({100.0*_sh/max(_tot_h,1):.1f}% of healthy kills). That field has no tissue data "
+              f"behind it and is never depleted. Report it separately; do not fold it into a "
+              f"selectivity claim.")
     if _inv["reentries"]:
         print(f"  !! INVARIANT VIOLATED: {_inv['reentries']} re-entries into an already-spent "
               f"fenestration. One visit per fenestration is a physical rule (run_hero_trial:425).")

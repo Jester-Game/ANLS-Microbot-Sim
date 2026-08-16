@@ -46,6 +46,22 @@ print('STATUS: OK' if (25 < sel < 60 and tc > 0) else 'STATUS: BROKEN - DO NOT P
 " 2>&1 | grep -E "SANITY:|STATUS:"
 ```
 
+## FROZEN FOR THE 2026-08-15 SESSION (anti-tuning contract)
+
+These may NOT be changed during this session. Each sits next to a number that is about to move,
+and each would restore a headline by fitting rather than by physics:
+
+  CONTACT_DIST = 3.5e-6        interstitial.py — its OWN comment says "kill counts are CALIBRATED
+                               around this value (2.6 kills/visit)". Physical sum-of-radii is 9.5um.
+  INTERSTITIAL_DWELL_TIME_S    constants.py — "yields the physically honest 2.6 cancer kills/bot".
+  sigma_rupture_healthy = 3.83 the reference threshold the cancer one is measured against.
+  sanity band 25 < sel < 60    the gate itself.
+
+WHY THIS EXISTS: tools/verify_all.py `docs-fresh` compares the sim against whatever THIS FILE says.
+A tuned run plus an edited doc goes GREEN. The contract is the only thing standing between this
+session and a self-consistent lie. Changing any of the four requires a DERIVATION posted in the
+daily log, not a number that makes a benchmark look better.
+
 ## Physics Rules (NEVER VIOLATE)
 - sigma_rupture_cancer = 1.5 mN/m — cancer cells SOFTER, NEVER change without Wolfram + citation
 - sigma_rupture_healthy = 3.83 mN/m (Tan 2011)
