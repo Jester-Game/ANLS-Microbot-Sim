@@ -309,7 +309,30 @@ class InterstitialSpace:
         return nav
 
     def nearest_cancer(self) -> Tuple[Optional[int], float]:
-        """Find nearest living cancer cell to bot. Returns (index, distance_um)."""
+        """ORACLE. Finds the nearest living cell whose GROUND-TRUTH type is cancer.
+
+        A real microbot cannot do this. It can detect that a cell is present; it cannot read a
+        cell-type label at 15um, and no external imaging resolves it either (a cancer cell is 8um;
+        40MHz ultrasound resolves ~19um at best).
+
+        Steering with this made the project's central claim CIRCULAR: selectivity was attributed to
+        cancer cells being SOFTER, while the bot was simply told which ones were cancer. Removing it
+        dropped selectivity from 95-96% to ~40%.
+
+        It is kept ONLY so the oracle's contribution stays measurable in an A/B. It raises by
+        default so it cannot creep back into a decision path unnoticed -- which is exactly what
+        happened in run_hero_trial, where it survived the 2026-08-12 removal for four days.
+        Set ANLS_ALLOW_ORACLE=1 to use it deliberately, and label every resulting number an
+        ORACLE number.
+        """
+        if os.environ.get("ANLS_ALLOW_ORACLE") != "1":
+            raise RuntimeError(
+                "nearest_cancer() is an ORACLE: it reads ground-truth cell_type, which a real "
+                "microbot cannot observe. Steering with it makes the selectivity claim circular.\n"
+                "Do NOT enable this to make a run succeed. Use guidance='blind'.\n"
+                "For a deliberate A/B, set ANLS_ALLOW_ORACLE=1 and label the result an ORACLE "
+                "number (they run 95-96% selectivity against ~55% honest)."
+            )
         best_idx = None
         best_dist = float('inf')
         for i, cell in enumerate(self.cells):

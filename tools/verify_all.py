@@ -250,6 +250,9 @@ def main():
     check_imports(res)
     check_tool(res, "constants", "tools/check_constants.py")
     check_tool(res, "geometry", "tools/verify_tumor_geometry.py")
+    check_tool(res, "no-oracle", "tools/verify_no_oracle.py")
+    check_tool(res, "composition", "tools/check_field_composition.py")
+    check_tool(res, "locality", "tools/check_sampler_locality.py")
     check_fallback_armed(res)
 
     measured = None

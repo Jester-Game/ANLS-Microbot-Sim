@@ -607,7 +607,14 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     _ir = simulate_interstitial(
                         _space, _interstitial_rng,
                         dwell_time=INTERSTITIAL_DWELL_TIME_S,
-                        guidance=config.guidance
+                        # WAS config.guidance -- which is the HERO'S STEERING mode ('none' /
+                        # 'evidence' / 'ai' / 'ppo', see lines ~400-475), a completely different
+                        # concern from which CELL the bot targets in the interstitium. Conflating
+                        # them meant the 2026-08-12 de-oracling missed this path entirely: the
+                        # swarm engine ran 'blind' while the hero engine still called
+                        # nearest_cancer() and read ground-truth cell_type. Two oracle-capable
+                        # fields sat 18 lines apart in the same dataclass.
+                        guidance=config.interstitial_guidance
                     )
                     if voxel_grid is not None and hasattr(bot, "pos_3d"):
                         # FIXED: record actual kills (was hardcoded 1, ignored 12-23 real kills)
@@ -617,8 +624,16 @@ def run_hero_trial(config: SimConfig, centerline: List[CenterlinePoint],
                     bot.cancer_kills += _ir['cancer_kills']
                     bot.healthy_kills += _ir['healthy_kills']
                     # Record in lysis_tracker so r.lysis.cancer_kills is correct
+                    # NOTE: there used to be a `from lysis import LysisEvent` INSIDE the loop below.
+                    # LysisEvent is already imported at module scope (sim_engine.py:87), but a
+                    # function-local import makes the name LOCAL for the WHOLE function, shadowing
+                    # the global. So when cancer_kills == 0 the import never ran, and the healthy
+                    # loop below raised UnboundLocalError.
+                    # This never surfaced because the hero path ran the cell-type ORACLE, which
+                    # guaranteed cancer kills on every visit. Switching it to honest 'blind'
+                    # steering made cancer_kills == 0 reachable and the latent bug fired
+                    # immediately. The oracle was hiding a crash.
                     for _k in range(_ir['cancer_kills']):
-                        from lysis import LysisEvent
                         lysis_tracker.record_kill(LysisEvent(
                             time=t, position_s=bot.s, cell_type='cancer',
                             stress_pa=10397, cumulative_fatigue=4725))
