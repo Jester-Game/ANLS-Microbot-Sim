@@ -1478,6 +1478,17 @@ def run_swarm_fast(config):
                     # engine never did. A capillary transit does not move the bot (s and r are only
                     # written for `art` bots), so on exit it sat at the same position and re-entered
                     # the SAME cap immediately, forever. That is the re-entry inflation.
+                    # COUNT the blocked re-entries, do not merely prevent them.
+                    #
+                    # `reentries` used to be initialised, printed and branched on with NO WRITE SITE
+                    # anywhere, so it reported 0 unconditionally and that 0 was cited as evidence in
+                    # commit a57092a. A counter that cannot move is unfalsifiable.
+                    # It now records how many times a bot's nearest legal candidate was REJECTED for
+                    # having been visited already. That is a real, non-zero number, so the one-visit
+                    # rule can be seen doing work instead of merely asserted.
+                    _blocked = int(np.count_nonzero(cap_visited[i, cand]))
+                    if _blocked:
+                        _inv["reentries"] += _blocked
                     cand = cand[~cap_visited[i, cand]]
                     if cand.size == 0:
                         continue
@@ -1690,8 +1701,10 @@ def run_swarm_fast(config):
               f"behind it and is never depleted. Report it separately; do not fold it into a "
               f"selectivity claim.")
     if _inv["reentries"]:
-        print(f"  !! INVARIANT VIOLATED: {_inv['reentries']} re-entries into an already-spent "
-              f"fenestration. One visit per fenestration is a physical rule (run_hero_trial:425).")
+        print(f"  INVARIANT LIVE: {_inv['reentries']} re-entry attempts into an already-spent "
+              f"fenestration were BLOCKED. One visit per fenestration is a physical rule "
+              f"(run_hero_trial:425). A non-zero number here means the rule is doing work; a zero "
+              f"would mean it is never tested.")
     if _empty_pct > 50.0:
         print(f"  !! WARNING: {_empty_pct:.1f}% of interstitial visits found NO tumor cells, so the "
               f"kill counts are dominated by a synthetic field. Root cause: _TUMOR_BUFFER=12mm vs "

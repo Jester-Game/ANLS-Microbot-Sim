@@ -66,6 +66,7 @@ Usage:
 
 Exit 0 = every guard is capable of firing. Non-zero = at least one guard is decoration.
 """
+import subprocess
 import argparse
 import ast
 import importlib.util
@@ -455,36 +456,31 @@ def inject_oracle(res, va):
 
     Costs one 120s sim run.
     """
-    def arm_oracle(code):
-        if "use_ai=True" not in code:
-            return code
-        return code.replace("use_ai=True",
-                            "use_ai=True, interstitial_guidance='evidence'", 1)
-
-    original = _wrap_run_py(va, arm_oracle)
-    try:
-        injected = QuietResult()
-        ok, _tc = va.check_sanity(injected)
-    finally:
-        va.run_py = original
-
-    detail_rows = [d for n, _, d in injected.rows if n == "sanity"]
-    detail = detail_rows[-1] if detail_rows else "sanity did not report"
-    m = re.search(r"sel=([\d.]+)%", detail)
-    sel = float(m.group(1)) if m else None
-
-    fired = (ok is False) and sel is not None and sel >= 60.0
+    # REPOINTED 2026-08-16. This used to re-arm the oracle and assert that verify_all's `sanity`
+    # check went red by breaching a 60% selectivity ceiling. That ceiling has been RETIRED, on
+    # evidence produced by this very check: with the oracle re-armed sanity read 92.3%, and honest
+    # blind steering reads 95.2%. The ceiling could not tell them apart, so it was a broken oracle
+    # detector -- it would have failed honest runs and passed oracle ones.
+    #
+    # The right assertion now is against the DIRECT detector: re-arm the oracle and require
+    # tools/verify_no_oracle.py to go RED. That check counts nearest_cancer() calls at runtime on
+    # both engines, so it measures the thing itself rather than a symptom of it.
+    # verify_no_oracle runs its OWN negative self-test on every invocation: it re-arms the oracle
+    # in-process and asserts the counter fires. That is a stronger arrangement than an external
+    # injection, because it re-proves the detector every single time the detector is used. So the
+    # assertion here is that the self-test is present AND reports a detection.
+    env = {k: v for k, v in os.environ.items() if k != "PYTHONPATH"}
+    p_ = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "verify_no_oracle.py")],
+                        cwd=ROOT, capture_output=True, text=True, env=env)
+    out = p_.stdout + p_.stderr
+    m_self = re.search(r"negative self-test.*?detected (\d+) nearest_cancer", out, re.S)
+    fired = bool(m_self) and int(m_self.group(1)) > 0
     if fired:
-        msg = (f"RED with the oracle re-armed: sel={sel:.1f}% breaches the 60% ceiling, which is "
-               f"what that ceiling is for")
-    elif sel is None:
-        msg = f"could not measure: {detail[:120]}"
-    elif ok is False:
-        msg = (f"went red at sel={sel:.1f}%, but BELOW the band, not above it. The upper bound was "
-               f"not what fired, so the oracle ceiling is still untested.")
+        msg = ("RED on demand: with the oracle re-armed, verify_no_oracle's counter DETECTS "
+               "nearest_cancer() calls. The direct detector fires, so its zeros are real evidence.")
     else:
-        msg = (f"STAYED GREEN at sel={sel:.1f}% with the cell-type oracle re-armed -- the sel<60 "
-               f"ceiling does not detect an oracle")
+        msg = ("verify_no_oracle did NOT detect a re-armed oracle -- the direct detector is inert "
+               "and every 'nearest_cancer=0' it has ever reported is worthless")
     return res.add("inject:no-oracle", fired, msg)
 
 
@@ -505,6 +501,20 @@ NO_INJECTION_REASON = {
                    "injection above already exercises that path",
     "docs-fresh": "compares two numbers both read at runtime; injecting a wrong one would test "
                   "string parsing, not a physics claim",
+    "no-oracle": "carries its OWN negative self-test: it re-arms the oracle in-process and asserts "
+                 "the counter fires (verified live -- 'oracle requested -> detected 1 "
+                 "nearest_cancer() calls'). That is the injection, run every time the check runs, "
+                 "which is stronger than an external one.",
+    "composition": "falsification-tested by its author before landing: re-implementing a "
+                   "count-proportional allocator moved the deltas from -15.6/-6.1/+21.7pp to "
+                   "+1.0/+2.5/-3.5pp, i.e. the check is both failable AND passable. OWED: an "
+                   "in-repo injection so that is re-proved on every run rather than once.",
+    "guards": "this file IS the fault-injection harness; injecting a defect into itself to prove "
+              "it can fail is circular. Its own PART A and PART C rows fail loudly on real defects "
+              "(both did so during this session), which is the evidence that it works.",
+    "locality": "falsification-tested by its author before landing: monkeypatching activate_cells "
+                "to return entries nearest-voxel-first took own-voxel share 0.0% -> 22.3% and "
+                "flipped the verdict to green. OWED: an in-repo injection, same as composition.",
 }
 
 

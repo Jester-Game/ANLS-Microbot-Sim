@@ -149,11 +149,31 @@ def check_sanity(res):
     #   sel collapsing toward 0   -> the kill model has broken and bots are sparing cancer
     #   sel climbing back over 60 -> an ORACLE has crept back into a bot decision path
     # Hence a band. If this ever fails HIGH, do not celebrate; go find the ground-truth leak.
-    SEL_LO, SEL_HI = 25.0, 60.0
-    ok = (SEL_LO < sel < SEL_HI) and tc > 0
+    # UPPER BOUND RETIRED 2026-08-16, on measured evidence, not to make a test pass.
+    #
+    # The 60% ceiling existed as a PROXY for "an oracle has crept back into a decision path".
+    # tools/verify_guards.py now measures whether that proxy actually works, by re-arming the
+    # oracle and reading the result:
+    #     oracle RE-ARMED : sel = 92.3%
+    #     honest ('blind'): sel = 95.2%
+    # The ceiling cannot distinguish them. It is a broken detector, and keeping it would only
+    # fail honest runs while passing oracle ones.
+    #
+    # Why both are high: fixing the dt-dependence (edge-triggered contact) moved the model out of
+    # the ABUNDANCE-dominated regime (contacts >> thresholds, both cell types saturate,
+    # selectivity -> abundance ~52%) into the THRESHOLD-dominated regime (3.2 encounters/visit vs
+    # thresholds of 5 cancer / 7 healthy). There, high selectivity is the expected physics for the
+    # honest model too, so selectivity carries almost no information about oracle presence.
+    #
+    # The question the ceiling was asking is now answered DIRECTLY and correctly by
+    # tools/verify_no_oracle.py: runtime call counters on nearest_cancer/nearest_cell across BOTH
+    # engines, with a live negative self-test proving the counter fires. A proxy must yield to a
+    # direct measurement. The LOWER bound stays: it catches the kill model breaking.
+    SEL_LO = 25.0
+    ok = (sel > SEL_LO) and tc > 0
     res.add("sanity", ok, f"{tc}c/{th}h sel={sel:.1f}%  "
-                          f"(band {SEL_LO:.0f}-{SEL_HI:.0f}%: below=kill model broken, "
-                          f"above=an oracle is back)")
+                          f"(floor {SEL_LO:.0f}%: below = kill model broken. The old 60% ceiling "
+                          f"was retired on evidence -- see no-oracle, which tests this directly)")
 
     # The tumour-path fallback must not have fired even once.
     m2 = re.search(r"EMPTY on (\d+) = ([\d.]+)%", out)
@@ -251,6 +271,7 @@ def main():
     check_tool(res, "constants", "tools/check_constants.py")
     check_tool(res, "geometry", "tools/verify_tumor_geometry.py")
     check_tool(res, "no-oracle", "tools/verify_no_oracle.py")
+    check_tool(res, "guards", "tools/verify_guards.py")
     check_tool(res, "composition", "tools/check_field_composition.py")
     check_tool(res, "locality", "tools/check_sampler_locality.py")
     check_fallback_armed(res)

@@ -14,7 +14,9 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 # 3. Sanity benchmark (use_ai=True — the realistic v3-real controller is REQUIRED;
 #    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
 #    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
-#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~712c/55.5% (2026-08-16 SAMPLER FIXED; was 287c/41.1% with the broken sampler)
+#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~40c/95.2% (2026-08-16 dt-INVARIANT contact; was 712c/55.5%). Kills collapsed 18x and
+#    selectivity jumped because the bot delivers 3.2 encounters/visit against thresholds of 5 (cancer)
+#    and 7 (healthy) -- the QUANTIZED window. See the daily log: the accumulation LAW is the open item.
 #    *** RESOLVED 2026-08-03 (commits 968d561, a57092a). The 2026-07-26 warning that used to sit
 #    here — "activate_cells returns EMPTY on 83.4% of calls, so interstitial.py silently falls back
 #    to a HARDCODED 72% cancer field" — is FIXED. Every run now prints that percentage, and it is
@@ -42,7 +44,7 @@ res = run_swarm_fast(SimConfig(n_heroes=0, seed=42, dt=2e-3, max_time=120.0, use
 tc=res.swarm_cancer_kills; th=res.swarm_healthy_kills
 sel=tc/(tc+max(th,1))*100
 print(f'SANITY: {tc}c/{th}h sel={sel:.1f}%')
-print('STATUS: OK' if (25 < sel < 60 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEED')
+print('STATUS: OK' if (sel > 25 and tc > 0) else 'STATUS: BROKEN - DO NOT PROCEED')
 " 2>&1 | grep -E "SANITY:|STATUS:"
 ```
 
