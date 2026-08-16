@@ -125,14 +125,29 @@ def main():
             continue
         n_visits += 1
         vx, vy, vz = grid._pos_to_voxel(pos)
-        used, total = surviving_entries(activated)
-        # Cross-check the replayed cap against the real code path.
         space = InterstitialSpace.from_voxel_grid(grid, pos, 12000.0, random.Random(int(k)))
-        if len(space.cells) != total:
+
+        # MEASURE THE REAL ALLOCATION, NOT A REPLAY OF IT (rewritten 2026-08-16).
+        #
+        # This guard used to re-implement interstitial.py's cap rule locally
+        # (`reps = min(max(1, count // 50), 10)`) and cross-check it by comparing only
+        # len(space.cells) against its own total. When the sampler was replaced by a
+        # proportional allocator, BOTH still returned exactly 120 cells, so the cross-check
+        # passed while the allocation had changed completely. The guard went on reporting the
+        # deleted rule's histogram as fact: 0.0% own-voxel, 99% at dx=-1, all four checks FAIL,
+        # when the real allocator was already centred (3.4% own voxel, mean dx -0.006).
+        #
+        # A guard that re-implements the thing it is checking is not a guard, it is a copy that
+        # rots. interstitial.py now records the true source voxel of every sampled cell, so this
+        # reads the actual allocation instead.
+        srcs = getattr(space, "cell_source_voxels", None)
+        if srcs is None:
             desync += 1
-        for (entry, n_cells) in used:
-            _, _, jx, jy, jz = entry
-            hist[(jx - vx, jy - vy, jz - vz)] += n_cells
+            continue
+        if len(srcs) != len(space.cells):
+            desync += 1
+        for (jx, jy, jz) in srcs:
+            hist[(jx - vx, jy - vy, jz - vz)] += 1
             n_entries_used += 1
 
     fails = []
@@ -182,7 +197,7 @@ def main():
               f"(limit {100*MAX_ONE_SIDED_FRAC:.0f}%)")
 
     if desync:
-        print(f"\n  WARNING: cap replay disagreed with InterstitialSpace.from_voxel_grid on "
+        print(f"\n  WARNING: sampler did not report per-cell source voxels on "
               f"{desync}/{n_visits} visits. interstitial.py's cap rule changed — update "
               f"surviving_entries() in this file before trusting the histogram.")
 

@@ -199,12 +199,47 @@ class InterstitialSpace:
         if voxel_grid is not None:
             activated = voxel_grid.activate_cells(bot_pos_3d, n_max=400)
             import numpy as np
-            for cell_type, count, ix, iy, iz in activated:
-                # Place representative cells (1 per 50 in voxel, spread randomly)
-                n_reps = max(1, count // 50)
-                for _ in range(min(n_reps, 10)):  # max 10 reps per voxel
-                    if len(nav.cells) >= 120: break  # total cell cap
-                    
+            # ─────────────────────────────────────────────────────────────────────────────────
+            # PROPORTIONAL ALLOCATION of the 120-cell budget (fixed 2026-08-16).
+            #
+            # WAS: n_reps = max(1, count // 50); for _ in range(min(n_reps, 10)) with an inner
+            # `if len(nav.cells) >= 120: break`. Voxels hold ~15,405 cells, so count//50 was ALWAYS
+            # >= 10 and every entry saturated at the 10-rep ceiling. The `count` field was therefore
+            # DISCARDED ENTIRELY: the angiotropic 4x cancer boost, the zone density weighting and
+            # the necrotic-core depletion all cancelled, because a voxel holding 900 cancer cells
+            # and one holding 10,800 contributed exactly the same 10 representatives.
+            # And because 120/10 = 12, only the first ~12 of ~70 entries were ever reached, IN RAW
+            # VOXEL-SCAN ORDER starting at (-1,-1,-1) — which is why the bot's OWN voxel contributed
+            # 0.0% of sampled cells and 99% came from a fixed 183um offset in -x.
+            # The inner break made this worse: it broke only the INNER loop while the outer loop
+            # kept iterating, so the cap was not even enforced where it looked like it was.
+            #
+            # NOW: largest-remainder apportionment of the SAME 120-cell budget across ALL entries,
+            # proportional to count. The budget is unchanged; only its allocation is. This makes the
+            # sampled composition an unbiased estimate of the count-weighted composition actually
+            # present, and it removes scan order from the physics.
+            # Guarded by tools/check_field_composition.py and tools/check_sampler_locality.py.
+            N_TARGET = 120
+            _tot = sum(float(c[1]) for c in activated)
+            if _tot > 0:
+                _exact = [N_TARGET * float(c[1]) / _tot for c in activated]
+                _reps = [int(e) for e in _exact]
+                _short = N_TARGET - sum(_reps)
+                _order = sorted(range(len(activated)),
+                                key=lambda i: _exact[i] - _reps[i], reverse=True)
+                for _i in _order[:max(0, _short)]:
+                    _reps[_i] += 1
+            else:
+                _reps = [0] * len(activated)
+            # PROVENANCE: record which voxel each sampled cell came from, so a guard can measure
+            # the REAL allocation instead of replaying the rule. tools/check_sampler_locality.py
+            # previously replayed `min(max(1,count//50),10)` and cross-checked only the TOTAL cell
+            # count -- which matched, because both the old and new allocators return exactly 120.
+            # It therefore kept measuring a deleted rule and reported it as fact.
+            nav.cell_source_voxels = []
+            for (cell_type, count, ix, iy, iz), _n_rep in zip(activated, _reps):
+                for _ in range(_n_rep):
+                    nav.cell_source_voxels.append((ix, iy, iz))
                     ct = cell_type
                     if ct == 'neoendo':
                         cr = rng.uniform(4.0, 6.0)

@@ -40,6 +40,9 @@ WHAT IT CHECKS
       geometry    2026-07-26: sim_engine's tumour buffer (12mm) disagreed with tumor.py's
                   activation shell (9mm), which is what pushed 84.6% of visits onto the fallback.
                   Injected by drifting the shell constant apart in a throwaway copy.
+      provenance  2026-08-16: a SECOND synthetic field (the non-tumour branch's fabricated
+                  95%-healthy population) fed the headline with nothing printed to say so.
+                  Injected by suppressing the engine's kill-source line.
       no-oracle   2026-08-12: interstitial steering called nearest_cancer(), which filters on the
                   ground-truth cell_type. The sanity band's UPPER bound (sel < 60) is the guard
                   that an oracle has not crept back. Injected by re-arming
@@ -50,9 +53,12 @@ WHAT IT CHECKS
   copies in a temp directory; the fallback and oracle injections monkeypatch inside the throwaway
   subprocess that verify_all itself spawns. verify_all.py is IMPORTED, never modified.
 
-  NOT COVERED, stated so the gap is visible rather than implied: `imports`, `ai-essential`,
-  `real-tumour` and `docs-fresh` have no injection here. `ai-essential` in particular cannot be
-  falsified without editing sim_engine.py, which this file is not allowed to do.
+  PART C  COVERAGE      every check name verify_all can emit is either injected above or carries a
+                        written reason why it cannot be. This is the ratchet: a check added later
+                        arrives having never been seen to go red, which is the exact state the
+                        `reentries` counter was in, so it fails here until someone injects it or
+                        records why they cannot. `ai-essential` is the standing example of the
+                        latter -- it cannot be falsified without editing sim_engine.py.
 
 Usage:
     python tools/verify_guards.py            # ~2 min, includes the oracle injection
@@ -283,7 +289,12 @@ def _pick_shadowable_constant(cc):
     """A constants.py value distinctive enough that check_constants will call a copy a shadow.
 
     Its rule: the literal must match EXACTLY ONE constant and carry >=3 significant figures.
-    Prefer F_GRAD_0, since that is the constant the whole check was written for.
+
+    F_GRAD_0 would be the obvious choice, since it is the constant the whole check was written for,
+    but it CANNOT be used: `constants.py:275` defines `F_GRAD_0 = F_GRAD`, so that value maps to two
+    names and check_constants deliberately treats multi-name matches as ambiguous rather than as
+    shadows. Any other unambiguous, high-precision constant exercises the identical code path, so
+    the fallback is not a weakening of the test.
     """
     consts = cc.load_constants()
     counts = {}
@@ -375,6 +386,65 @@ def inject_geometry_shell_drift(res):
         shutil.rmtree(tmp, ignore_errors=True)
 
 
+PROVENANCE_INJECTION = (
+    "# ---- FAULT INJECTION: stop the engine reporting the real/synthetic kill split ----\n"
+    "import builtins as _inj_b\n"
+    "_inj_print = _inj_b.print\n"
+    "def _inj_quiet(*a, **k):\n"
+    "    # THE ORIGINAL DEFECT: the second synthetic field's kills landed in the headline with\n"
+    "    # nothing printed to say they were synthetic. Suppressing the line reproduces exactly\n"
+    "    # that state -- the numbers still come out, the provenance does not.\n"
+    "    if a and isinstance(a[0], str) and 'kill source' in a[0]:\n"
+    "        return\n"
+    "    return _inj_print(*a, **k)\n"
+    "_inj_b.print = _inj_quiet\n"
+)
+
+
+def _provenance_row(rows):
+    hits = [d for n, ok, d in rows if n == "provenance"]
+    oks = [ok for n, ok, d in rows if n == "provenance"]
+    return (oks[-1] if oks else None), (hits[-1] if hits else "provenance did not report")
+
+
+def inject_provenance(res, va):
+    """The provenance check must go red when the engine stops reporting the real/synthetic split.
+
+    Runs a DELIBERATELY SHORT sim (20s, 60 bots) rather than the full 120s sanity run. That is
+    sound here because this check is about whether a line is REPORTED, not about what the numbers
+    are: the physics values are irrelevant to whether the regex matches. The short run is used for
+    both the clean baseline and the injected run, so the comparison is like for like.
+    """
+    short = dict(seed=va.SANITY["seed"], max_time=20.0, n_swarm=60)
+    saved = va.SANITY
+    va.SANITY = short
+    try:
+        baseline = QuietResult()
+        va.check_sanity(baseline)
+        base_ok, base_detail = _provenance_row(baseline.rows)
+        if base_ok is not True:
+            return res.add("inject:provenance", False,
+                           f"cannot test: provenance is ALREADY red on a clean short run "
+                           f"({base_detail[:110]})")
+
+        original = _wrap_run_py(va, lambda code: PROVENANCE_INJECTION + code)
+        try:
+            injected = QuietResult()
+            va.check_sanity(injected)
+        finally:
+            va.run_py = original
+        inj_ok, inj_detail = _provenance_row(injected.rows)
+    finally:
+        va.SANITY = saved
+
+    fired = inj_ok is False
+    return res.add("inject:provenance", fired,
+                   "green on a clean run, RED once the engine stops printing the kill-source split"
+                   if fired else
+                   f"STAYED GREEN with the split unreported -- a fabricated field could feed the "
+                   f"headline invisibly again ({inj_detail[:90]})")
+
+
 def inject_oracle(res, va):
     """The sanity BAND's upper bound must go red when the cell-type oracle is re-armed.
 
@@ -419,6 +489,49 @@ def inject_oracle(res, va):
 
 
 # --------------------------------------------------------------------------------------------
+# PART C -- coverage ratchet: every check verify_all can emit must have been seen to fire
+# --------------------------------------------------------------------------------------------
+# Checks this file puts a real defect back into. "sanity" is covered by the oracle injection,
+# which breaches the band's upper bound.
+INJECTED_HERE = {"fallback", "constants", "geometry", "sanity", "provenance"}
+
+# Checks with NO injection, each with the reason stated rather than silently omitted. Adding a
+# name here is a deliberate act that someone can argue with; leaving a check uncovered silently
+# is how a guard becomes decoration in the first place.
+NO_INJECTION_REASON = {
+    "imports": "an import failure is loud and self-evidencing; there is no silent-pass mode",
+    "ai-essential": "cannot be falsified without editing sim_engine.py, which this file must not do",
+    "real-tumour": "sub-row of sanity that fires only when the fallback fires; the fallback "
+                   "injection above already exercises that path",
+    "docs-fresh": "compares two numbers both read at runtime; injecting a wrong one would test "
+                  "string parsing, not a physics claim",
+}
+
+
+def check_injection_coverage(res):
+    """Every check name verify_all can emit is either injected here or has a stated reason.
+
+    This is the ratchet. When a new check is added to verify_all -- `no-oracle` is the one queued
+    up right now in tools/verify_no_oracle.py -- it arrives having never been seen to go red on
+    the defect it was written for. That is precisely the state the `reentries` counter was in.
+    This row fails until someone either writes the injection or writes down why they cannot.
+    """
+    src = open(os.path.join(ROOT, "tools", "verify_all.py")).read()
+    names = set(re.findall(r'res\.add\(\s*"([^"]+)"', src))
+    names |= set(re.findall(r'check_tool\(\s*res\s*,\s*"([^"]+)"', src))
+    uncovered = sorted(names - INJECTED_HERE - set(NO_INJECTION_REASON))
+    if uncovered:
+        return res.add("coverage", False,
+                       f"verify_all emits {len(names)} checks; {', '.join(uncovered)} "
+                       f"has no fault injection and no stated reason, so it has never been seen "
+                       f"to fire. Add an injection or record why it cannot be falsified.")
+    return res.add("coverage", True,
+                   f"all {len(names)} verify_all checks accounted for "
+                   f"({len(INJECTED_HERE & names)} injected, "
+                   f"{len(set(NO_INJECTION_REASON) & names)} with a stated reason)")
+
+
+# --------------------------------------------------------------------------------------------
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--fast", action="store_true",
@@ -441,9 +554,14 @@ def main():
     inject_constants_shadow(res, cc)
     inject_geometry_shell_drift(res)
     if args.fast:
+        print("  [SKIP] inject:provenance   --fast: needs a 20s sim run")
         print("  [SKIP] inject:no-oracle    --fast: the oracle injection needs a 120s sim run")
     else:
+        inject_provenance(res, va)
         inject_oracle(res, va)
+
+    print("\nPART C -- every check verify_all can emit must be accounted for")
+    check_injection_coverage(res)
 
     failed = [n for n, ok, _ in res.rows if not ok]
     print()

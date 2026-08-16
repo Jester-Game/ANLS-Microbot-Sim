@@ -14,7 +14,7 @@ cd ~/Downloads/ANLS_Rebuild && git log --oneline -3 && git status --short
 # 3. Sanity benchmark (use_ai=True — the realistic v3-real controller is REQUIRED;
 #    use_ai=False correctly gives 0 kills, control being essential). Kills accrue as
 #    wall-pinned bots crawl the slow-flow tumor zone, so use >=120s (60s is too short).
-#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~287c/41.1% (2026-08-12 ORACLE REMOVED; was 824c/96.6% with the oracle)
+#    Run SINGLE-THREAD for reproducibility. ~1 min wall-clock. Expect ~712c/55.5% (2026-08-16 SAMPLER FIXED; was 287c/41.1% with the broken sampler)
 #    *** RESOLVED 2026-08-03 (commits 968d561, a57092a). The 2026-07-26 warning that used to sit
 #    here — "activate_cells returns EMPTY on 83.4% of calls, so interstitial.py silently falls back
 #    to a HARDCODED 72% cancer field" — is FIXED. Every run now prints that percentage, and it is
@@ -150,6 +150,24 @@ seed=200:  492c/742h  sel=39.87%
 #    25.0s 287c/412h  41.06%   <- deployed
 # There IS a shallow optimum near 5s, but it is 3 percentage points. At long dwell both cell types
 # saturate past their contact thresholds and the contrast washes out entirely.
+#
+# ============ CURRENT REFERENCE (2026-08-16, PROPORTIONAL SAMPLER) ============
+# The voxel-to-cell sampler discarded the cell COUNT field: every entry saturated at 10 reps
+# (count//50 >= 10 always, ~15,405 cells/voxel), so the angiotropic 4x cancer boost, zone density
+# and necrotic depletion all cancelled, and only ~12 of ~70 entries survived IN RAW SCAN ORDER.
+# The bot was fed 33.8% cancer / 27.1% INERT neoendo when the truth is 49.3% / 5.4%.
+seed=42:  1105c/1043h  sel=51.44%
+seed=100: 1159c/ 966h  sel=54.54%
+seed=200: 1171c/1021h  sel=53.42%
+# SANITY (120s, 300 bots): 712c/572h 55.45%.
+#
+# THE NUMBER WENT UP. That direction deserves suspicion, so it was checked rather than accepted:
+# the TRUE count-weighted composition at the terminals is 49.3% cancer / 45.3% healthy, so the
+# abundance-only null is 52.1%. Measured selectivity is 51.4-54.5%. It is AT the null, again.
+# The earlier conclusion survives with a CORRECT null this time: passive mechanical contrast buys
+# roughly 1.1x over abundance, not the 2.3x that 95% selectivity implied.
+# BOTH previously quoted nulls were artefacts of this same sampler bug: 42.2% (2026-08-12) and
+# 31.3% (2026-08-13). Do not cite either.
 #
 # CONSEQUENCE FOR THE PAPER: selectivity CANNOT be claimed from passive mechanical contrast as
 # currently modelled. What remains real is GEOMETRIC targeting — only 5 of 28 arterioles feed the
