@@ -494,6 +494,9 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
     cancer_kills = 0
     healthy_kills = 0
     total_contacts = 0
+    # Cells whose contact zone the bot is CURRENTLY inside. Used to edge-trigger contacts so a
+    # single encounter is counted once rather than once per timestep. See the block below.
+    _contact_open = set()
     trajectory = []
     
     # Bot starts at vessel wall center
@@ -602,7 +605,30 @@ def simulate_interstitial(space: InterstitialSpace, rng: random.Random,
             dz_c = cell.z - space.bot_z
             dist = math.sqrt(dx_c*dx_c + dy_c*dy_c + dz_c*dz_c)
             
-            if dist < CONTACT_DIST:
+            # EDGE-TRIGGERED CONTACT (fixed 2026-08-16). A contact is a physical ENCOUNTER, so it
+            # is counted once when the bot ENTERS a cell's contact zone -- not once per timestep
+            # that it happens to still be inside it.
+            #
+            # WAS level-triggered: `if dist < CONTACT_DIST` fired every step, and
+            # `cell.sigma_membrane += delta_sigma` therefore accumulated PER STEP rather than per
+            # encounter. That made the whole kill model a function of the integrator timestep.
+            # MEASURED over a FIXED 25s physical dwell, 640 real terminals:
+            #     dt      0.4     0.2     0.1     0.05
+            #     cancer  1.169   1.394   1.495   1.577   (+29% across an 8x dt range)
+            #     healthy 1.522   1.872   2.075   2.208   (+36%)
+            # "25 seconds of dwell" meant different things depending on an arbitrary numerical
+            # parameter, and every kill number in the project inherited that.
+            #
+            # Edge-triggering is dt-invariant by construction: an encounter is an encounter however
+            # finely you slice time. The quantized model is preserved exactly as designed -- one
+            # encounter still delivers one delta_sigma, so rupture still needs 5 encounters for
+            # cancer and 7 for healthy. Nothing is rescaled and no frozen constant is touched.
+            _in_contact = dist < CONTACT_DIST
+            _was_in_contact = i in _contact_open
+            if not _in_contact and _was_in_contact:
+                _contact_open.discard(i)   # left the zone: a genuine RE-encounter may count again
+            if _in_contact and not _was_in_contact:
+                _contact_open.add(i)
                 # Contact! Compute stress and accumulate tension
                 stress, delta_sigma = compute_contact_stress(
                     1.5e-6, cell.radius, cell.stiffness, f_grad, bot_speed_um_s * 1e-6)
