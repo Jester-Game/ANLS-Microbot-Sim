@@ -6,6 +6,8 @@ A physics-based computational simulation of **20,000 magnetically-actuated helic
 
 ---
 
+![Benchmark: reinforcement learning controller vs heuristic baseline](docs/img/benchmark.png)
+
 ## What It Does
 
 Each microbot is a 20 µm × 3 µm helix (IP-Dip core / Ni₈₀Fe₂₀ magnetic shell / diamond-like-carbon contact surface / zwitterionic stealth coating). A rotating magnetic field from a Helmholtz coil drives propulsion; a field gradient pins bots to the vessel wall. The swarm:
